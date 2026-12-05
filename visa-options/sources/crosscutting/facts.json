@@ -354,7 +354,7 @@
  {
   "id": "j1-research-scholar-count",
   "topic": "j1-counts",
-  "claim": "J-1 Research Scholar fell 27%, from 24,067 in 2024 to 17,622 in 2025: the steepest drop of any category.",
+  "claim": "J-1 Research Scholar fell 27%, from 24,067 in 2024 to 17,622 in 2025: among the steepest drops. Only Government Visitor (-49%) fell more; International Visitor fell by the same 27%.",
   "kind": "practitioner",
   "title": "Recently released State Department data shows concerning dip in BridgeUSA participation in 2025 | Alliance for International Exchange",
   "url": "https://www.alliance-exchange.org/alliance-commentary/recently-released-state-department-data-shows-concerning-dip-in-bridgeusa-participation-in-2025",
@@ -388,7 +388,7 @@
   "id": "j1-trainee-count",
   "topic": "j1-counts",
   "claim": "J-1 Trainee: 8,605 new participants in 2025 (State's own 2025 flyer; 9,821 in 2024 per the Alliance). California received 1,053 of them.",
-  "kind": "sponsor",
+  "kind": "guidance",
   "title": "2025 New Trainee Exchange Visitors – 8,605",
   "url": "https://j1visa.state.gov/wp-content/uploads/2026/04/2025-Trainee-Exchange-Visitors-CY-Flyer.pdf",
   "quote": "## 2025 New Trainee Exchange Visitors – 8,605",
@@ -431,7 +431,7 @@
  {
   "id": "stem-initiative-list",
   "topic": "sponsors",
-  "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. 20 of them offer Research Scholar, including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
+  "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. About 20 of them offer Research Scholar (20 in the saved copy, 19 in the Wayback copy of 14 Nov 2026), including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
   "kind": "guidance",
   "title": "BridgeUSAPrograms | BridgeUSA",
   "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
@@ -690,6 +690,83 @@
   "url": "https://10zeros.com",
   "quote": "### Incubate\n\n$240/month\n\nbilled annually",
   "file": "visa-options/sources/crosscutting/10zeros-home.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "vif-statute",
+  "topic": "visa-integrity-fee",
+  "claim": "The law requires a fee of at least $250 from anyone issued a nonimmigrant visa, paid at issuance, indexed to inflation from fiscal year 2026, with no waiver. It names no start date and leaves collection to the Secretary of Homeland Security.",
+  "kind": "law",
+  "title": "Public Law 119-21, section 100007: Visa integrity fee",
+  "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1enr/html/BILLS-119hr1enr.htm",
+  "quote": "the Secretary of Homeland Security shall require the payment of a fee, equal to the amount specified in this subsection, by any alien issued a nonimmigrant visa at the time of such issuance.",
+  "file": "visa-options/sources/crosscutting/pl-119-21-sec-100007-visa-integrity-fee.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "esta-fee-fy2027",
+  "topic": "esta",
+  "claim": "From 16 Oct 2026 the ESTA fee is $40.62 ($10.62 if the application is denied); it was $40.27 in fiscal year 2026.",
+  "kind": "law",
+  "title": "DHS notice: HR-1 fees, fiscal year 2027 inflation adjustments, 91 FR 62534 (1 Oct 2026)",
+  "url": "https://www.federalregister.gov/documents/2026/10/01/2026-20185/certain-dhs-immigration-related-fees-required-by-hr-1-fiscal-year-2027-adjustments-for-inflation",
+  "quote": "the inflation-adjusted FY 2027 ESTA fee will be $40.62 ($17 + $10.62 + $13) per travel authorization.",
+  "file": "visa-options/sources/crosscutting/fr-2026-20185-hr1-fees-fy2027.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "i94-land-fee",
+  "topic": "tn",
+  "claim": "An I-94 issued at a land border costs $30: the $6 regulatory fee plus the $24 fee added by HR-1, unchanged for fiscal year 2027.",
+  "kind": "law",
+  "title": "DHS notice: HR-1 fees, fiscal year 2027 inflation adjustments, 91 FR 62534 (1 Oct 2026)",
+  "url": "https://www.federalregister.gov/documents/2026/10/01/2026-20185/certain-dhs-immigration-related-fees-required-by-hr-1-fiscal-year-2027-adjustments-for-inflation",
+  "quote": "This $30 total includes the $6 land border fee.",
+  "file": "visa-options/sources/crosscutting/fr-2026-20185-hr1-fees-fy2027.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "j1-flyer-2025-specialist",
+  "topic": "j1-counts",
+  "claim": "State's own 2025 flyer: 1,148 new J-1 Specialists in 2025.",
+  "kind": "guidance",
+  "title": "State Department: 2025 Specialist Exchange Visitors flyer",
+  "url": "https://j1visa.state.gov/wp-content/uploads/2026/04/2025-Specialist-Exchange-Visitors-CY-Flyer.pdf",
+  "quote": "2025 New Specialist Exchange Visitors – 1,148",
+  "file": "visa-options/sources/crosscutting/state-flyer-2025-specialist.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "j1-flyer-2025-sts",
+  "topic": "j1-counts",
+  "claim": "State's own 2025 flyer: 11,188 new J-1 Short-Term Scholars in 2025.",
+  "kind": "guidance",
+  "title": "State Department: 2025 Short-Term Scholar Exchange Visitors flyer",
+  "url": "https://j1visa.state.gov/wp-content/uploads/2026/04/2025-Short-Term-Scholar-Exchange-Visitors-CY-Flyer.pdf",
+  "quote": "2025 New Short-Term Scholar Exchange Visitors – 11,188",
+  "file": "visa-options/sources/crosscutting/state-flyer-2025-short-term-scholar.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "j1-flyer-2025-intern",
+  "topic": "j1-counts",
+  "claim": "State's own 2025 flyer: 16,877 new J-1 Interns in 2025.",
+  "kind": "guidance",
+  "title": "State Department: 2025 Intern Exchange Visitors flyer",
+  "url": "https://j1visa.state.gov/wp-content/uploads/2026/04/2025-Intern-Exchange-Visitors-CY-Flyer.pdf",
+  "quote": "2025 New Intern Exchange Visitors – 16,877",
+  "file": "visa-options/sources/crosscutting/state-flyer-2025-intern.md",
+  "checked": "2026-12-05"
+ },
+ {
+  "id": "dhs-fixed-admission-rule",
+  "topic": "j1-enforcement",
+  "claim": "DHS's final rule (91 FR 44976, effective 15 Sept 2026) replaced duration of status for J-1 visitors with admission to the programme end date, four years at most, and made any extension an application to USCIS. A court vacated it on 16 Nov 2026 (see dhs-fixed-admission-vacated); the eCFR still showed its text on 3 Dec 2026.",
+  "kind": "law",
+  "title": "DHS final rule: fixed period of admission for F, J and I nonimmigrants, 91 FR 44976 (17 Jul 2026; vacated 16 Nov 2026)",
+  "url": "https://www.federalregister.gov/documents/2026/07/17/2026-14439/establishing-a-fixed-time-period-of-admission-and-an-extension-of-stay-procedure-for-nonimmigrant",
+  "quote": "amending its regulations to change the admission period in the F, J, and I classifications from duration of status to an admission for a fixed time period",
+  "file": "sources/policy/fr-2026-14439-dhs-final-rule-fixed-admission-period-fji.md",
   "checked": "2026-12-05"
  }
 ]

@@ -552,5 +552,28 @@
   "file": "ohss-2024-table26-admissions-by-class.md",
   "checked": "2026-12-05",
   "note": "Canada-only TN admissions not broken out in the tables fetched; 'mostly Canadians' is inferred from 15,672 TN visas vs 1.49M admissions."
+ },
+ {
+  "id": "h1b1-chile-fy2025",
+  "topic": "Data",
+  "claim": "Summing State's 12 monthly tables for FY2025 gives 2,022 H-1B1 visas issued to Chileans and 987 to Singaporeans (3,009 in total). The Chilean figure is above the 1,400 limit; issuances include renewals, and the sources disagree on which renewals count.",
+  "kind": "guidance",
+  "title": "Our sum of State's monthly NIV Issuances by Nationality and Visa Class tables, Oct 2024-Sep 2025",
+  "url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-statistics/nonimmigrant-visa-statistics/monthly-nonimmigrant-visa-issuances.html",
+  "quote": "H1B1,3009,\"Chile 2,022; Singapore 987\"",
+  "file": "fy2025-niv-issuance-sums.csv",
+  "checked": "2026-12-05",
+  "note": "Derived figure, not an official annual total. The quote is the row of our own sum file; the monthly PDFs are saved in niv-monthly-fy2025/."
+ },
+ {
+  "id": "usc1184g8",
+  "topic": "H-1B1: cap",
+  "claim": "The statute caps approvals of initial H-1B1 applications (1,400 Chile, 5,400 Singapore). Extensions reduce the general H-1B cap only after five consecutive prior extensions. 9 FAM 402.10-5(B) says each renewed labor condition application also counts, so the two do not fully agree.",
+  "kind": "law",
+  "title": "8 USC 1184(g)(8)(B) H-1B1 numerical limits",
+  "url": "https://www.law.cornell.edu/uscode/text/8/1184",
+  "quote": "shall establish annual numerical limitations on approvals of initial applications by aliens for admission under section 1101(a)(15)(H)(i)(b1)",
+  "file": "usc-1184-g-8-h1b1-cap.md",
+  "checked": "2026-12-05"
  }
 ]

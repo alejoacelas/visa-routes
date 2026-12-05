@@ -13,9 +13,10 @@ Each source object carries `id`, `kind`, `title`, `url`, `quote` (exact text, 40
 - **Mox's "paid consulting with advance approval".** The regulation provides for it only for Research Scholars and Professors (62.20(g)). No equivalent clause exists for Specialists; our reading is that Specialists cannot do it.
 - **O-1 extensions.** 8 CFR 214.2(o)(12)(ii): 1-year increments for the same activity; Ellis says up to 3 years.
 - **O-1 regular processing.** One firm reports about 11 months (March 2026), another 16 months (December 2026).
-- **ESTA fee.** Statute: $40 minimum from 30 Sept 2025; CBP FAQ: $40.62; a practitioner: about $40.27. Inflation indexing explains it.
-- **Land-border I-94 fee (TN Canadians).** Regulation says $6; a secondary source says $30 since 30 Sept 2025.
-- **H-1B1 Chile.** 2,022 H-1B1 issuances to Chileans in FY2025 against a 1,400 cap; renewals probably count differently. Unresolved.
+- **ESTA fee.** Resolved: $40.27 was the fiscal-year 2026 amount; $40.62 applies from 16 Oct 2026 (91 FR 62534).
+- **Land-border I-94 fee (TN Canadians).** Resolved: $30, the $6 in the regulation plus $24 added by the 2025 budget law (91 FR 62534).
+- **H-1B1 Chile.** 2,022 H-1B1 issuances to Chileans in FY2025 against a 1,400 cap. The statute (8 USC 1184(g)(8)) counts only initial applications; 9 FAM 402.10-5(B) also counts each renewed labor condition application. Unresolved.
+- **DHS fixed-admission rule for J-1.** The final rule (91 FR 44976, effective 15 Sept 2026) replaced "duration of status" with a fixed admission period. Law-firm and NAFSA reports say a Massachusetts federal court vacated it on 16 Nov 2026, but the eCFR text of 8 CFR 214.2(j) on 3 Dec 2026 still shows the new wording. The court order itself was not retrieved.
 - **B admission length.** The regulation allows up to one year; six months is the standard B-2 admission. Cells use six months.
 - **Travel ban end date.** A Dec 2025 Boston University statement said it ran to 16 Dec 2026; the proclamation has no expiry. A 180-day review is due, so lists may change during Jan-Jun 2027.
 - **IRS determination for cap-exempt H-1B.** The rule requires an IRS 501(c)(3)/(c)(4)/(c)(6) determination; a law firm says the 2024 rule dropped the need for a research-specific IRS letter. These are about different things; FPI's pending status most likely does not qualify.
@@ -23,8 +24,8 @@ Each source object carries `id`, `kind`, `title`, `url`, `quote` (exact text, 40
 ## Gaps and what we could not verify
 
 - **Live J-1 sponsor list.** j1visa.state.gov returned HTTP 503 to direct requests and a browser on 5 Dec 2026; the Exa cache (rows dated 20 Nov 2026) holds only the first 100 rows. Sponsor counts per category (Specialist 75, Short-term Scholar 525, Research Scholar 621, Professor 226, Intern 85, Trainee 83) come from State's 2024 by-country list, which counts only sponsors with participants that year and omits newer designations (e.g. SHRM and Cenet for some categories). State says about 1,450 sponsors exist overall.
-- **Which sponsors take outside hosts.** State's STEM-initiative page lists 43 sponsors open to outside hosts (20 for Research Scholar). No sponsor publishes whether it accepts a residential house.
-- **BridgeUSA participant counts (2024/2025)** come from State data republished by Hiring.Garden and the Alliance for International Exchange; State's own 2025 flyers loaded only for Trainee.
+- **Which sponsors take outside hosts.** State's STEM-initiative page lists 43 sponsors open to outside hosts (20 for Research Scholar in our saved copy, 19 in the Wayback copy of 14 Nov 2026). No sponsor publishes whether it accepts a residential house.
+- **BridgeUSA participant counts (2024/2025)** come from State data republished by Hiring.Garden and the Alliance for International Exchange. State's own 2025 flyers (Wayback copies) confirm Specialist, Short-term Scholar, Intern and Trainee; the Research Scholar flyer was not retrieved.
 - **FY2025 visa issuances** are third-party sums of State's 12 monthly tables (the nationality agent re-summed them and each month matched its printed total). State has not published the FY2025 annual report; FY2024 refusal figures are official.
 - **No J-1 refusal rate by category or nationality** is published; we use the FY2024 J-1 total (about 11%) and B refusal rates by nationality as proxies.
 - **O-1 approval rate** (93.9% FY2025) is a law firm's summary; the USCIS table was not retrieved. Cap-exempt H-1B approval counts are not obtainable from the Employer Data Hub.
@@ -33,8 +34,8 @@ Each source object carries `id`, `kind`, `title`, `url`, `quote` (exact text, 40
 - **Pending 501(c)(3) for fee purposes** (O-1 $0 asylum fee, H-1B nonprofit rates) is not addressed anywhere.
 - **Mox.** Sponsors unnamed; the member directory lists one person under the fellowship heading; current fellowship fee unknown (Resident tier was $780/month in Oct 2025).
 - **10zeros** pricing ($240/month for 6-month programmes, $675/month up to a year) is marked "pilot pricing"; host requirements not published.
-- **Legal fees** for H-1B, TN, E-3 and H-1B1 were not researched. The I-539 fee ($420 online) is from a law firm only. ESTA denial rates and VWP admission counts were not gathered.
-- **ECA Guidance Directive 2023-01** (40% remote) is quoted from NAFSA's summary; the directive text was not retrieved.
+- **Legal fees** for H-1B, TN, E-3 and H-1B1 were not researched. The I-539 fee is $470 on paper and $420 online (8 CFR 106.2). ESTA denial rates and VWP admission counts were not gathered.
+- **ECA Guidance Directive 2023-01** (40% remote) is quoted from NAFSA's summary; the directive text was not retrieved. NAFSA's list of covered categories includes Specialists and Trainees.
 - **Consular wait times** are State's 24 Nov 2026 snapshot (median about 1 month for B, under 2 weeks for J and work visas, with outliers such as Toronto at 24 months for B); they change weekly.
 
 ## Readings (our inference) worth a lawyer's check
@@ -50,3 +51,78 @@ Each source object carries `id`, `kind`, `title`, `url`, `quote` (exact text, 40
 - The eCFR API answers only requests that accept compressed responses.
 - USCIS's H-1B1 page returned 404; H-1B1 rests on 9 FAM 402.10 and Labor Department pages.
 - State has not published its FY2025 annual visa tables.
+
+## Fact-check 2026-12-05
+
+Scope: all 330 cells with a `law` or `guidance` source, all 27 host requirements, all 258 sources then in use (every quote matched against a saved copy; CFR quotes against eCFR dated 3 Dec 2026; US Code and FAM quotes against live pages; Federal Register documents against federalregister.gov), every number in a `short` or `detail`, and about 25 practitioner and sponsor sources re-fetched live or from Wayback. 65 cells, 6 host requirements, 3 patterns, 4 value descriptions and 21 sources changed; 15 sources added.
+
+### Cell changes (id: before → after; why)
+
+- `jSpecialist.doWhere`: "remote cap unclear", fit limited → "40% remote allowed", fit good. NAFSA's text of Guidance Directive 2023-01 lists Specialists among the 40%-remote categories.
+- `jInternTrainee.doWhere`: "interns 40% remote, trainees not listed", fit limited → "up to 40% remote", fit good. The same list includes Trainees.
+- `tn.pracPolicy`, `tn.natApply`: vetting "added Oct 2025" → "added 1 Oct 2026". State's page was last updated 18 Sept 2026 and says "Effective October 1"; TN was not in the 2025 list.
+- J `pracPolicy` (all four categories): "Pending State rule on unauthorized employment; more enforcement" → "DHS fixed-stay rule vacated but appealable; State rule pending". The DHS final rule ending duration of status for J (91 FR 44976, effective 15 Sept 2026, vacated 16 Nov 2026) was missing.
+- J `moneyInsurance` (all four): deductible "at most $500 for the whole stay" → "at most $500 per accident or illness" (22 CFR 62.14(b)(4)).
+- J `moneyIntegrity` (all four): "$250 by law; not being collected as of Dec 2026" → "$250 by law; collection reports conflict". The other visas' cells and this file already recorded the conflict; added the statute (PL 119-21 §100007: at least $250, indexed).
+- J `natBan` (all four) and `b1b2.natBan`: now say 19 full-ban and 19 partial-ban countries; Turkmenistan, the 20th on the partial list, is suspended for immigrant visas only; holders of a visa valid on 1 Jan 2026 are exempt.
+- `o1a.natBan`, `h1bCapExempt.natBan`: fit good → limited. Citizens of 19 countries cannot get the visa, which the fit scale calls "works only for some people" (as the J cells already did).
+- `h1bCapExempt.natCap`: "Exempt from the cap: no lottery", fit good → "No cap or lottery if the employer qualifies", fit limited. The exemption depends on FPI being a nonprofit research organisation, which `fileWho` marks blocked.
+- `h1b1.natCap`: "not binding overall", fit good → "Chile's may be reached", fit limited. Chileans got 2,022 visas in FY2025 against 1,400; statute and FAM count renewals differently.
+- `b1b2.pracRefusal`: "7% Argentina to 68% Kenya" → "e.g. Argentina 7%, Kenya 68%". The table's real range is 0% to 100%; the two figures are examples.
+- `b1b2.moneyGov`, `b1b2.pracPolicy`: bond "since 3 Aug 2026" → pilot from August 2025, permanent with amounts of $10,000/$15,000/$20,000 from 3 Aug 2026. The 50 countries joined between 20 Aug 2025 and 2 Apr 2026.
+- `b1b2.timeMax`: added that the six-month minimum is for B-2; independent research is B-1, with no minimum (8 CFR 214.2(b)).
+- `b1b2.timeExtend`: I-539 "about $420 online" → "$470 on paper or $420 online", now sourced to 8 CFR 106.2.
+- `esta.doHouseHelp`, `b1b2.doHouseHelp`: volunteer exception "members of religious or charitable organisations serving the needy" → members of a recognised religious or charitable organisation on an organised service project "to assist the poor or the needy or to further a religious or charitable cause" (9 FAM 402.2-5(C)(2)); CBP statements labelled as spokespeople quoted in the press; Matter of Hall labelled as a green-card case.
+- `esta.doPaid`, `b1b2.doPaid`: added that honoraria may come only from universities and nonprofit or government research organisations (8 USC 1182(q)).
+- `esta.moneyGov`, `esta.pracPolicy`: $40.62 now dated (from 16 Oct 2026; $40.27 before) and sourced to 91 FR 62534.
+- `tn.moneyGov`: "a small I-94 fee" → $30 ($6 + $24).
+- J `fileWho` (all four): "Becoming a sponsor needs years of exchange experience" → needs at least three years' experience in international exchange (22 CFR 62.3(b)).
+- J `moneyFunding`, `arriveSteps`, `timeExtend`: added the regulation each already relied on (22 CFR 62.10, 8 CFR 214.2(j), 22 CFR 62.43); `timeExtend` adds SHRM's $725 extension fee.
+- `jResearchScholar.pracPrecedent`: "the steepest drop of any category" → "among the steepest drops (only Government Visitor fell more)".
+- `jResearchScholar.pracFind`: "20 sponsors" → "about 20" (19 on the Wayback copy of 14 Nov 2026).
+- `jInternTrainee.moneySponsor`, `moneyTotal`: top of range $2,650 → $2,600 and $3,700 → $3,600 (AIC $1,550 + $550 + $500 = $2,600).
+- `jShortTermScholar.moneySponsor`: notes that AIC's figure is its Research Scholar rate.
+- J `pracPrecedent` for Specialist, Short-term Scholar and Intern/Trainee: added State's own 2025 flyers.
+- `jInternTrainee.fileHost`, `arriveSteps`: EIN rule now cited to its own quote.
+
+### Source changes
+
+- Kind `law` → `guidance`: V12, V13 (travel.state.gov pages), V18 (a 60-day information-collection notice), `o1-fee-i129`, `o1-fee-reduced`, `fee-asylum`, `fee-premium`, `h1b-fee-i129`, `h1b-fraud-fee` (USCIS form G-1055; amounts match 8 CFR 106.2 and 106.4), `h1b-103k-cap-subject-only` (a proposed rule).
+- Kind `law` → `practitioner`: V50 (NAFSA page quoting the proclamation).
+- Kind `guidance` → `practitioner`: V54, V55 (KUOW and Fodor's quoting a CBP spokesperson).
+- Kind `sponsor` → `guidance`: `j1-trainee-count` (State's own flyer).
+- URLs fixed: `gd2023-01` (pointed at an older NAFSA page that does not hold the quote), `irex-host` (node 202 → 194).
+- `cfr62.22vet` retitled: its quote is the workers' compensation line, not the EIN line.
+- Added: `cfr62.22ein`, `cfr62.3b`, `cfr62.10funds`, `cfr62.43`, `cfr214.2j-entry`, `cfr106.2-i539`, `usc1184g8`, `vif-statute`, `esta-fee-fy2027`, `i94-land-fee`, `dhs-fixed-admission-rule` (law); `j1-flyer-2025-specialist`, `j1-flyer-2025-sts`, `j1-flyer-2025-intern`, `h1b1-chile-fy2025` (guidance). Newly cited existing facts: `ban-turkmenistan`, `ban-valid-visa-exempt`, `dhs-fixed-admission-vacated`.
+
+### Host requirements, patterns and value descriptions
+
+- `legalEntity`: kind law → reading. The EIN check in 22 CFR 62.22(g)(3) is written for Intern/Trainee hosts only.
+- `supervisor`: kind law → sponsor. The regulation requires only that people a sponsor relies on be adequately qualified; a named supervisor and check-ins are Mox's and sponsors' practice.
+- `visitorNoRoomForWork`: added the FAM no-employment rule and put the press-quoted CBP statements last.
+- `visitorNoVolunteerFraming`, `visitorNoPay`, `visitorLength`: wording corrected as in the matching cells.
+- Patterns: volunteer exception wording; partial ban "20 countries" → 19 plus Turkmenistan for immigrant visas only; the no-binding-cap pattern now flags Chile.
+- Values: `listed-site-mostly-in-person` (dropped "Specialists and Trainees are not on that list"); `vwp-countries` and the ESTA summary ("about 40" → 42); `full-and-partial` ("about 39" → 38); `legislated-not-collected` ("consulates were not collecting it" → collection unconfirmed).
+
+### Confirmed
+
+- B-visa bond: final rule 91 FR 48757, effective 3 Aug 2026; $10,000/$15,000/$20,000, default $15,000; 50 countries.
+- $100,000 H-1B payment: vacated by D. Mass. on 8 June 2026, First Circuit refused a stay on 24 July 2026 (USCIS FAQ, live); N.D. Cal. preliminary injunction 30 Sept 2026 (one law-firm source); Proclamation 11069 extends it to 21 Sept 2027.
+- IIE: "Scholars cannot be 'self-funded'" (January 2025 fact sheet, live).
+- Sponsor counts 75 / 525 / 621 (also 226 / 85 / 83): recounted from the saved 2024 list.
+- 2025 participants: Specialist 1,148, Short-term Scholar 11,188, Intern 16,877, Trainee 8,605 (State flyers). TN visas in FY2025 are also 16,877; that is a coincidence, not a copy error.
+- FY2024 J-1: 322,820 issued, 39,747 refused, 11.0% (State's workload table; refusals are those still refused at year end). O-1, H-1B, TN, E-3 and H-1B1 rows match.
+- Fees: MRV $185 / $205 / $315; SEVIS $220; I-129 $1,055 / $530 (O), $780 / $460 (H-1B); fraud fee $500; Asylum Program Fee $600 / $300 / $0; premium $2,965; TN $50.
+- Proclamation 10998 (effective 1 Jan 2026, partial ban covers B, F, M, J); no later travel-ban proclamation, new Skills List or integrity-fee notice in the Federal Register in 2026.
+- 22 CFR 62 durations and rules quoted in the J cells (Specialist one year, Short-term Scholar six months, Research Scholar five years, 24-month bar, 212(e), insurance amounts); the State NPRM of 30 July 2026 is not final.
+- 42 Visa Waiver countries; B refusal rates for the ten countries cited (FY2025 table).
+
+### Still doubtful
+
+- Live J-1 sponsor list still unreachable (503); counts rest on the 2024 list.
+- Research Scholar 2025 count (17,622) has two secondary sources and no State flyer.
+- Visa integrity fee: no official statement either way on collection.
+- DHS fixed-admission rule: vacatur known from secondary sources only; eCFR still shows the rule's text.
+- Bond country list and the 1 Oct 2026 vetting notice are from saved copies of travel.state.gov (403 to direct fetches); the bond rule itself is confirmed in the Federal Register.
+- Mox and 10zeros pages are rendered by script and could be checked only against saved copies; two law-firm pages (Manifest, Colombo & Hurd) could not be re-fetched.
+- Not added: the Labor Department's March 2026 prevailing-wage proposal and a 7 Dec 2026 technical rule on ESTA validity.

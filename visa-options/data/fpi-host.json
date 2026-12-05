@@ -21,14 +21,14 @@
    "id": "legalEntity",
    "label": "Legal existence and an EIN",
    "scenario": "both",
-   "sourceKind": "law",
+   "sourceKind": "reading",
    "sources": [
     {
-     "id": "cfr62.22vet",
+     "id": "cfr62.22ein",
      "kind": "law",
-     "title": "22 CFR 62.22 Host vetting: EIN and workers' compensation",
+     "title": "22 CFR 62.22(g)(3) Intern and trainee host vetting: EIN",
      "url": "https://www.ecfr.gov/current/title-22/section-62.22",
-     "quote": "Verification of Worker's Compensation Insurance Policy or equivalent in each state or, if applicable, evidence of state exemption from requirement of coverage.",
+     "quote": "Sponsors must adequately screen all potential host organizations at which a trainee or intern will be placed by obtaining the following information: (i) Employer Identification Number (EIN) used for tax purposes;",
      "checked": "2026-12-05"
     },
     {
@@ -42,7 +42,7 @@
    ],
    "fpiState": "California nonprofit corporation; a 501(c)(3) application is pending, which requires an EIN.",
    "verdict": "meets",
-   "howToClose": "Have articles, EIN letter and good-standing certificate ready for the sponsor."
+   "howToClose": "Have articles, EIN letter and good-standing certificate ready for the sponsor. The regulation requires the EIN check only for Intern/Trainee hosts; for the other categories it is our reading that sponsors ask for the same."
   },
   {
    "id": "taxExempt",
@@ -172,16 +172,8 @@
    "id": "supervisor",
    "label": "A named, qualified supervisor and regular check-ins",
    "scenario": "both",
-   "sourceKind": "law",
+   "sourceKind": "sponsor",
    "sources": [
-    {
-     "id": "cfr62.9staff",
-     "kind": "law",
-     "title": "22 CFR 62.9 Sponsor obligations for third parties",
-     "url": "https://www.ecfr.gov/current/title-22/section-62.9",
-     "quote": "Their employees, officers, agents, third parties, volunteers or other individuals or entities associated with the administration of their exchange visitor program are adequately qualified, appropriately trained, and comply with the Exchange Visitor Program regulations",
-     "checked": "2026-12-05"
-    },
     {
      "id": "mox-gef-requirements",
      "kind": "sponsor",
@@ -191,11 +183,19 @@
      "checked": "2026-12-05",
      "claim": "GEF fellows must work in person at Mox 3+ days a week, attend twice-monthly supervisor check-ins and propose a 6- or 12-month self-directed program. Paid consulting is allowed with advance approval.",
      "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    },
+    {
+     "id": "cfr62.9staff",
+     "kind": "law",
+     "title": "22 CFR 62.9 Sponsor obligations for third parties",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.9",
+     "quote": "Their employees, officers, agents, third parties, volunteers or other individuals or entities associated with the administration of their exchange visitor program are adequately qualified, appropriately trained, and comply with the Exchange Visitor Program regulations",
+     "checked": "2026-12-05"
     }
    ],
    "fpiState": "Founder Lydia Nottingham; no employees.",
    "verdict": "unknown",
-   "howToClose": "Name Lydia (or a senior resident) as supervisor with a fixed check-in schedule, e.g. twice monthly as at Mox; ask whether a volunteer founder is acceptable."
+   "howToClose": "Name Lydia (or a senior resident) as supervisor with a fixed check-in schedule, e.g. twice monthly as at Mox; ask whether a volunteer founder is acceptable. The regulation only says people a sponsor relies on must be adequately qualified; the named supervisor and check-ins are sponsor practice."
   },
   {
    "id": "staffScholar",
@@ -251,7 +251,7 @@
     {
      "id": "cfr62.22vet",
      "kind": "law",
-     "title": "22 CFR 62.22 Host vetting: EIN and workers' compensation",
+     "title": "22 CFR 62.22(g)(3) Intern and trainee host vetting: workers' compensation",
      "url": "https://www.ecfr.gov/current/title-22/section-62.22",
      "quote": "Verification of Worker's Compensation Insurance Policy or equivalent in each state or, if applicable, evidence of state exemption from requirement of coverage.",
      "checked": "2026-12-05"
@@ -343,7 +343,7 @@
      "id": "gd2023-01",
      "kind": "guidance",
      "title": "ECA Guidance Directive 2023-01 on remote participation (as quoted by NAFSA)",
-     "url": "https://www.nafsa.org/regulatory-information/covid-19-guidance-dos-eca-j-1-exchange-program-sponsors",
+     "url": "https://www.nafsa.org/regulatory-information/evp-guidance-directive-2023-01-ends-covid-19-flexibilities-introduces-new",
      "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
      "checked": "2026-12-05"
     },
@@ -470,7 +470,7 @@
      "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
      "quote": "The following list includes BridgeUSA sponsors that expressed interest in connecting with prospective host organizations.",
      "checked": "2026-12-05",
-     "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. 20 of them offer Research Scholar, including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
+     "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. About 20 of them offer Research Scholar (20 in the saved copy, 19 in the Wayback copy of 14 Nov 2026), including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
      "localFile": "../sources/sponsors/state-stem-initiative.md"
     }
    ],
@@ -627,24 +627,14 @@
    "sourceKind": "guidance",
    "sources": [
     {
-     "id": "V54",
+     "id": "V28",
      "kind": "guidance",
-     "title": "British tourist arrested ... after exchanging housework for lodging (KUOW, Mar 10, 2025)",
-     "url": "https://www.kuow.org/immigration/2025-03-10/british-tourist-arrested-detained-in-tacoma-ice-center",
-     "quote": "\"Individuals who travel to the U.S. under the Visa Waiver Program are not allowed to work for any type of compensation. That includes work in exchange for room and board.\"",
+     "title": "Visitor Visa (travel.state.gov)",
+     "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+     "quote": "An individual on a visitor visa (B1/B2) is not permitted to accept employment or work in the United States.",
      "checked": "2026-12-05",
-     "claim": "A CBP spokesperson said VWP visitors may not work for any compensation, including work in exchange for room and board.",
-     "localFile": "sources/visitor/kuow-2025-03-10-british-tourist-housework.md"
-    },
-    {
-     "id": "V55",
-     "kind": "guidance",
-     "title": "Is It Legal to Housesit... (Fodor's, quoting CBP)",
-     "url": "https://www.fodors.com/news/news/is-it-legal-to-housesit-or-pet-sit-in-another-country-in-exchange-for-free-accommodations",
-     "quote": "engaging in unauthorized employment is not allowed. For example, working as a house-and-animal sitter in exchange for room and board.",
-     "checked": "2026-12-05",
-     "claim": "A CBP spokesperson gave house-and-animal sitting in exchange for room and board as an example of unauthorized employment for VWP tourists.",
-     "localFile": "sources/visitor/fodors-housesit-legal.md"
+     "claim": "B visitors may not accept employment or work in the US.",
+     "localFile": "sources/visitor/tsg-visitor-visa.md"
     },
     {
      "id": "V60",
@@ -655,6 +645,26 @@
      "checked": "2026-12-05",
      "claim": "The BIA held that in-kind support (room, board, living expenses) given for services counts as employment even without a salary.",
      "localFile": "sources/visitor/matter-of-hall-1982.md"
+    },
+    {
+     "id": "V54",
+     "kind": "practitioner",
+     "title": "British tourist arrested ... after exchanging housework for lodging (KUOW, Mar 10, 2025)",
+     "url": "https://www.kuow.org/immigration/2025-03-10/british-tourist-arrested-detained-in-tacoma-ice-center",
+     "quote": "\"Individuals who travel to the U.S. under the Visa Waiver Program are not allowed to work for any type of compensation. That includes work in exchange for room and board.\"",
+     "checked": "2026-12-05",
+     "claim": "A CBP spokesperson said VWP visitors may not work for any compensation, including work in exchange for room and board.",
+     "localFile": "sources/visitor/kuow-2025-03-10-british-tourist-housework.md"
+    },
+    {
+     "id": "V55",
+     "kind": "practitioner",
+     "title": "Is It Legal to Housesit... (Fodor's, quoting CBP)",
+     "url": "https://www.fodors.com/news/news/is-it-legal-to-housesit-or-pet-sit-in-another-country-in-exchange-for-free-accommodations",
+     "quote": "engaging in unauthorized employment is not allowed. For example, working as a house-and-animal sitter in exchange for room and board.",
+     "checked": "2026-12-05",
+     "claim": "A CBP spokesperson gave house-and-animal sitting in exchange for room and board as an example of unauthorized employment for VWP tourists.",
+     "localFile": "sources/visitor/fodors-housesit-legal.md"
     }
    ],
    "fpiState": "FPI's model gives free or cheap rooms in exchange for help with setup and events.",
@@ -684,13 +694,13 @@
      "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
      "quote": "A “voluntary service program” is an organized project conducted by a recognized religious or nonprofit charitable organization to assist the poor or the needy or to further a religious or charitable cause.",
      "checked": "2026-12-05",
-     "claim": "A 'voluntary service program' must assist the poor or needy or further a religious or charitable cause, so a research house's setup/events help likely does not fit.",
+     "claim": "A 'voluntary service program' is an organised project by a recognised religious or nonprofit charitable organisation to assist the poor or needy or to further a religious or charitable cause; help running a research house is unlikely to fit.",
      "localFile": "sources/visitor/fam-402-2.md"
     }
    ],
    "fpiState": "House help might be described as volunteering.",
    "verdict": "gap",
-   "howToClose": "Don't present house help as volunteering; it fits only religious or charitable service to the needy."
+   "howToClose": "Don't present house help as volunteering. The exception is for members of a recognised religious or charitable organisation on an organised service project for the needy or for a religious or charitable cause, benefiting US communities; helping run a research house is unlikely to fit."
   },
   {
    "id": "visitorNoPay",
@@ -721,7 +731,7 @@
    ],
    "fpiState": "Residents are self-funded.",
    "verdict": "meets",
-   "howToClose": "FPI may reimburse actual incidental expenses; any honorarium must fit the 9-day, 5-institution limits."
+   "howToClose": "FPI may reimburse actual incidental expenses. The honorarium exception (9 days per institution, 5 institutions in 6 months) is open only to universities, their affiliated nonprofits and nonprofit or government research organisations, so FPI could use it only if it counts as a nonprofit research organisation."
   },
   {
    "id": "visitorActivities",
@@ -783,7 +793,7 @@
    ],
    "fpiState": "Residencies run about January to June.",
    "verdict": "meets",
-   "howToClose": "Fits a standard six-month B-2 admission; ESTA visitors can stay only 90 days."
+   "howToClose": "Fits a standard six-month B-2 admission. A B-1 admission (the class for independent research) has no six-month minimum, so the border officer may give less; ESTA visitors can stay only 90 days."
   },
   {
    "id": "visitorNoInvitationNeeded",

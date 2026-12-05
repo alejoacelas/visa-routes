@@ -32,7 +32,7 @@ GROUPS = [
 ]
 
 VISAS = [
-    {"id": "esta", "name": "Visa Waiver (ESTA)", "group": "visitor", "oneLine": "Up to 90 days as a visitor for citizens of about 40 Visa Waiver countries; online authorisation instead of a visa."},
+    {"id": "esta", "name": "Visa Waiver (ESTA)", "group": "visitor", "oneLine": "Up to 90 days as a visitor for citizens of the 42 Visa Waiver countries; online authorisation instead of a visa."},
     {"id": "b1b2", "name": "B-1/B-2 visitor visa", "group": "visitor", "oneLine": "Visitor visa for business meetings, conferences, independent research or tourism; usually admitted for up to 6 months."},
     {"id": "jSpecialist", "name": "J-1 Specialist", "group": "exchange", "oneLine": "An expert in a field comes to observe, consult or demonstrate their skills for 3 weeks to 12 months."},
     {"id": "jShortTermScholar", "name": "J-1 Short-term Scholar", "group": "exchange", "oneLine": "A professor, researcher or similarly accomplished person comes to lecture, consult or observe for up to 6 months, with no extension."},
@@ -153,7 +153,7 @@ VALUE_SETS = {
     ]},
     "site": {"label": "Where", "values": [
         V("anywhere", "Anywhere in the US", "No set site. They may travel and stay where they like."),
-        V("listed-site-mostly-in-person", "Listed site, mostly in person", "The activity happens at the sites recorded for the programme (DS-2019/SEVIS). Remote participation is capped at 40% for scholar and intern categories under State's 2023 guidance; Specialists and Trainees are not on that list."),
+        V("listed-site-mostly-in-person", "Listed site, mostly in person", "The activity happens at the sites recorded for the programme (DS-2019/SEVIS). Remote participation is capped at 40% under State's 2023 guidance, which names the scholar, Specialist, Intern and Trainee categories among others."),
         V("petition-worksites", "Worksites in the petition", "Work happens at the worksites named in the petition or labour condition application; adding a new worksite can need an amended filing."),
     ]},
     "houseHelp": {"label": "House help for a room", "values": [
@@ -176,11 +176,11 @@ VALUE_SETS = {
     ]},
     "natScope": {"label": "Eligible nationalities", "values": [
         V("any", "Any nationality", "Open to all nationalities, subject to travel bans and the person's own admissibility."),
-        V("vwp-countries", "Visa Waiver countries only", "Only citizens (with an e-passport) of the about 40 Visa Waiver Program countries, mostly in Europe plus Australia, New Zealand, Japan, South Korea, Taiwan, Singapore, Chile, Israel and Qatar."),
+        V("vwp-countries", "Visa Waiver countries only", "Only citizens (with an e-passport) of the 42 Visa Waiver Program countries, mostly in Europe plus Australia, New Zealand, Japan, South Korea, Taiwan, Singapore, Chile, Israel and Qatar."),
         V("treaty-country", "Citizens of one treaty country", "Only citizens of the named treaty country (or countries) can use it."),
     ]},
     "banEffect": {"label": "Travel bans", "values": [
-        V("full-and-partial", "Blocked for full- and partial-ban nationals", "The proclamation suspends this visa class for citizens of both the fully banned and partially banned countries, about 39 countries plus Palestinian Authority documents."),
+        V("full-and-partial", "Blocked for full- and partial-ban nationals", "The proclamation suspends this visa class for citizens of both the fully banned and partially banned countries: 38 countries (19 full, 19 partial) plus Palestinian Authority documents. Turkmenistan is on the partial list for immigrant visas only."),
         V("full-only", "Blocked only for full-ban nationals", "Citizens of fully banned countries cannot get it; partial-ban countries are not suspended for this class, though vetting is stricter."),
         V("not-affected", "Not affected for eligible nationals", "None of the eligible countries is on the ban lists."),
     ]},
@@ -210,7 +210,7 @@ VALUE_SETS = {
         V("employer", "Employer with legal duties", "Is the employer: files or signs the petition or labour condition application, pays the required wage, keeps public records, notifies USCIS of changes and is liable for the job description being true."),
     ]},
     "integrityFee": {"label": "$250 visa integrity fee", "values": [
-        V("legislated-not-collected", "Applies by law, not yet collected", "The 2025 budget law (Public Law 119-21) created a $250 fee on every nonimmigrant visa issued; as of early December 2026 consulates were not collecting it. Budget for it in case collection starts."),
+        V("legislated-not-collected", "Applies by law, collection unconfirmed", "The 2025 budget law (Public Law 119-21) created a fee of at least $250 on every nonimmigrant visa issued. No official notice starting collection was found as of early December 2026, and secondary reports disagree on whether some consulates charge it. Budget for it."),
         V("not-a-visa", "Not charged (no visa issued)", "The fee attaches to visa issuance, so it does not apply when no visa is issued (ESTA travellers, Canadians on TN)."),
     ]},
     "fundingRule": {"label": "Funding or wage rule", "values": [
