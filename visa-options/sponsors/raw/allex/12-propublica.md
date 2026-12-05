@@ -1,0 +1,13 @@
+URL: https://projects.propublica.org/nonprofits/organizations/203252049
+API: https://projects.propublica.org/nonprofits/api/v2/organizations/203252049.json
+Fetched: 2026-12-05
+
+Name: Allex Inc | EIN 203252049 | Acton, MA | NTEE None | subsection 3
+
+tax_prd_yr=2024 | formtype=0 | totrevenue=534986 | totfuncexpns=551281 | totprgmrevnue=509906 | invstmntinc=21080 | totassetsend=821495 | totliabend=113135 | compnsatncurrofcr=176093 | othrsalwages=126674 | payrolltx=24782 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=IRS%2F203252049_202409_990_2025041123357803.pdf
+tax_prd_yr=2023 | formtype=0 | totrevenue=526071 | totfuncexpns=544032 | totprgmrevnue=509450 | invstmntinc=14621 | totassetsend=762519 | totliabend=143010 | compnsatncurrofcr=180250 | othrsalwages=110466 | payrolltx=22955 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=download990pdf_02_2024_prefixes_13-22%2F203252049_202309_990_2024022022297641.pdf
+tax_prd_yr=2022 | formtype=0 | totrevenue=446282 | totfuncexpns=440040 | totprgmrevnue=439200 | invstmntinc=7082 | totassetsend=682986 | totliabend=98444 | compnsatncurrofcr=181626 | othrsalwages=89800 | payrolltx=19653 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=IRS%2F203252049_202209_990_2023060221355380.pdf
+tax_prd_yr=2021 | formtype=0 | totrevenue=319553 | totfuncexpns=351064 | totprgmrevnue=166950 | invstmntinc=36 | totassetsend=714026 | totliabend=57915 | compnsatncurrofcr=174215 | othrsalwages=65000 | payrolltx=18566 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=IRS%2F203252049_202109_990_2023020320903387.pdf
+tax_prd_yr=2020 | formtype=0 | totrevenue=81144 | totfuncexpns=190779 | totprgmrevnue=0 | invstmntinc=44 | totassetsend=944752 | totliabend=264449 | compnsatncurrofcr=88596 | othrsalwages=50700 | payrolltx=9380 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=download990pdf_06_2022_prefixes_01-26%2F203252049_202009_990_2022060620158490.pdf
+tax_prd_yr=2020 | formtype=0 | totrevenue=978648 | totfuncexpns=965510 | totprgmrevnue=936850 | invstmntinc=13239 | totassetsend=1325407 | totliabend=535969 | compnsatncurrofcr=175345 | othrsalwages=246600 | payrolltx=29962 | grsrcptspublicuse=0 | pdf=https://projects.propublica.org/nonprofits/download-filing?path=04_2021_prefixes_20-20%2F203252049_202003_990_2021041217924306.pdf
+(no data) tax_prd=202509 formtype=990 pdf=https://projects.propublica.org/nonprofits/download-filing?path=IRS%2F203252049_202509_990_2026030623989651.pdf
