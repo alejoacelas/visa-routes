@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J-1 via third-party sponsors — brief</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--bg:#fbfaf7;--card:#fff;--acc:#2a5db0;--accbg:#eaf0fa;--warn:#9a4b00;--warnbg:#fff4e5;--mark:#ffe27a}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{max-width:1500px;margin:0 auto;padding:10px 24px;display:flex;gap:16px;align-items:center}
+.bar h1{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
+.bar .asof{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs button,.tools button{border:1px solid var(--line);background:var(--card);padding:5px 11px;border-radius:7px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tools{display:flex;gap:4px}
+kbd{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--mute);background:#fff}
+.wrap{max-width:1500px;margin:0 auto;display:flex;gap:0}
+main{flex:1 1 auto;min-width:0;padding:22px 24px 120px}
+.col{max-width:820px}
+body.panel-open .col{max-width:760px}
+aside{position:sticky;top:53px;height:calc(100vh - 53px);width:0;overflow:hidden;border-left:1px solid var(--line);background:var(--card);transition:width .15s}
+body.panel-open aside{width:min(46vw,680px)}
+aside .ph{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+aside .ph .t{font-weight:650;font-size:15px;line-height:1.35}
+aside .ph .m{font-size:12.5px;color:var(--mute);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+aside .ph a{color:var(--acc)}
+aside .ph .x{float:right;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute);line-height:1}
+aside .pb{position:relative;padding:14px 18px 60px;overflow:auto;height:calc(100% - 78px);white-space:pre-wrap;font-size:13.5px;line-height:1.6;color:#2b2b2e}
+aside mark{background:var(--mark);padding:1px 0;border-radius:2px}
+.lede{font-size:15px;color:var(--mute);margin:0 0 18px}
+.lede b{color:var(--ink)}
+/* sections */
+details{border-radius:10px}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.sec{background:var(--card);border:1px solid var(--line);margin:0 0 10px;padding:0}
+.sec>summary{padding:13px 16px 13px 40px;position:relative}
+.sec>summary::before,.sub>summary::before{content:"";position:absolute;left:17px;top:20px;border:5px solid transparent;border-left:7px solid #9a9aa0;transition:transform .12s}
+.sec[open]>summary::before,.sub[open]>summary::before{transform:rotate(90deg);transform-origin:3px 5px}
+.sec>summary .h{font-weight:650;font-size:16px}
+.sec>summary .n{color:var(--mute);font-weight:500;margin-right:6px}
+.sec>summary .g{display:block;color:#3c3c40;margin-top:2px}
+.sec>.body{padding:0 18px 14px 40px;border-top:1px dashed var(--line)}
+.sub{margin:8px 0;border:1px solid var(--line);background:#fdfcfa}
+.sub>summary{padding:8px 12px 8px 34px;position:relative;font-weight:600;font-size:14.5px}
+.sub>summary::before{left:14px;top:15px}
+.sub>summary .g{font-weight:400;color:var(--mute)}
+.sub>.body{padding:2px 14px 10px 34px}
+p{margin:10px 0}
+ul{margin:8px 0;padding-left:20px}
+li{margin:4px 0}
+.callout{background:var(--warnbg);border-left:3px solid var(--warn);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.unk{color:var(--warn);font-size:13px;font-weight:600}
+cite{font-style:normal}
+.c{display:inline-block;font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--acc);background:var(--accbg);border:0;border-radius:4px;padding:3px 5px;margin:0 2px;cursor:pointer;vertical-align:1px;white-space:nowrap}
+.c:hover,.c.on{background:var(--acc);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+tr.x{cursor:pointer}
+tr.x:hover{background:#f6f4ee}
+tr.x td:first-child::before{content:"▸ ";color:#9a9aa0}
+tr.x.open td:first-child::before{content:"▾ "}
+tr.d{display:none}
+tr.d.open{display:table-row}
+tr.d td{background:#fdfcfa;padding:8px 12px 12px 22px}
+.yes{color:#16723a;font-weight:600}.no{color:#a32020;font-weight:600}.mid{color:var(--warn);font-weight:600}
+/* sources tab */
+#sources .grp{margin:18px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:650}
+#sources .src{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;margin:5px 0;font:inherit;font-size:14px;cursor:pointer}
+#sources .src:hover{border-color:#bbb}
+#sources .src .u{color:var(--mute);font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sources .src .s{color:#3c3c40;font-size:12.5px;display:block;margin-top:3px}
+#sources .src .s mark{background:var(--mark)}
+#q{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>J-1 for 6–12 month roles, via third-party sponsors</h1><span class="asof">as of 5 Dec 2026 · not legal advice</span>
+  <div class="tools"><button id="ex" title="Expand all (e)">Expand all <kbd>e</kbd></button><button id="co" title="Collapse all (c)">Collapse <kbd>c</kbd></button></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="brief">Brief</button><button role="tab" aria-selected="false" data-tab="sources">Sources <span id="nsrc"></span> <kbd>/</kbd></button></div>
+</div></header>
+<div class="wrap">
+<main>
+  <div class="col" id="brief"><!--CONTENT--></div>
+  <div class="col" id="sources" hidden>
+    <input id="q" placeholder="Search every raw source (regulations, statute, State Dept, sponsors, news)…" autocomplete="off">
+    <div id="slist"></div>
+  </div>
+</main>
+<aside id="panel" aria-label="Source text"><div class="ph"><button class="x" id="px" title="Close (Esc)">×</button><div class="t" id="pt"></div><div class="m" id="pm"></div></div><div class="pb" id="pbody"></div></aside>
+</div>
+<script>
+const S = /*SOURCES*/;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const CANON = {"\u2019":"'","\u2018":"'","\u201c":'"',"\u201d":'"',"\u2014":"-","\u2013":"-","\u00a0":" "};
+// normalise text while remembering where each normalised char came from
+function normMap(t){let o="",m=[],sp=true;for(let i=0;i<t.length;i++){let c=CANON[t[i]]??t[i];if(/\s/.test(c)){if(!sp){o+=" ";m.push(i);sp=true}continue}sp=false;o+=c.toLowerCase();m.push(i)}return[o,m]}
+const norm = t => normMap(t)[0].trim();
+function label(id){
+  let m;
+  if(m=id.match(/^22cfr-(.*)/)) return "22 CFR "+m[1];
+  if(m=id.match(/^8cfr-(.*)/)) return "8 CFR "+m[1];
+  if(id==="8usc-1182e") return "INA 212(e)";
+  if(id==="8usc-1101a15J") return "INA 101(a)(15)(J)";
+  if(id==="8usc-1258") return "INA 248";
+  return (S[id]?.title||id).replace(/^#\s*/,"").slice(0,28)+(S[id]?.title.length>28?"…":"");
+}
+// citations
+$$("cite[data-src]").forEach(c=>{
+  const b=document.createElement("button");b.className="c";b.type="button";
+  b.textContent=c.dataset.label||label(c.dataset.src);b.title=(S[c.dataset.src]?.title||"")+(c.dataset.q?"\n“"+c.dataset.q+"”":"");
+  b.dataset.src=c.dataset.src;if(c.dataset.q)b.dataset.q=c.dataset.q;
+  c.replaceWith(b);
+});
+let onBtn=null;
+function openSrc(id,q,btn,terms){
+  const s=S[id];if(!s)return;
+  document.body.classList.add("panel-open");
+  $("#pt").textContent=s.title;
+  $("#pm").innerHTML=(s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Open original ↗</a>`:"")+`<span>${esc(s.retrieved||"")}</span><span>${esc(s.group)}</span>`;
+  const t=s.text;let html=esc(t),target=null;
+  if(q){const[nt,map]=normMap(t);const nq=norm(q);const k=nt.indexOf(nq);
+    if(k>=0){const a=map[k],z=map[k+nq.length-1]+1;html=esc(t.slice(0,a))+'<mark id="hit">'+esc(t.slice(a,z))+"</mark>"+esc(t.slice(z))}}
+  else if(terms){const re=new RegExp("("+terms.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");html=html.replace(re,'<mark>$1</mark>')}
+  $("#pbody").innerHTML=html;
+  const hit=$("#pbody mark");
+  const pb=$("#pbody");pb.scrollTop=0;
+  if(hit)requestAnimationFrame(()=>setTimeout(()=>{pb.scrollTop=Math.max(0,hit.offsetTop-pb.clientHeight/3)},170));
+  if(onBtn)onBtn.classList.remove("on");onBtn=btn||null;if(onBtn)onBtn.classList.add("on");
+}
+function closePanel(){document.body.classList.remove("panel-open");if(onBtn)onBtn.classList.remove("on")}
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".c");if(c){e.preventDefault();e.stopPropagation();openSrc(c.dataset.src,c.dataset.q,c);return}
+  const o=e.target.closest("[data-open]");if(o){e.preventDefault();openSrc(o.dataset.open,null,null,o.dataset.terms);return}
+  const a=e.target.closest('a[href^="#"]');if(a){const t=document.getElementById(a.getAttribute("href").slice(1));if(t){e.preventDefault();tab("brief");for(let d=t;d;d=d.parentElement?.closest("details"))d.open=true;t.scrollIntoView({block:"start",behavior:"smooth"})}return}
+  const r=e.target.closest("tr.x");if(r&&!e.target.closest("a")){r.classList.toggle("open");r.nextElementSibling.classList.toggle("open")}
+});
+$("#px").onclick=closePanel;
+// tabs
+function tab(name){$$("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name));$("#brief").hidden=name!=="brief";$("#sources").hidden=name!=="sources";if(name==="sources")$("#q").focus()}
+$$("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+// expand / collapse
+const setAll=v=>{$$("#brief details").forEach(d=>d.open=v);$$("#brief tr.x,#brief tr.d").forEach(r=>r.classList.toggle("open",v))};
+$("#ex").onclick=()=>setAll(true);$("#co").onclick=()=>setAll(false);
+// sources library
+const GN={law:"Statute & regulations (verbatim)",policy:"Policy, guidance & news (2024–2026)",sponsors:"Sponsors & ecosystem"};
+const ids=Object.keys(S);$("#nsrc").textContent=ids.length;
+function renderList(q){
+  const nq=norm(q||"");let out="",last="";
+  const order=["law","policy","sponsors"];
+  const sorted=ids.slice().sort((a,b)=>(order.indexOf(S[a].group)-order.indexOf(S[b].group))||(a.localeCompare(b,undefined,{numeric:true})));
+  let shown=0;
+  for(const id of sorted){const s=S[id];let snip="";
+    if(nq){const nt=norm(s.title+" "+s.text);const k=nt.indexOf(nq);if(k<0)continue;
+      const nb=norm(s.text);const j=nb.indexOf(nq);if(j>=0){const a=Math.max(0,j-70);snip="…"+esc(nb.slice(a,j))+"<mark>"+esc(nb.slice(j,j+nq.length))+"</mark>"+esc(nb.slice(j+nq.length,j+nq.length+110))+"…"}}
+    if(s.group!==last){out+=`<div class="grp">${GN[s.group]||s.group}</div>`;last=s.group}
+    out+=`<button class="src" data-open="${id}" data-terms="${esc(q||"")}"><b>${esc(s.title)}</b><span class="u">${esc(s.url)}</span>${snip?`<span class="s">${snip}</span>`:""}</button>`;shown++}
+  $("#slist").innerHTML=out||"<p>No source contains that.</p>";
+}
+$("#q").oninput=e=>renderList(e.target.value);renderList("");
+// official sponsor list explorer
+const SL=/*SPONSORLIST*/;
+const UMB=/cultural vistas|^ciee|american immigration council|institute of international education|^irex|intrax|cenet|society for human resource|pan atlantic|interexchange/i;
+(function(){const el=$("#sl");if(!el)return;
+  const cats=["Research Scholar","Short-Term Scholar","Specialist","Trainee","Intern","Professor"];
+  el.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${cats.map((c,i)=>`<button class="slc" data-c="${c}" style="border:1px solid var(--line);background:${i?'#fff':'var(--ink)'};color:${i?'inherit':'#fff'};border-radius:6px;padding:3px 9px;cursor:pointer;font:inherit;font-size:13px">${c} (${SL.filter(r=>r[0]===c).length})</button>`).join("")}<input id="slq" placeholder="Filter by name…" style="flex:1;min-width:160px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px"><label style="font-size:13px"><input type="checkbox" id="slu"> umbrella sponsors only</label></div><div id="slt" style="max-height:340px;overflow:auto"></div>`;
+  let cat="Research Scholar";
+  const draw=()=>{const q=$("#slq").value.toLowerCase(),u=$("#slu").checked;
+    const r=SL.filter(x=>x[0]===cat&&x[1].toLowerCase().includes(q)&&(!u||UMB.test(x[1]))).sort((a,b)=>b[2]-a[2]);
+    $("#slt").innerHTML=`<table><thead><tr><th>Sponsor</th><th>Countries with participants (prior yr)</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x[1])}${UMB.test(x[1])?' <span class="yes" title="Takes outside hosts (see table above)">· umbrella</span>':''}</td><td>${x[2]}</td></tr>`).join("")}</tbody></table>`};
+  el.addEventListener("click",e=>{const b=e.target.closest(".slc");if(!b)return;cat=b.dataset.c;$$(".slc").forEach(x=>{x.style.background=x===b?"var(--ink)":"#fff";x.style.color=x===b?"#fff":"inherit"});draw()});
+  $("#slq").oninput=draw;$("#slu").onchange=draw;draw();
+})();
+// keys
+document.addEventListener("keydown",e=>{
+  if(e.target instanceof Element&&e.target.matches("input")){if(e.key==="Escape"){e.target.blur();tab("brief")}return}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==="Escape")closePanel();
+  else if(e.key==="/"){e.preventDefault();tab("sources")}
+  else if(e.key==="e")setAll(true);
+  else if(e.key==="c")setAll(false);
+  else if(e.key==="b")tab("brief");
+});
+</script>
+</body>
+</html>
