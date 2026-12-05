@@ -1,0 +1,45 @@
+URL: https://caep.org/horticulture-training-programs.php
+Fetched: 2026-12-05
+HTTP: 200 text/html; charset=UTF-8 https://caep.org/horticulture-training-programs.php
+
+---
+
+Title: Horticulture Training Programs
+
+Horticulture Training Programs
+Horticulture Training Programs
+CAEP horticulture training programs allow recent graduates and young adults to earn and learn with leading horticulture operations in the United States. CAEP training programs will enable you to further your education and training, all while gaining hands-on experience in the horticulture industry.
+Through our various horticulture placements, CAEP will match you with a horticulture operation that will provide you with an all-around learning experience. The various horticulture training programs include garden center, potted plants/ greenhouse, landscaping, tree nursery training, and turf management.
+Watch the video below to hear Aliona Tofan talk about her horticulture training program experience.
+Continue by selecting one of the horticulture training programs below!
+Garden Center
+Experience all aspects of a garden center operation, including sales, cash register operations, inventory control, business management practices, and quality customer service practices.
+This horticulture training program is available in:
+View Training Program
+Potted Plants/ Greenhouse
+Greenhouse training includes cultivating various ornamentals, flowers, and plugs, all while gaining experience with the latest technology and techniques.
+This horticulture training program is available in:
+View Training Program
+Landscaping
+As a participant in the landscaping training program, you will have the opportunity to work in a professional setting with residential and business spaces, follow landscape designs, use machinery, and build landscape structures.
+This horticulture training program is available in:
+View Training Program
+Tree Nursery
+Through a tree nursery-training program, you will have the opportunity to learn about the production of trees and shrubs in the United States. This hands-on training opportunity will include exposure to all the production phases, including plant and tree care, tree nursery operations, and pest and disease management.
+This horticulture training program is available in:
+View Training Program
+Turf Management
+CAEP Turf Management Training Program provides the opportunity to learn from some of the top professionals and some of the most prestigious golf courses in the United States. Your training will include various activities such as seeding, top dressing, irrigation, pest and insect control, fertilization, mowing, turf grass establishment/renovation, bunker maintenance, course setup, and equipment maintenance.
+This horticulture training program is available in:
+View Training Program
+Agriculture
+Enology
+Equine
+Horticulture
+Turf Management
+Hot Opportunities
+The CAEP Experience
+The CAEP Blog
+International Paid Agriculture Exchange Programs
+© 2026 CAEP |
+Privacy Policy
