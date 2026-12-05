@@ -4,7 +4,7 @@ Built 5 Dec 2026. `list.csv` has 1,096 sponsors designated for at least one of S
 
 ## Was the official list reachable?
 
-No live copy. j1visa.state.gov returned HTTP 503 to every attempt from 19:28 to 19:50 GMT (page and AJAX endpoint), retried every 8 minutes. The fallback is better than expected. Wayback Machine copies of the sponsor-search page from mid-2024 to 23 Jan 2025 contain the **whole table rendered in HTML** (4,196 sponsor-category rows, 1,283 sponsors, with address, phone and website). After that State switched the page to server-side paging, so later snapshots hold only the first 100 rows. The newest full copy (`20250123214016`) is the backbone of the list.
+No live copy. j1visa.state.gov returned HTTP 503 to every attempt from 19:28 to 19:48 GMT (four tries of the page; the AJAX call needs its nonce, so it was never reached). The fallback is better than expected. Wayback Machine copies of the sponsor-search page from mid-2024 to 23 Jan 2025 contain the **whole table rendered in HTML** (4,196 sponsor-category rows, 1,283 sponsors, with address, phone and website). After that State switched the page to server-side paging, so later snapshots hold only the first 100 rows. The newest full copy (`20250123214016`) is the backbone of the list.
 
 Retry command (writes the full live table to `/tmp/j1-sponsors-raw/official-table45.json`; `build_list.py` picks it up automatically and tags rows `official`):
 
