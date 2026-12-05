@@ -1,0 +1,43 @@
+
+TY 2024 Form 990 Schedule O
+ efile Public Visual Render 
+ObjectId: 202630789349301508
+						-
+						Submission: 2026-03-19
+							TIN:
+							13-4038907
+SCHEDULE O
+(Form 990)
+(Rev. January 2025)
+Department of the Treasury
+Internal Revenue Service
+Supplemental Information to Form 990 or 990-EZ
+						Complete to provide information for responses to specific questions on 
+						Form 990 or 990-EZ or to provide any additional information. 
+     						 Attach to Form 990 or 990-EZ.
+							Go to www.irs.gov/Form990 for instructions and the latest information. 
+OMB No. 1545-0047
+Open to Public
+Inspection
+     Name of the organization
+CIEE Inc
+Employer identification number
+13-4038907
+Return Reference
+Explanation
+Form 990, Part VI, Section B, line 11b
+The 990 Form is prepared by an independent public accounting firm from materials of the Organization provided by management. A copy of the Form 990 is shared with the entire board before filing on an annual basis. A draft of the 990 is reviewed by the CEO, COO, CFO, and Controller and then reviewed with the Board Executive Committee prior to filing.
+Form 990, Part VI, Section B, line 12c
+The Board of Directors, officers and key employees are required to sign and date, on an annual basis, a Conflict of Interest Statement which discloses any potential conflicts of interest.
+Form 990, Part VI, Section B, line 15
+The Organization commissions a compensation study periodically (most recently March 2024) regarding compensation paid to the CEO as well as other officers and key employees. This study is comprehensive in nature and includes comparative data. There is also an annual goal setting and performance appraisal process for all officers and key employees. These are discussed and reviewed by the Executive Committee of the Board of Directors.
+Form 990, Part VI, Section C, line 19
+The Organization's governing documents, conflict of interest policy & financial statements are made available to the public upon request.
+Form 990, Part X, Line 10: Land, Buildings, and Equipment
+Section 1.263(a)-3(n) Election: CIEE, Inc. 69 A Street Boston, MA 02127 EIN 13-4038907 CIEE, Inc. is electing to capitalize repair and maintenance costs under Regulation Section 1.263(a)-3(n).
+      For Paperwork Reduction Act Notice, see the Instructions for Form 990 or 990-EZ.
+      Cat. No. 51056K
+Schedule O (Form 990) (Rev. 1-2025)
+    Additional Data        
+Software ID:
+Software Version:

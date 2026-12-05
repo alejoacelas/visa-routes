@@ -1,0 +1,43 @@
+
+TY 2025 Form 990 Schedule O
+ efile Public Visual Render 
+ObjectId: 202601759349200925
+                                -
+                                Submission: 2026-06-24
+							TIN:
+							93-2741052
+SCHEDULE O
+(Form 990)
+(Rev. January 2025)
+Department of the Treasury
+Internal Revenue Service
+Supplemental Information to Form 990 or 990-EZ
+						Complete to provide information for responses to specific questions on 
+						Form 990 or 990-EZ or to provide any additional information. 
+     						 Attach to Form 990 or 990-EZ.
+							Go to www.irs.gov/Form990 for instructions and the latest information. 
+OMB No. 1545-0047
+Open to Public
+Inspection
+     Name of the organization
+INTRAX FOUNDATION
+Employer identification number
+93-2741052
+Return Reference
+Explanation
+FORM 990-EZ, PART I, LINE 4 - OTHER INVESTMENT INCOME
+DESCRIPTION: INTEREST INCOME. AMOUNT: 1,073.
+FORM 990-EZ, PART I, LINE 10 - GRANTS AND SIMILAR AMOUNTS PAID
+ACTIVITY CLASSIFICATION: GRANTS. GRANTEE NAME: NORTHWESTERN UNIVERSITY. GRANTEE ADDRESS: 1201 DAVIS STREET EVANSTON, IL 60208. GRANTEE RELATIONSHIP: NONE. DATE OF GIFT: 12/31/25. AMOUNT GIVEN: 100,000.
+FORM 990-EZ, PART I, LINE 10 - GRANTS AND SIMILAR AMOUNTS PAID
+ACTIVITY CLASSIFICATION: GRANTS. GRANTEE NAME: KEIO UNIVERSITY. GRANTEE ADDRESS: 2-15-45 MITA MINATO-KU, TOKYO, JAPAN. GRANTEE RELATIONSHIP: NONE. DATE OF GIFT: 12/31/25. AMOUNT GIVEN: 35,000. TOTAL INCLUDED ON FORM 990-EZ, LINE 10: 135,000.
+FORM 990-EZ, PART I, LINE 16 - OTHER EXPENSES
+DESCRIPTION: ADVERTISING. AMOUNT: 6,925. DESCRIPTION: OFFICE EXPENSES. AMOUNT: 431. DESCRIPTION: TAXES AND LICENSES. AMOUNT: 275. DESCRIPTION: IT. AMOUNT: 12. TOTAL TO FORM 990-EZ, LINE 16: 7,643.
+FORM 990-EZ, PART II, LINE 24 - OTHER ASSETS
+DESCRIPTION: AR - AYUSA INT'L. BEG. OF YEAR AMOUNT: 0. END OF YEAR AMOUNT: 82.
+      For Paperwork Reduction Act Notice, see the Instructions for Form 990 or 990-EZ.
+      Cat. No. 51056K
+Schedule O (Form 990) (Rev. 1-2025)
+    Additional Data        
+Software ID:
+Software Version:

@@ -1,0 +1,51 @@
+
+TY 2025 Form 990 Schedule O
+ efile Public Visual Render 
+ObjectId: 202642369349300764
+                                -
+                                Submission: 2026-08-24
+							TIN:
+							92-0861538
+SCHEDULE O
+(Form 990)
+(Rev. January 2025)
+Department of the Treasury
+Internal Revenue Service
+Supplemental Information to Form 990 or 990-EZ
+						Complete to provide information for responses to specific questions on 
+						Form 990 or 990-EZ or to provide any additional information. 
+     						 Attach to Form 990 or 990-EZ.
+							Go to www.irs.gov/Form990 for instructions and the latest information. 
+OMB No. 1545-0047
+Open to Public
+Inspection
+     Name of the organization
+Lightcone Infrastructure Inc
+Employer identification number
+92-0861538
+Return Reference
+Explanation
+Form 990, Part VI, Section B, line 11b
+The form 990 was reviewed by Oliver Habryka, Executive Director, and made available to the other members of the board for review by email before filing.
+Form 990, Part VI, Section B, line 12c
+Employees and board members of the organization are required to notify those charged with governance of any conflicts or potential conflicts that arise in the ordinary course of business.
+Form 990, Part VI, Section B, line 15
+Per the bylaws, the Board is required to review compensation for all officer and management positions.
+Form 990, Part VI, Section C, line 19
+The organization's governing documents are not listed publically on the website, but the website includes an Intercom contact method in which members of the public can easily contact the team for queries, including to request viewing documents.
+Form 990, Part VII, Section B, and Part IX, Line 11g
+Until March 2025, the organization's programs operated under the fiscal sponsorship of the Center for Applied Rationality (CFAR). In connection with the spin-out, the organization and CFAR entered into a services agreement effective March 27, 2025, under which CFAR provides services to the organization's programs. The organization reimburses CFAR for the labor cost of these services plus an 8% overhead fee. These payments are reported as fees for services on Part IX, line 11g, and CFAR is reported as an independent contractor in Part VII, Section B. CFAR is not a related organization within the meaning of the Form 990 instructions.
+Form 990, Part IX, line 11g
+Fees to The Center For Applied Rationality: Program service expenses 695,376. Management and general expenses 55,129. Fundraising expenses 1,996. Total expenses 752,501. Contractor Wages - Fiscally Sponsored Researchers: Program service expenses 1,442,659. Management and general expenses 114,374. Fundraising expenses 4,140. Total expenses 1,561,173. Other Professional Services - Legal, audit and bookkeeping: Program service expenses 162,556. Management and general expenses 12,887. Fundraising expenses 466. Total expenses 175,909.
+Form 990, Part IX, Line 11g
+In the organization's audited consolidated financial statements, amounts paid to CFAR under this services agreement are presented within salaries and related expenses. For Form 990 purposes these amounts are reported as fees for services on Part IX, line 11g. This is a classification difference only and does not affect total expenses.
+Form 990, Part XII, Line 2c
+2025 is the first year the organization has undergone a financial statement audit. The audit committee oversaw the audit and approved the financial statements.
+Amended Tax Return Explanations
+1. Form 990, Part I, lines 15 and 17, and Part IX, lines 5, 7, 9, 10, 11g and 24c: amounts paid to an unrelated organization for staffing services were reclassified from salaries, employee benefits and payroll taxes to fees for services. Total expenses on Part I, line 18 and Part IX, line 25 are unchanged. 2. Form 990, Part VII, Section A: individuals who were not employees of the organization or of a related organization were removed; the five highest compensated employees were re-determined; officer compensation was corrected; and lines 2 and 5 were updated. 3. Form 990, Part VII, Section B: this section was not completed on the original return. The five highest compensated independent contractors and the line 2 count have been added. 4. Form 990, Schedule J, Parts II and III: two individuals were removed; one officer was added, with disclosure in Part III of compensation received from an unrelated organization for services rendered to the organization. 5. Form 990, Schedule A, Part III: (1) Section A, line 1 - two unusual grants totalling $1,282,743 were removed. (2) Section A, line 7b - this line was omitted on the original return. The amended return excludes amounts received from persons other than disqualified persons that exceed the greater of $5,000 or 1% of line 13. 6. The following explanations were added or revised on Form 990, Schedule O: (a) Explanations were added for Part IX, line 11g and for the services agreement described above. (b) Part III, line 4d description was revised. (c) Schedule A, Part VI: the unusual grants were listed. 7. No other parts or schedules were amended.
+      For Paperwork Reduction Act Notice, see the Instructions for Form 990 or 990-EZ.
+      Cat. No. 51056K
+Schedule O (Form 990) (Rev. 1-2025)
+    Additional Data        
+Software ID:
+Software Version:

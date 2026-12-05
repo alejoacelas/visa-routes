@@ -1,0 +1,101 @@
+	
+Home|	Add Your Case|	Monthly Case	
+2026-12
+2026-11
+2026-10
+2026-09
+2026-08
+2026-07
+2026-06
+2026-05
+2026-04
+2026-03
+2026-02
+2026-01
+2025-12
+2025-11
+2025-10
+2025-09
+2025-08
+2025-07
+2025-06
+2025-05
+2025-04
+2025-03
+2025-02
+2025-01
+ 
+	|Complete Case	
+Last 7 Days' Complete Cases
+Last 30 Days' Complete Cases
+Last 90 Days' Complete Cases
+ 
+	|Search	
+ 
+	|Visa Status Check from USDS
+
+
+Tracker (2026-11)
+Total	Pending	Clear	Reject	Ave. Waiting Days for Complete Cases
+43	41	1	1	16
+
+
+F1	F2	H1	H4	J1	J2	B1	B2	L1	L2
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+5	0	0	0	0	0	15	0	0	2	0	0	2	0	1	0	0	0	5	1	0	8	0	0	3	0	0	0	0	0
+
+
+BeiJing	ChengDu	Europe	GuangZhou	HongKong	ShangHai	ShenYang	WuHan	Canada	India	Mexico	Others
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+19	0	0	0	0	0	2	0	0	3	0	1	0	0	0	1	1	0	2	0	0	8	0	0	3	0	0	0	0	0	0	0	0	3	0	0
+
+
+Update	ID	Visa Type	Visa Entry	US Consulate	Major	Status	Check Date	Complete Date	Waiting Day(s)	Details
+Update	jgq	B2	New	BeiJing	Computer and Information	Pending	2026-11-02	0000-00-00	34	detail
+Update	快快下签吧	H4	Renewal	BeiJing	CS	Pending	2026-11-02	0000-00-00	34	detail 
+Update	第三次过过	B1	Renewal	BeiJing	Materials Science	Pending	2026-11-03	0000-00-00	33	detail 
+Update	hhhh	B1	New	ShangHai	Communication Engineering	Clear	2026-11-03	2026-11-19	16	detail 
+Update	StudyTurtle	H1	New	BeiJing	Environmental Engineer	Pending	2026-11-04	0000-00-00	32	detail
+Update	求issue	J1	Renewal	Europe	ee	Pending	2026-11-04	0000-00-00	32	detail 
+Update	好运来	J1	New	Calgary	Chemistry	Pending	2026-11-05	0000-00-00	31	detail 
+Update	Plsgive	H1	New	Others	EE	Pending	2026-11-05	0000-00-00	31	detail 
+Update	rrricher	B2	New	BeiJing	Chemistry and Physics	Pending	2026-11-06	0000-00-00	30	detail
+Update	rrricher	B2	New	BeiJing	Chemistry and Physics	Pending	2026-11-06	0000-00-00	30	detail
+Update	wind	H1	New	WuHan	EE	Pending	2026-11-06	0000-00-00	30	detail 
+Update	rrricher	B2	New	BeiJing	Chemistry and Physics	Pending	2026-11-06	0000-00-00	30	detail
+Update	francesssss	B1	New	WuHan	material science	Pending	2026-11-06	0000-00-00	30	detail
+Update	fengyepiao	H4	New	GuangZhou	EE	Pending	2026-11-06	0000-00-00	30	detail 
+Update	quickcheck	O1	New	BeiJing	optical engineering	Pending	2026-11-06	0000-00-00	30	detail 
+Update	chickfila	H1	New	BeiJing	N/A	Pending	2026-11-09	0000-00-00	27	detail 
+Update	chickfila	H1	New	BeiJing	ECE, USA BS+PhD	Pending	2026-11-09	0000-00-00	27	detail 
+Update	Bless H1B	H1	New	Vancouver	Business	Pending	2026-11-10	0000-00-00	26	detail 
+Update	Issuealready	L1	New	Others	Materials Science and Eng	Pending	2026-11-10	0000-00-00	26	detail 
+Update	bear	B1	New	BeiJing	Aerospace Engineering	Pending	2026-11-10	0000-00-00	26	detail
+Update	mCD3g	H1	New	BeiJing	Microbiology	Pending	2026-11-10	0000-00-00	26	detail
+Update	功德+10086	H1	New	BeiJing	EE	Pending	2026-11-12	0000-00-00	24	detail 
+Update	quicklime	F1	New	WuHan	Bioinformatics	Pending	2026-11-12	0000-00-00	24	detail 
+Update	101***@qq.com	B1	New	BeiJing	CS	Pending	2026-11-13	0000-00-00	23	detail
+Update	passpasspass	H1	Renewal	BeiJing	Data Science	Pending	2026-11-13	0000-00-00	23	detail
+Update	逢凶化吉	L1	New	Europe	CS	Pending	2026-11-13	0000-00-00	23	detail
+Update	hello	H1	Renewal	ShenYang	chemical engineering	Pending	2026-11-16	0000-00-00	20	detail 
+Update	DAVID LIU	B2	New	WuHan	Pharmaceutical	Pending	2026-11-16	0000-00-00	20	detail 
+Update	please	H1	Renewal	Vancouver	N/A	Pending	2026-11-16	0000-00-00	20	detail
+Update	fakervsbin	B2	New	WuHan	Materials Science	Pending	2026-11-17	0000-00-00	19	detail
+Update	sapindus	B2	Renewal	ShangHai	Pharmacy	Pending	2026-11-17	0000-00-00	19	detail
+Update	lemonade	J1	New	GuangZhou	cell biology	Reject	2026-11-17	2026-11-17	0	detail 
+Update	球球快下签	F1	New	WuHan	geography	Pending	2026-11-19	0000-00-00	17	detail 
+Update	cibayes	L1	New	Others	N/A	Pending	2026-11-19	0000-00-00	17	detail
+Update	SSSSSSNA	F1	Renewal	WuHan	Biomedical Science	Pending	2026-11-20	0000-00-00	16	detail 
+Update	球球了给个	F1	Renewal	BeiJing	CS+MBA	Pending	2026-11-23	0000-00-00	13	detail 
+Update	STUCKATCHINA	H1	New	BeiJing	CS	Pending	2026-11-23	0000-00-00	13	detail 
+Update	xgz403	B1	New	BeiJing	Microelectronics	Pending	2026-11-23	0000-00-00	13	detail 
+Update	slsl	H1	Renewal	BeiJing	N/A	Pending	2026-11-23	0000-00-00	13	detail
+Update	小李飞刀	F1	Renewal	GuangZhou	ECE	Pending	2026-11-23	0000-00-00	13	detail
+Update	我再等一分	H1	New	GuangZhou	CS	Pending	2026-11-25	0000-00-00	11	detail 
+Update	OgisoSetsuna	H1	New	ShenYang	Biostat	Pending	2026-11-30	0000-00-00	6	detail
+Update	武汉IT男	B2	New	WuHan	IT/Game Company	Pending	2026-11-30	0000-00-00	6	detail 
+
+
+23,091,765 Pageviews
+
+Designed & maintained by mumuwang (Email)

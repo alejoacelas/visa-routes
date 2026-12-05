@@ -1,0 +1,345 @@
+	
+Home|	Add Your Case|	Monthly Case	
+2026-12
+2026-11
+2026-10
+2026-09
+2026-08
+2026-07
+2026-06
+2026-05
+2026-04
+2026-03
+2026-02
+2026-01
+2025-12
+2025-11
+2025-10
+2025-09
+2025-08
+2025-07
+2025-06
+2025-05
+2025-04
+2025-03
+2025-02
+2025-01
+ 
+	|Complete Case	
+Last 7 Days' Complete Cases
+Last 30 Days' Complete Cases
+Last 90 Days' Complete Cases
+ 
+	|Search	
+ 
+	|Visa Status Check from USDS
+
+
+Tracker (2026-06)
+Total	Pending	Clear	Reject	Ave. Waiting Days for Complete Cases
+287	138	147	2	58
+
+
+F1	F2	H1	H4	J1	J2	B1	B2	L1	L2
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+95	95	1	0	0	0	17	19	1	3	3	0	14	12	0	1	1	0	3	4	0	2	6	0	1	2	0	0	1	0
+
+
+BeiJing	ChengDu	Europe	GuangZhou	HongKong	ShangHai	ShenYang	WuHan	Canada	India	Mexico	Others
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+43	39	0	0	0	0	6	1	1	43	42	1	5	8	0	16	7	0	14	22	0	6	19	0	3	3	0	0	1	0	0	0	0	2	5	0
+
+
+Update	ID	Visa Type	Visa Entry	US Consulate	Major	Status	Check Date	Complete Date	Waiting Day(s)	Details
+Update	宋良博	F1	Renewal	ShenYang	applied math	Clear	2026-06-01	2026-06-08	7	detail 
+Update	早日approve	H1	Renewal	HongKong	CS	Clear	2026-06-01	2026-07-17	46	detail 
+Update	hzxiaxz	F1	New	BeiJing	Physics	Clear	2026-06-01	2026-07-29	58	detail 
+Update	stringking	F1	New	BeiJing	Physics	Clear	2026-06-01	2026-07-27	56	detail 
+Update	usvisa	B2	New	Others	Chemistry	Clear	2026-06-01	2026-07-24	53	detail 
+Update	nico_aki	F1	New	BeiJing	Molecular Biology	Clear	2026-06-01	2026-08-11	71	detail
+Update	Please Approve	F1	Renewal	BeiJing	Economics	Pending	2026-06-01	0000-00-00	188	detail
+Update	热心市民	F1	New	ShangHai	Science of Information	Pending	2026-06-01	0000-00-00	188	detail
+Update	Visaking Jax	F1	New	ShangHai	Biomedical engineering	Pending	2026-06-01	0000-00-00	188	detail
+Update	好运来	F1	New	BeiJing	Mechanical Engineering	Pending	2026-06-01	0000-00-00	188	detail
+Update	笑死人	H1	New	BeiJing	cs	Pending	2026-06-01	0000-00-00	188	detail
+Update	EMA00	H4	Renewal	BeiJing	N/A	Clear	2026-06-01	2026-08-03	63	detail 
+Update	三签求求了	F1	Renewal	GuangZhou	CS PHD	Pending	2026-06-01	0000-00-00	188	detail
+Update	心软的VO给�	F1	New	GuangZhou	MSCS	Pending	2026-06-01	0000-00-00	188	detail 
+Update	求下签xx	F1	Renewal	ShangHai	Mechanical Engineering	Pending	2026-06-01	0000-00-00	188	detail 
+Update	Lumiere	F1	Renewal	ShangHai	CS PhD	Pending	2026-06-01	0000-00-00	188	detail 
+Update	求过签2026	F1	Renewal	BeiJing	ME	Pending	2026-06-02	0000-00-00	187	detail
+Update	makabaka	F1	New	HongKong	Biomedical Engineering	Clear	2026-06-02	2026-06-02	0	detail 
+Update	🙏🙏	H1	New	BeiJing	EE	Clear	2026-06-02	2026-07-28	56	detail 
+Update	JJL	F1	New	BeiJing	Bio	Clear	2026-06-02	2026-07-28	56	detail 
+Update	热心群众	F1	Renewal	BeiJing	Applied math	Clear	2026-06-02	2026-06-24	22	detail
+Update	haveaniceday	H1	Renewal	BeiJing	CS	Clear	2026-06-02	2026-06-30	28	detail
+Update	suvisa1234	H1	Renewal	BeiJing	Economics	Pending	2026-06-02	0000-00-00	187	detail
+Update	d123456789	H1	New	BeiJing	N/A	Pending	2026-06-02	0000-00-00	187	detail 
+Update	我们BME就是	F1	New	BeiJing	Biomedical Engineering	Pending	2026-06-02	0000-00-00	187	detail 
+Update	VISA PLEASEEEEE	F1	New	BeiJing	Biomedical Sciences	Clear	2026-06-02	2026-08-14	73	detail 
+Update	jayfans	F1	New	BeiJing	engineering management	Clear	2026-06-03	2026-06-24	21	detail 
+Update	信男一生吃	F1	New	GuangZhou	Financial Engineering	Clear	2026-06-03	2026-06-04	1	detail 
+Update	iloveelle	H1	New	Europe	CS	Pending	2026-06-03	0000-00-00	186	detail
+Update	求下签🙏�	F1	New	GuangZhou	EE	Pending	2026-06-03	0000-00-00	186	detail 
+Update	过过过！	F1	Renewal	ShenYang	EE PhD	Clear	2026-06-03	2026-08-06	64	detail 
+Update	叮当猫	F1	Renewal	WuHan	CS	Clear	2026-06-03	2026-07-24	51	detail 
+Update	求下签	F1	New	BeiJing	Human Development and Fam	Pending	2026-06-03	0000-00-00	186	detail
+Update	Miyabi	F1	Renewal	WuHan	Mehcanical Engineering	Clear	2026-06-03	2026-08-14	72	detail 
+Update	过过过	F1	New	GuangZhou	ECE	Clear	2026-06-03	2026-08-26	84	detail 
+Update	mdaiem	J1	New	Others	Medicine/Research	Clear	2026-06-03	2026-08-07	65	detail 
+Update	Min	F1	Renewal	ShangHai	Mechanical Enginnering	Clear	2026-06-03	2026-07-28	55	detail 
+Update	long	F1	Renewal	BeiJing	CS	Pending	2026-06-03	0000-00-00	186	detail 
+Update	今天交护照	J1	New	ShangHai	structural biology	Pending	2026-06-03	0000-00-00	186	detail 
+Update	相信玄学	J1	New	ShangHai	Human Genetics	Clear	2026-06-03	2026-09-01	90	detail 
+Update	besteater	F1	Renewal	GuangZhou	EE	Clear	2026-06-04	2026-08-20	77	detail 
+Update	今天能下签	F1	Renewal	GuangZhou	Bioengineering PhD	Pending	2026-06-04	0000-00-00	185	detail 
+Update	xty297	F1	Renewal	WuHan	Computer Science	Pending	2026-06-04	0000-00-00	185	detail 
+Update	州学院内阁	F1	Renewal	ShenYang	Informatics (PhD)	Clear	2026-06-04	2026-07-23	49	detail
+Update	trif	F1	New	WuHan	AI(robo)	Clear	2026-06-04	2026-07-24	50	detail 
+Update	济	F1	New	ShenYang	Animal Sciences	Pending	2026-06-04	0000-00-00	185	detail
+Update	ball ball you	F1	Renewal	GuangZhou	bio phd	Clear	2026-06-04	2026-07-24	50	detail
+Update	求不用改签	F1	New	GuangZhou	CS PhD	Pending	2026-06-04	0000-00-00	185	detail 
+Update	CXZD	F1	New	ShenYang	Chemical Engineering M.S.	Clear	2026-06-04	2026-08-07	64	detail
+Update	Approvepls	F1	Renewal	ShangHai	Mechanical Engineering(Ph	Pending	2026-06-04	0000-00-00	185	detail
+Update	lil wind	F1	New	GuangZhou	Chemical Engineering	Pending	2026-06-04	0000-00-00	185	detail
+Update	下签下签	F1	Renewal	GuangZhou	DS	Pending	2026-06-05	0000-00-00	184	detail 
+Update	CptWang	F1	Renewal	ShangHai	Mechanical Engineering	Pending	2026-06-05	0000-00-00	184	detail
+Update	小萝卜糕	F1	Renewal	WuHan	EE	Clear	2026-06-05	2026-08-04	60	detail 
+Update	sabinan	H1	New	ShenYang	N/A	Pending	2026-06-05	0000-00-00	184	detail
+Update	第二次	B2	New	BeiJing	public health	Clear	2026-06-05	2026-07-28	53	detail 
+Update	lemoji6	B1	New	ShenYang	EE	Pending	2026-06-05	0000-00-00	184	detail 
+Update	zhengnanlee	H1	New	ShenYang	N/A	Pending	2026-06-05	0000-00-00	184	detail
+Update	h1bapprove	H1	New	ShenYang	Electrical Engineering	Clear	2026-06-05	2026-08-11	67	detail 
+Update	球球了	F1	New	BeiJing	nutrition	Pending	2026-06-05	0000-00-00	184	detail
+Update	求下签	H1	Renewal	BeiJing	ECE	Pending	2026-06-05	0000-00-00	184	detail 
+Update	PP	F1	Renewal	GuangZhou	Information Technology/Se	Pending	2026-06-05	0000-00-00	184	detail 
+Update	qqqq	B2	Renewal	BeiJing	cs	Clear	2026-06-05	2026-07-23	48	detail
+Update	Bowen	F1	Renewal	ShenYang	Information Systems	Clear	2026-06-05	2026-07-23	48	detail 
+Update	Fakename	H1	Renewal	Europe	N/A	Reject	2026-06-05	2026-12-04	182	detail 
+Update	jxtxwsbn	F1	Renewal	WuHan	Computer Science (PhD)	Pending	2026-06-05	0000-00-00	184	detail
+Update	xuqian	F1	Renewal	GuangZhou	EE	Clear	2026-06-05	2026-09-18	105	detail 
+Update	下签回去见	H1	Renewal	WuHan	SWE	Clear	2026-06-08	2026-06-09	1	detail
+Update	幸运召唤师	H1	Renewal	GuangZhou	EE	Pending	2026-06-08	0000-00-00	181	detail
+Update	spnjd	H1	Renewal	HongKong	CS	Clear	2026-06-08	2026-08-05	58	detail 
+Update	Ray	J1	Renewal	WuHan	Mathematics	Clear	2026-06-08	2026-07-22	44	detail 
+Update	fingerscrossed	H1	Renewal	Vancouver	ECE	Clear	2026-06-08	2026-08-10	63	detail
+Update	kiki	F1	New	GuangZhou	bme	Pending	2026-06-08	0000-00-00	181	detail 
+Update	yydz	F1	Renewal	GuangZhou	ECE	Clear	2026-06-08	2026-07-10	32	detail 
+Update	速速下签	H1	New	ShenYang	cs	Clear	2026-06-08	2026-07-21	43	detail 
+Update	kxq2026	H1	New	ShenYang	CS	Clear	2026-06-08	2026-07-23	45	detail 
+Update	都会好的	J1	New	HongKong	ME	Pending	2026-06-08	0000-00-00	181	detail
+Update	lousliuzy	H1	New	ShenYang	Industrial Engineering	Clear	2026-06-08	2026-07-21	43	detail
+Update	Melodiniq	F1	Renewal	BeiJing	ChemE	Clear	2026-06-08	2026-07-24	46	detail 
+Update	LIFEiEXPLORING2	J1	New	BeiJing	STEM	Pending	2026-06-08	0000-00-00	181	detail 
+Update	htkzmo	H1	Renewal	BeiJing	CS	Pending	2026-06-08	0000-00-00	181	detail
+Update	求下签	F1	New	BeiJing	Bio	Pending	2026-06-08	0000-00-00	181	detail
+Update	球球了下签	F1	Renewal	GuangZhou	Materials Science PhD	Pending	2026-06-08	0000-00-00	181	detail 
+Update	LIFEiEXPLORING2	J1	New	BeiJing	STEM	Pending	2026-06-08	0000-00-00	181	detail 
+Update	求放过	F1	New	GuangZhou	environment science	Clear	2026-06-08	2026-10-07	121	detail
+Update	Phyllis求快�	F1	Renewal	GuangZhou	Pharmaceutics sciences	Pending	2026-06-09	0000-00-00	180	detail 
+Update	F1续签	F1	Renewal	WuHan	physics	Clear	2026-06-09	2026-09-04	87	detail 
+Update	lucky	F1	New	GuangZhou	Computer Science	Clear	2026-06-09	2026-07-29	50	detail 
+Update	Jijinly	H1	New	BeiJing	Materials	Clear	2026-06-09	2026-07-06	27	detail
+Update	八月前下签	F1	New	ShenYang	ME	Clear	2026-06-09	2026-07-23	44	detail
+Update	CheckeeKing	O1	New	GuangZhou	Physics/Computer Science	Clear	2026-06-09	2026-08-07	59	detail 
+Update	junkmail8818@ya	J1	New	ShenYang	N/A	Pending	2026-06-09	0000-00-00	180	detail
+Update	脆脆脆西	F1	New	GuangZhou	Bio	Pending	2026-06-09	0000-00-00	180	detail
+Update	我想上学	F1	New	GuangZhou	AI	Pending	2026-06-09	0000-00-00	180	detail
+Update	Yeyeah	F1	Renewal	WuHan	ECE	Clear	2026-06-09	2026-08-12	64	detail
+Update	求求快下签	F1	New	ShenYang	Computer Science	Clear	2026-06-09	2026-09-02	85	detail 
+Update	AA00FJ5ME3	J1	New	WuHan	N/A	Pending	2026-06-09	0000-00-00	180	detail
+Update	求早日下签	F1	New	GuangZhou	ECE PhD	Pending	2026-06-09	0000-00-00	180	detail
+Update	Charles	F1	New	BeiJing	CS	Pending	2026-06-09	0000-00-00	180	detail 
+Update	签证求来	J1	New	Europe	AI + Physics	Pending	2026-06-09	0000-00-00	180	detail
+Update	求早日下签	F1	New	GuangZhou	ECE PhD	Clear	2026-06-09	2026-09-16	99	detail
+Update	一个ID	H1	New	WuHan	CS & Math	Clear	2026-06-10	2026-06-11	1	detail 
+Update	求上岸🙏	F1	Renewal	GuangZhou	CS PHD	Reject	2026-06-10	2026-07-17	37	detail 
+Update	Mikisj	H1	New	GuangZhou	Law	Clear	2026-06-10	2026-06-18	8	detail
+Update	Elena	F1	New	BeiJing	CS	Pending	2026-06-10	0000-00-00	179	detail
+Update	求求快下签	F1	New	GuangZhou	SE	Pending	2026-06-10	0000-00-00	179	detail
+Update	希望幸运	F1	New	GuangZhou	Environmental Science	Pending	2026-06-10	0000-00-00	179	detail
+Update	rchopinw	H4	New	HongKong	CS	Clear	2026-06-10	2026-07-31	51	detail
+Update	Clear PLS	F1	Renewal	GuangZhou	EE PhD	Pending	2026-06-10	0000-00-00	179	detail 
+Update	sakana	F1	New	GuangZhou	Biological Sciences PhD	Pending	2026-06-10	0000-00-00	179	detail
+Update	Inner_Peace	F1	Renewal	BeiJing	ECE	Pending	2026-06-10	0000-00-00	179	detail 
+Update	GodBlessUSA	F1	New	GuangZhou	CS	Clear	2026-06-10	2026-09-02	84	detail 
+Update	悲伤的签证	F1	New	ShangHai	Cybersecurity	Pending	2026-06-10	0000-00-00	179	detail 
+Update	信女吃肉	F1	New	ShenYang	biochemistry	Clear	2026-06-10	2026-09-01	83	detail 
+Update	旅游签这么	B1	New	ShangHai	EE	Clear	2026-06-10	2026-08-27	78	detail 
+Update	马上下签	F1	New	BeiJing	biology and molecular	Clear	2026-06-10	2026-09-02	84	detail 
+Update	求下签	F1	New	GuangZhou	CS	Clear	2026-06-11	2026-09-25	106	detail 
+Update	早日下签	F1	Renewal	BeiJing	CS	Clear	2026-06-11	2026-09-03	84	detail 
+Update	速速下签	F1	Renewal	GuangZhou	CS PhD	Pending	2026-06-11	0000-00-00	178	detail 
+Update	攒人品求下	F1	Renewal	GuangZhou	Statistics	Clear	2026-06-11	2026-06-23	12	detail 
+Update	快点下吧	H1	New	Others	Computer Science	Clear	2026-06-11	2026-09-11	92	detail 
+Update	GoodLuckS	H1	New	BeiJing	SWE	Pending	2026-06-11	0000-00-00	178	detail 
+Update	navis	F1	Renewal	BeiJing	CS PHD	Pending	2026-06-11	0000-00-00	178	detail 
+Update	求下签	F1	New	GuangZhou	N/A	Pending	2026-06-11	0000-00-00	178	detail
+Update	can i have my v	F1	Renewal	GuangZhou	chemistry	Clear	2026-06-11	2026-07-23	42	detail
+Update	Steve	L1	New	Others	Economics	Pending	2026-06-11	0000-00-00	178	detail 
+Update	flatfish	F1	New	HongKong	biomedical Data Science a	Pending	2026-06-11	0000-00-00	178	detail
+Update	下周可不可	F1	New	ShenYang	AIE-ECE	Pending	2026-06-11	0000-00-00	178	detail 
+Update	mmmmmmm	F1	Renewal	BeiJing	ece	Pending	2026-06-11	0000-00-00	178	detail
+Update	Serena	F1	Renewal	GuangZhou	CS	Clear	2026-06-11	2026-07-31	50	detail 
+Update	八爪鱼用哪	F1	New	GuangZhou	Mechanical Engineering (R	Clear	2026-06-11	2026-09-24	105	detail 
+Update	开学前下签	F1	Renewal	ShenYang	ECE PhD	Clear	2026-06-11	2026-08-31	81	detail 
+Update	jiligulu	F1	Renewal	BeiJing	CS phd	Pending	2026-06-11	0000-00-00	178	detail
+Update	味噌汤	F1	New	ShangHai	ECE	Pending	2026-06-12	0000-00-00	177	detail 
+Update	chaohubian	H4	New	WuHan	cs	Pending	2026-06-12	0000-00-00	177	detail 
+Update	洪刷儿	J1	New	ShenYang	N/A	Clear	2026-06-12	2026-06-17	5	detail
+Update	理茶	F1	Renewal	ShenYang	Computer Science	Clear	2026-06-12	2026-07-30	48	detail 
+Update	ApproveApprove	J2	Renewal	BeiJing	N/A	Pending	2026-06-12	0000-00-00	177	detail 
+Update	Qianlai	F1	Renewal	GuangZhou	civil engineering	Clear	2026-06-12	2026-07-24	42	detail 
+Update	jiyejia	F1	New	GuangZhou	CS	Clear	2026-06-12	2026-07-24	42	detail
+Update	tubuxin	F1	New	GuangZhou	CS	Pending	2026-06-12	0000-00-00	177	detail
+Update	Saury	F1	Renewal	WuHan	Bioengineering	Clear	2026-06-12	2026-08-19	68	detail
+Update	wejiyu	O2	New	HongKong	CS	Clear	2026-06-12	2026-07-24	42	detail
+Update	MartaKL	F1	New	ShenYang	Geography	Pending	2026-06-12	0000-00-00	177	detail
+Update	ychengcc	F1	New	HongKong	CSE	Pending	2026-06-12	0000-00-00	177	detail
+Update	快乐下签	F1	New	BeiJing	Computer Science	Clear	2026-06-12	2026-07-27	45	detail 
+Update	okk	J1	New	GuangZhou	life science	Pending	2026-06-12	0000-00-00	177	detail 
+Update	issued	F1	Renewal	ShangHai	EE	Pending	2026-06-12	0000-00-00	177	detail 
+Update	Lina	F1	New	BeiJing	Software Engineering	Pending	2026-06-12	0000-00-00	177	detail
+Update	赶紧过吧累	F1	Renewal	ShangHai	Civil Engineering	Pending	2026-06-12	0000-00-00	177	detail 
+Update	已老实	F1	New	BeiJing	EE	Clear	2026-06-12	2026-09-01	81	detail 
+Update	Dooop	F1	Renewal	BeiJing	ECE	Clear	2026-06-12	2026-09-02	82	detail 
+Update	ming	F1	Renewal	GuangZhou	ECE	Clear	2026-06-12	2026-09-21	101	detail
+Update	🙏	F1	New	GuangZhou	Bioengineering	Clear	2026-06-15	2026-09-15	92	detail 
+Update	Eker	F1	Renewal	GuangZhou	ECE/BME	Clear	2026-06-15	2026-09-11	88	detail 
+Update	Magenta5539	H1	New	BeiJing	CS PhD	Pending	2026-06-15	0000-00-00	174	detail 
+Update	goxinran	J1	New	BeiJing	Biomedicine	Pending	2026-06-15	0000-00-00	174	detail 
+Update	快点下什么	F1	New	GuangZhou	Computer Science PHD	Clear	2026-06-15	2026-08-04	50	detail
+Update	求爷爷告奶	F1	New	GuangZhou	Biosystem Eng	Clear	2026-06-15	2026-08-04	50	detail 
+Update	鱼仔求下签	F1	New	WuHan	SE	Clear	2026-06-15	2026-08-31	77	detail
+Update	asdf	F1	Renewal	ShangHai	Neuro	Clear	2026-06-15	2026-08-20	66	detail 
+Update	球球下签吧	F1	Renewal	GuangZhou	CS PHD	Clear	2026-06-15	2026-09-04	81	detail 
+Update	准备defer	F1	New	GuangZhou	Pharmacology	Clear	2026-06-15	2026-09-02	79	detail 
+Update	求下签	F1	New	GuangZhou	CS Master	Pending	2026-06-15	0000-00-00	174	detail
+Update	H4给过了吧�	H4	Renewal	Others	CS	Pending	2026-06-16	0000-00-00	173	detail
+Update	chhlam	F1	Renewal	HongKong	Physics	Clear	2026-06-16	2026-07-23	37	detail 
+Update	球球二签别	J1	New	ShenYang	CS	Clear	2026-06-16	2026-07-20	34	detail 
+Update	Yanads	H4	New	BeiJing	Bio Med	Pending	2026-06-16	0000-00-00	173	detail
+Update	AA00FGNYV7	F1	Renewal	ShangHai	Computer Science (PhD)	Pending	2026-06-16	0000-00-00	173	detail
+Update	hj	F1	New	BeiJing	CS	Clear	2026-06-16	2026-07-27	41	detail 
+Update	outlander	F1	New	GuangZhou	CS PhD	Pending	2026-06-16	0000-00-00	173	detail 
+Update	这周下签！	F1	New	GuangZhou	chem phd	Pending	2026-06-16	0000-00-00	173	detail
+Update	CBZ	F1	New	GuangZhou	Chemical Engineering PhD	Pending	2026-06-16	0000-00-00	173	detail 
+Update	攒人品求下	F1	Renewal	GuangZhou	ECE	Pending	2026-06-16	0000-00-00	173	detail 
+Update	AA00FGPL4R	F1	Renewal	GuangZhou	computer science	Pending	2026-06-16	0000-00-00	173	detail 
+Update	过过过!	F1	New	GuangZhou	Statistics PhD	Pending	2026-06-16	0000-00-00	173	detail 
+Update	天王寺璃奈	F1	Renewal	ShangHai	ee	Clear	2026-06-16	2026-08-24	69	detail 
+Update	THD	F1	New	GuangZhou	STEM PhD	Pending	2026-06-16	0000-00-00	173	detail 
+Update	Ha	F1	New	GuangZhou	CS	Clear	2026-06-16	2026-08-28	73	detail
+Update	求下签真想	F1	New	GuangZhou	ECE	Pending	2026-06-16	0000-00-00	173	detail
+Update	150***@163.com	J1	New	ShenYang	Computer Science	Pending	2026-06-17	0000-00-00	172	detail
+Update	谢谢我的签	J1	New	ShenYang	Bioinformatics	Pending	2026-06-17	0000-00-00	172	detail
+Update	下签三巨头	H1	Renewal	ShenYang	N/A	Pending	2026-06-17	0000-00-00	172	detail
+Update	check我好痛	L2	New	ShenYang	CS	Clear	2026-06-17	2026-07-31	44	detail 
+Update	万恶的check	F1	Renewal	ShenYang	N/A	Clear	2026-06-17	2026-09-29	104	detail 
+Update	God Bless Me	F1	New	ShenYang	N/A	Clear	2026-06-17	2026-09-11	86	detail 
+Update	毛豆	F1	Renewal	BeiJing	stem phd	Clear	2026-06-18	2026-07-29	41	detail 
+Update	卡尔加里	H1	Renewal	Calgary	Environmental Science	Clear	2026-06-18	2026-08-18	61	detail 
+Update	来不及辣	F1	Renewal	GuangZhou	CS	Pending	2026-06-18	0000-00-00	171	detail 
+Update	过过过	J1	New	WuHan	math	Clear	2026-06-18	2026-09-01	75	detail 
+Update	速速下签	F1	New	WuHan	BME	Clear	2026-06-18	2026-09-04	78	detail 
+Update	速速顺利下	F1	New	WuHan	BME	Pending	2026-06-18	0000-00-00	171	detail
+Update	上帝保佑下	H1	Renewal	Calgary	Environmental science	Pending	2026-06-18	0000-00-00	171	detail
+Update	LLLLLLL	L1	Renewal	BeiJing	N/A	Clear	2026-06-18	2026-07-31	43	detail 
+Update	签证通过顺	F1	New	WuHan	mechanical engineering Ph	Pending	2026-06-18	0000-00-00	171	detail
+Update	may	J1	New	BeiJing	Physics	Pending	2026-06-18	0000-00-00	171	detail 
+Update	华籍美人	F1	Renewal	BeiJing	Neuroscience PhD	Pending	2026-06-18	0000-00-00	171	detail 
+Update	迪拜上香拜	F1	Renewal	ShenYang	Civil & Environmental Eng	Pending	2026-06-18	0000-00-00	171	detail
+Update	viplxy111@163.c	F1	New	GuangZhou	CS PHD	Pending	2026-06-18	0000-00-00	171	detail 
+Update	Cynaide	J1	New	Toronto	ECE	Pending	2026-06-18	0000-00-00	171	detail
+Update	下签一定好	F1	Renewal	GuangZhou	EE	Clear	2026-06-18	2026-09-01	75	detail
+Update	greg	F1	Renewal	Europe	Ecology and Evolutionary	Pending	2026-06-18	0000-00-00	171	detail
+Update	Hey_seastar	F1	New	ShenYang	MES	Pending	2026-06-18	0000-00-00	171	detail
+Update	CARLOS	F1	New	GuangZhou	ECE	Clear	2026-06-18	2026-09-14	88	detail
+Update	youzi	H1	New	GuangZhou	EECS	Clear	2026-06-18	2026-06-22	4	detail
+Update	我求求了�	F1	Renewal	GuangZhou	Biological sciences	Clear	2026-06-22	2026-07-30	38	detail 
+Update	猫猫头	F1	Renewal	BeiJing	Computational Biology	Clear	2026-06-22	2026-07-24	32	detail 
+Update	L3	J2	New	BeiJing	electrical engineering	Clear	2026-06-22	2026-07-09	17	detail
+Update	AA00FHHJI3	B1	Renewal	BeiJing	N/A	Clear	2026-06-22	2026-06-23	1	detail
+Update	bobapi	F1	Renewal	GuangZhou	CS PhD	Clear	2026-06-22	2026-08-03	42	detail 
+Update	quji	B1	New	ShenYang	Computer Science	Clear	2026-06-22	2026-07-28	36	detail 
+Update	ZN_	F1	Renewal	ShangHai	CS	Pending	2026-06-22	0000-00-00	167	detail 
+Update	佛慈悲	F1	Renewal	GuangZhou	HCI PhD	Clear	2026-06-22	2026-08-12	51	detail 
+Update	pray4me	O1	New	Europe	Economics	Pending	2026-06-22	0000-00-00	167	detail
+Update	Hahaha	J1	Renewal	BeiJing	Soil	Clear	2026-06-22	2026-08-03	42	detail 
+Update	我已疯	F1	Renewal	GuangZhou	Applied Math	Clear	2026-06-22	2026-08-05	44	detail 
+Update	airyuu	F1	New	GuangZhou	CS	Clear	2026-06-22	2026-09-18	88	detail
+Update	求求求献祭	F1	New	GuangZhou	ECE	Pending	2026-06-22	0000-00-00	167	detail
+Update	ah	F1	Renewal	BeiJing	Computer Science	Clear	2026-06-22	2026-09-01	71	detail 
+Update	快快出签	H1	Renewal	BeiJing	Business	Pending	2026-06-22	0000-00-00	167	detail 
+Update	ycnzh	F1	Renewal	ShangHai	ECE PhD	Pending	2026-06-22	0000-00-00	167	detail 
+Update	925***@qq.com	F1	Renewal	GuangZhou	CS phd	Clear	2026-06-22	2026-09-11	81	detail 
+Update	plutoyu	B1	New	Others	physics	Clear	2026-06-23	2026-08-07	45	detail 
+Update	🆘给我过�	F1	Renewal	BeiJing	Statistic	Pending	2026-06-23	0000-00-00	166	detail 
+Update	genshinssb	F1	New	GuangZhou	computer science	Clear	2026-06-23	2026-07-30	37	detail 
+Update	张口就来	H1	New	WuHan	Education	Clear	2026-06-23	2026-07-16	23	detail 
+Update	Scune	F1	New	ShenYang	MS AI	Pending	2026-06-23	0000-00-00	166	detail 
+Update	WaterCat	F1	New	GuangZhou	ChemE PhD	Clear	2026-06-23	2026-09-01	70	detail 
+Update	下签吧🙏	F1	Renewal	WuHan	ECE PhD	Clear	2026-06-23	2026-09-01	70	detail 
+Update	坏水	J1	New	BeiJing	Biomedical Sciences	Clear	2026-06-23	2026-08-03	41	detail 
+Update	Keren	F1	New	GuangZhou	CS PhD	Clear	2026-06-23	2026-09-01	70	detail 
+Update	LeeLay	J1	Renewal	BeiJing	Molecular Biology	Clear	2026-06-23	2026-09-15	84	detail
+Update	shalmittal2007	F1	New	NewDelhi	N/A	Clear	2026-06-23	2026-09-04	73	detail
+Update	早日下签	B1	New	BeiJing	communication engineering	Pending	2026-06-24	0000-00-00	165	detail
+Update	求Cheems下签	F1	New	ShenYang	CS	Clear	2026-06-24	2026-09-03	71	detail 
+Update	kevinqyh	F1	Renewal	WuHan	ECE	Clear	2026-06-24	2026-07-14	20	detail 
+Update	13天内能下�	F1	Renewal	WuHan	Molecular biology and imm	Clear	2026-06-24	2026-08-04	41	detail 
+Update	Chickfila	H4	New	GuangZhou	Design	Clear	2026-06-24	2026-09-02	70	detail
+Update	求下签🙏�	J1	New	WuHan	Bioengineering	Clear	2026-06-24	2026-08-05	42	detail 
+Update	1234	F1	New	GuangZhou	ee	Clear	2026-06-24	2026-08-03	40	detail
+Update	xing6827	F1	Renewal	WuHan	ECE PhD	Clear	2026-06-24	2026-08-31	68	detail 
+Update	敢不敢今天	F1	Renewal	BeiJing	cs ai track	Pending	2026-06-24	0000-00-00	165	detail 
+Update	秋风送我入	F1	Renewal	BeiJing	Psychology	Pending	2026-06-24	0000-00-00	165	detail
+Update	djsjtuer	O1	New	ShangHai	EE	Clear	2026-06-24	2026-08-29	66	detail 
+Update	purkinjecell	F1	Renewal	BeiJing	Systems Biology	Clear	2026-06-25	2026-09-02	69	detail 
+Update	阳寿换check�	F1	New	BeiJing	Chemistry	Pending	2026-06-25	0000-00-00	164	detail
+Update	实践出真知	H1	New	Vancouver	Civil Eng. (Struct Eng.)	Clear	2026-06-25	2026-06-26	1	detail 
+Update	wuyu	F1	New	BeiJing	N/A	Clear	2026-06-25	2026-07-24	29	detail 
+Update	pkpk	F1	Renewal	BeiJing	bioengineering	Pending	2026-06-25	0000-00-00	164	detail 
+Update	给我visa	F1	New	GuangZhou	Mass Communication	Pending	2026-06-25	0000-00-00	164	detail
+Update	tutouzenmeban	F1	New	BeiJing	Humanities	Clear	2026-06-25	2026-07-31	36	detail 
+Update	PC	F1	Renewal	ShangHai	BME	Pending	2026-06-25	0000-00-00	164	detail
+Update	热心市民	H1	Renewal	BeiJing	ME	Pending	2026-06-25	0000-00-00	164	detail
+Update	zhijie	F1	Renewal	GuangZhou	Physics	Pending	2026-06-25	0000-00-00	164	detail
+Update	我要上学！	F1	New	GuangZhou	EE	Pending	2026-06-25	0000-00-00	164	detail
+Update	PLEASE	J1	New	BeiJing	MolBio/BioE	Clear	2026-06-25	2026-09-02	69	detail 
+Update	BJ求下签呀	H1	Renewal	BeiJing	EE	Pending	2026-06-25	0000-00-00	164	detail 
+Update	mzkzzzz	F1	Renewal	GuangZhou	ME PhD	Pending	2026-06-25	0000-00-00	164	detail
+Update	PoopMaker	F1	Renewal	BeiJing	INFO PHD	Clear	2026-06-25	2026-10-15	112	detail 
+Update	大鲨鱼	O1	New	HongKong	CS	Pending	2026-06-26	0000-00-00	163	detail 
+Update	大鲨鱼	O1	New	HongKong	CS	Clear	2026-06-26	2026-08-12	47	detail 
+Update	brum005	B1	Renewal	Europe	N/A	Pending	2026-06-28	0000-00-00	161	detail 
+Update	xhx	B2	New	GuangZhou	chemical engineering	Pending	2026-06-29	0000-00-00	160	detail
+Update	ppls	B2	New	GuangZhou	N/A	Pending	2026-06-29	0000-00-00	160	detail
+Update	qiuqiule	F1	New	BeiJing	N/A	Pending	2026-06-29	0000-00-00	160	detail
+Update	givememyvisa	F1	Renewal	ShenYang	ECE	Clear	2026-06-29	2026-09-03	66	detail 
+Update	天遂我愿	B2	New	Others	Polymer Technology	Clear	2026-06-29	2026-09-03	66	detail 
+Update	Haha	F1	New	BeiJing	STEM	Clear	2026-06-29	2026-08-04	36	detail 
+Update	kkk	F1	Renewal	BeiJing	BME	Pending	2026-06-29	0000-00-00	160	detail
+Update	561195968	F1	New	BeiJing	Fine art	Clear	2026-06-29	2026-08-25	57	detail 
+Update	Pochita	F1	Renewal	BeiJing	Environmental Engineering	Pending	2026-06-29	0000-00-00	160	detail
+Update	签证快来	J1	New	Europe	N/A	Pending	2026-06-29	0000-00-00	160	detail
+Update	ultra	F1	New	BeiJing	CS PhD	Clear	2026-06-29	2026-08-21	53	detail 
+Update	橘喵花花	J1	Renewal	BeiJing	Neuroscience	Clear	2026-06-29	2026-09-01	64	detail 
+Update	BIGDUCK	F1	New	BeiJing	N/A	Pending	2026-06-29	0000-00-00	160	detail
+Update	下签求求了	H1	Renewal	Vancouver	CS	Pending	2026-06-30	0000-00-00	159	detail
+Update	伍员	B2	New	Europe	Engineering	Clear	2026-06-30	2026-08-03	34	detail
+Update	kulertis	B2	New	GuangZhou	Medicine	Clear	2026-06-30	2026-09-30	92	detail 
+Update	miiiiiiio	F1	New	BeiJing	CS	Clear	2026-06-30	2026-07-29	29	detail
+Update	zzyw	F1	Renewal	ShenYang	Biomedical phD	Pending	2026-06-30	0000-00-00	159	detail
+Update	Liwoo	F1	Renewal	HongKong	Biomedical PhD	Pending	2026-06-30	0000-00-00	159	detail
+Update	ST	F1	New	BeiJing	CSE PhD	Pending	2026-06-30	0000-00-00	159	detail 
+Update	mrc	L1	New	ShangHai	ECE	Clear	2026-06-30	2026-08-25	56	detail 
+Update	棉花糖（已	F1	Renewal	GuangZhou	biotechnology opt	Pending	2026-06-30	0000-00-00	159	detail
+Update	下签之神求	H1	Renewal	HongKong	ECE, Software Management	Clear	2026-06-30	2026-08-03	34	detail
+Update	Ap0K	F1	Renewal	ShangHai	ECE	Pending	2026-06-30	0000-00-00	159	detail 
+Update	顺利下签	F1	Renewal	GuangZhou	BME	Pending	2026-06-30	0000-00-00	159	detail 
+
+
+23,091,769 Pageviews
+
+Designed & maintained by mumuwang (Email)

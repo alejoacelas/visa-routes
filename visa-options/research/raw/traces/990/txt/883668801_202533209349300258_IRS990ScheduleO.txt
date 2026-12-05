@@ -1,0 +1,39 @@
+
+TY 2024 Form 990 Schedule O
+ efile Public Visual Render 
+ObjectId: 202533209349300258
+						-
+						Submission: 2025-11-15
+							TIN:
+							88-3668801
+SCHEDULE O
+(Form 990)
+(Rev. January 2025)
+Department of the Treasury
+Internal Revenue Service
+Supplemental Information to Form 990 or 990-EZ
+						Complete to provide information for responses to specific questions on 
+						Form 990 or 990-EZ or to provide any additional information. 
+     						 Attach to Form 990 or 990-EZ.
+							Go to www.irs.gov/Form990 for instructions and the latest information. 
+OMB No. 1545-0047
+Open to Public
+Inspection
+     Name of the organization
+Manifold for Charity Inc
+Employer identification number
+88-3668801
+Return Reference
+Explanation
+Part III, line 2
+The Curve: Annual conference on transformative artificial intelligence bringing together researchers policymakers and funders to advance understanding of AI safety and governance issues aligned with our mission to support high-impact research and effective giving.
+Part VI, Section B, Line 11b
+No review was or will be conducted
+Part VI, Section C, Line 19
+Available through our website on Notion
+      For Paperwork Reduction Act Notice, see the Instructions for Form 990 or 990-EZ.
+      Cat. No. 51056K
+Schedule O (Form 990) (Rev. 1-2025)
+    Additional Data        
+Software ID:
+Software Version:

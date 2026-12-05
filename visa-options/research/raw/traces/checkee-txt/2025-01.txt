@@ -1,0 +1,232 @@
+	
+Home|	Add Your Case|	Monthly Case	
+2026-12
+2026-11
+2026-10
+2026-09
+2026-08
+2026-07
+2026-06
+2026-05
+2026-04
+2026-03
+2026-02
+2026-01
+2025-12
+2025-11
+2025-10
+2025-09
+2025-08
+2025-07
+2025-06
+2025-05
+2025-04
+2025-03
+2025-02
+2025-01
+ 
+	|Complete Case	
+Last 7 Days' Complete Cases
+Last 30 Days' Complete Cases
+Last 90 Days' Complete Cases
+ 
+	|Search	
+ 
+	|Visa Status Check from USDS
+
+
+Tracker (2025-01)
+Total	Pending	Clear	Reject	Ave. Waiting Days for Complete Cases
+174	50	124	0	51
+
+
+F1	F2	H1	H4	J1	J2	B1	B2	L1	L2
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+8	27	0	0	0	0	20	38	0	0	3	0	4	8	0	0	0	0	10	26	0	4	9	0	3	7	0	0	0	0
+
+
+BeiJing	ChengDu	Europe	GuangZhou	HongKong	ShangHai	ShenYang	WuHan	Canada	India	Mexico	Others
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+6	25	0	0	0	0	3	2	0	14	33	0	1	6	0	7	21	0	4	9	0	1	0	0	6	12	0	0	0	0	0	1	0	8	15	0
+
+
+Update	ID	Visa Type	Visa Entry	US Consulate	Major	Status	Check Date	Complete Date	Waiting Day(s)	Details
+Update	lyyyzy	B1	New	Others	AI	Clear	2025-01-02	2025-02-18	47	detail 
+Update	wyz2368	B1	Renewal	Others	CS/AI	Pending	2025-01-02	0000-00-00	703	detail
+Update	ddd	H1	Renewal	GuangZhou	CS	Clear	2025-01-02	2025-01-17	15	detail 
+Update	Xiaohua	B1	New	ShenYang	Pattern Recognition and I	Pending	2025-01-02	0000-00-00	703	detail
+Update	赶不上开学	F1	New	ShangHai	Material engineering	Clear	2025-01-02	2025-02-18	47	detail 
+Update	速速下签	F1	Renewal	Others	MSE	Clear	2025-01-02	2025-02-07	36	detail 
+Update	paperknife	F1	Renewal	GuangZhou	Neuroscience	Clear	2025-01-02	2025-04-08	96	detail 
+Update	求求下签	F1	New	BeiJing	MBA	Clear	2025-01-02	2025-04-01	89	detail 
+Update	AAAI_Acc	B1	New	GuangZhou	CS PhD	Clear	2025-01-02	2025-02-06	35	detail 
+Update	AAAIBJ	B1	New	BeiJing	AI	Clear	2025-01-02	2025-02-07	36	detail 
+Update	aaa	F1	Renewal	GuangZhou	Computer Science	Clear	2025-01-02	2025-02-26	55	detail 
+Update	kuaiissue	F1	Renewal	ShangHai	Computer Science	Clear	2025-01-02	2025-02-21	50	detail 
+Update	下签求求�	F1	Renewal	BeiJing	CS / MLSys	Clear	2025-01-02	2025-02-07	36	detail
+Update	快点下签吧	F1	Renewal	GuangZhou	N/A	Pending	2025-01-02	0000-00-00	703	detail
+Update	stigin	B1	New	GuangZhou	Management	Clear	2025-01-02	2025-04-21	109	detail
+Update	垃圾桶里都	H1	Renewal	Others	EE	Clear	2025-01-02	2025-06-15	164	detail 
+Update	我太难了	J1	New	GuangZhou	CS	Clear	2025-01-03	2025-02-14	42	detail
+Update	SKW666	F1	Renewal	GuangZhou	Transportation/Aviation	Clear	2025-01-03	2025-02-14	42	detail 
+Update	misaren	B2	New	GuangZhou	Business English	Clear	2025-01-03	2025-01-08	5	detail 
+Update	哗啦啦	B2	New	GuangZhou	CS	Pending	2025-01-03	0000-00-00	702	detail
+Update	Hawaii	F1	Renewal	GuangZhou	Medical Microbiology and	Pending	2025-01-03	0000-00-00	702	detail
+Update	🙏	O1	New	GuangZhou	HCI	Clear	2025-01-03	2025-02-24	52	detail 
+Update	已经开学了	F1	Renewal	ShangHai	N/A	Clear	2025-01-03	2025-02-19	47	detail 
+Update	qiuguohqq	F1	Renewal	ShangHai	EE	Clear	2025-01-03	2025-02-14	42	detail 
+Update	球马上下签	H1	New	GuangZhou	N/A	Pending	2025-01-03	0000-00-00	702	detail
+Update	jiajia	B1	New	BeiJing	Computer Science	Clear	2025-01-03	2025-02-07	35	detail 
+Update	LA Intern	J1	New	GuangZhou	CS	Clear	2025-01-03	2025-02-28	56	detail 
+Update	被check到绝�	H1	Renewal	Vancouver	CE	Pending	2025-01-03	0000-00-00	702	detail
+Update	SSS	F1	New	GuangZhou	ECE	Clear	2025-01-03	2025-03-06	62	detail 
+Update	Yb	H1	Renewal	HongKong	EE	Clear	2025-01-03	2025-03-18	74	detail
+Update	AvT	F1	Renewal	WuHan	Computer Science	Pending	2025-01-05	0000-00-00	700	detail
+Update	asdsa	F1	Renewal	Vancouver	ECE	Pending	2025-01-06	0000-00-00	699	detail
+Update	LiWinWin	B1	New	Others	CS	Clear	2025-01-06	2025-02-12	37	detail 
+Update	AAAI	B1	New	Others	CS	Clear	2025-01-06	2025-02-19	44	detail 
+Update	哭了	B2	New	ShangHai	Engineering and managemen	Clear	2025-01-06	2025-02-24	49	detail 
+Update	Make it	H1	Renewal	GuangZhou	Statistics	Clear	2025-01-06	2025-02-18	43	detail 
+Update	753345	O1	New	Others	CS	Pending	2025-01-06	0000-00-00	699	detail 
+Update	等啊等	J1	New	Others	Chemical Engineering	Clear	2025-01-06	2025-02-18	43	detail
+Update	VICDDDD	H1	Renewal	ShenYang	EE	Clear	2025-01-06	2025-03-06	59	detail
+Update	allen1009	H1	Renewal	Vancouver	Computer Science	Pending	2025-01-06	0000-00-00	699	detail
+Update	求求了快下	H1	Renewal	GuangZhou	Cyber	Clear	2025-01-06	2025-02-13	38	detail 
+Update	真的绷不住	F1	Renewal	GuangZhou	Ocean Science PhD	Clear	2025-01-06	2025-02-19	44	detail
+Update	123123123	H1	New	GuangZhou	ME	Pending	2025-01-06	0000-00-00	699	detail 
+Update	还不批啊	L1	Renewal	ShangHai	N/A	Pending	2025-01-06	0000-00-00	699	detail
+Update	wuhanaaai	B2	New	Others	N/A	Clear	2025-01-06	2025-02-20	45	detail 
+Update	bqtope	B1	New	Toronto	ECE	Clear	2025-01-06	2025-03-03	56	detail 
+Update	VICDDDD	H1	Renewal	ShenYang	EE	Clear	2025-01-06	2025-03-06	59	detail 
+Update	QINGGE	F1	Renewal	Toronto	Mechanical engineering	Clear	2025-01-07	2025-03-07	59	detail 
+Update	老是被check	B2	Renewal	GuangZhou	Electromagnetic field mi	Clear	2025-01-07	2025-02-19	43	detail 
+Update	快快下签	H1	Renewal	ShangHai	Computer Science	Pending	2025-01-07	0000-00-00	698	detail
+Update	JJ9527	F1	Renewal	GuangZhou	Robotics Engineering	Clear	2025-01-07	2025-02-13	37	detail
+Update	快给过吧求	B1	New	ShenYang	AI	Clear	2025-01-07	2025-02-27	51	detail 
+Update	J1过过过	J1	New	GuangZhou	Dental	Pending	2025-01-07	0000-00-00	698	detail
+Update	bangalore123	F1	Renewal	GuangZhou	Biotech Management	Pending	2025-01-07	0000-00-00	698	detail 
+Update	七八个星天	H1	Renewal	ShangHai	Robotics	Clear	2025-01-07	2025-03-24	76	detail
+Update	AA00E5BD7B	H1	New	GuangZhou	Business analytic	Pending	2025-01-08	0000-00-00	697	detail
+Update	hgong	H1	New	ShangHai	Electrical Engineering an	Clear	2025-01-08	2025-02-18	41	detail
+Update	lucky77	B1	New	GuangZhou	CS	Clear	2025-01-08	2025-02-06	29	detail 
+Update	求求下签吧	O1	Renewal	GuangZhou	CS	Clear	2025-01-08	2025-02-13	36	detail 
+Update	啊B啊J啊H	B1	New	ShenYang	CS	Clear	2025-01-08	2025-02-21	44	detail 
+Update	yl	H1	New	ShangHai	BME	Pending	2025-01-08	0000-00-00	697	detail 
+Update	WUMU	B1	Renewal	BeiJing	AA	Clear	2025-01-08	2025-02-24	47	detail 
+Update	uccuzzzz	B1	New	BeiJing	CS/AI	Pending	2025-01-08	0000-00-00	697	detail
+Update	AAAInoway	B1	New	BeiJing	Communication Engineering	Pending	2025-01-08	0000-00-00	697	detail
+Update	asdf97e	F1	Renewal	HongKong	CS	Clear	2025-01-08	2025-02-21	44	detail 
+Update	anonymous	H4	New	Toronto	Computer Science	Clear	2025-01-08	2025-03-24	75	detail 
+Update	请给我签证	F1	New	HongKong	MS in Business Analytics	Pending	2025-01-10	0000-00-00	695	detail 
+Update	Nfeng	H4	New	GuangZhou	N/A	Clear	2025-01-10	2025-04-28	108	detail 
+Update	whatever	O1	New	GuangZhou	CS	Clear	2025-01-10	2025-02-24	45	detail 
+Update	suzuki	B2	New	ShenYang	CS	Clear	2025-01-10	2025-03-26	75	detail
+Update	五年plzzzzz	F1	New	Vancouver	CHEM E	Clear	2025-01-10	2025-02-15	36	detail 
+Update	AAAI	B1	New	BeiJing	CS	Pending	2025-01-10	0000-00-00	695	detail
+Update	LoganDreamer	F1	Renewal	ShenYang	Chemistry	Clear	2025-01-10	2025-02-28	49	detail
+Update	fenlie	B1	New	Europe	CS	Pending	2025-01-10	0000-00-00	695	detail
+Update	签证不易	H1	Renewal	GuangZhou	ECE	Clear	2025-01-10	2025-02-28	49	detail 
+Update	temp	H1	New	Toronto	System Engineering	Clear	2025-01-10	2025-03-11	60	detail 
+Update	又被check	B1	New	ShenYang	ECE	Clear	2025-01-13	2025-03-07	53	detail 
+Update	fy	H1	New	BeiJing	CS	Pending	2025-01-13	0000-00-00	692	detail
+Update	STUCKATCHINA	F1	Renewal	GuangZhou	CS	Clear	2025-01-13	2025-02-24	42	detail 
+Update	这也能被che	H1	Renewal	GuangZhou	CS	Pending	2025-01-13	0000-00-00	692	detail
+Update	我要出去玩	B1	New	ShangHai	CS	Clear	2025-01-13	2025-02-28	46	detail 
+Update	老天保佑	L1	New	ShangHai	robotics instructor	Clear	2025-01-13	2025-07-23	191	detail 
+Update	dd	H1	New	ShangHai	Analytics	Clear	2025-01-13	2025-02-12	30	detail 
+Update	fury	H1	New	ShangHai	CS	Clear	2025-01-13	2025-02-27	45	detail 
+Update	bzssm	B1	New	BeiJing	CS	Clear	2025-01-13	2025-04-08	85	detail 
+Update	求求啦	H4	New	Vancouver	CS	Clear	2025-01-13	2025-02-18	36	detail 
+Update	希望尽快	H1	New	BeiJing	biomed	Clear	2025-01-13	2025-03-03	49	detail 
+Update	老天保佑	B1	New	BeiJing	AI	Clear	2025-01-13	2025-02-24	42	detail 
+Update	Mowanwan	H1	New	BeiJing	Biochemistry	Clear	2025-01-13	2025-02-27	45	detail
+Update	欧梨欧梨	B1	New	ShangHai	Environmental Science	Clear	2025-01-13	2025-03-14	60	detail
+Update	QAQ	B1	New	ShenYang	Physics	Clear	2025-01-13	2025-03-04	50	detail 
+Update	PleaseApproveAS	H1	New	GuangZhou	CS	Clear	2025-01-13	2025-03-06	52	detail 
+Update	PekingDuck	H1	Renewal	BeiJing	Biology	Clear	2025-01-13	2025-02-27	45	detail 
+Update	chwuxm	B1	New	ShangHai	chemsitry	Clear	2025-01-13	2025-03-06	52	detail 
+Update	好运来	H1	New	ShangHai	ECE	Pending	2025-01-14	0000-00-00	691	detail
+Update	求求求下签	B1	New	ShenYang	CS	Pending	2025-01-14	0000-00-00	691	detail
+Update	check20250114	B2	Renewal	Europe	CS	Pending	2025-01-14	0000-00-00	691	detail 
+Update	wowowoxuan	O1	New	BeiJing	CS/AI	Clear	2025-01-14	2025-02-20	37	detail
+Update	timlee	H1	New	BeiJing	ECE	Clear	2025-01-14	2025-02-20	37	detail 
+Update	我勒个去	F1	Renewal	Others	Data Science	Clear	2025-01-14	2025-02-27	44	detail
+Update	求下五年签	F1	New	GuangZhou	STEM	Clear	2025-01-14	2025-02-21	38	detail 
+Update	广州疯了	H1	New	GuangZhou	STEM (management)	Pending	2025-01-14	0000-00-00	691	detail
+Update	pan***@gmail.co	F1	Renewal	BeiJing	CS / AI	Clear	2025-01-14	2025-02-24	41	detail 
+Update	zyj2240	H1	Renewal	BeiJing	CS	Clear	2025-01-14	2025-03-10	55	detail 
+Update	ruaizai通	B2	New	ShangHai	N/A	Pending	2025-01-14	0000-00-00	691	detail 
+Update	facheng	J1	New	Others	Petroleum Engineering	Pending	2025-01-14	0000-00-00	691	detail 
+Update	lucky666	L1	New	ShangHai	N/A	Clear	2025-01-15	2025-02-20	36	detail 
+Update	快下签吧求	H1	New	GuangZhou	Information Technology	Clear	2025-01-15	2025-03-07	51	detail 
+Update	怎么又球球	H1	Renewal	Others	EE	Pending	2025-01-15	0000-00-00	690	detail 
+Update	songks	H1	Renewal	Vancouver	ECE	Clear	2025-01-15	2025-02-21	37	detail 
+Update	again/agian	L1	Renewal	Others	bio	Clear	2025-01-15	2025-03-05	49	detail 
+Update	maxxiel	L1	New	ShangHai	AI	Clear	2025-01-15	2025-03-01	45	detail 
+Update	cyanstring	F1	New	ShangHai	Microbiology	Pending	2025-01-16	0000-00-00	689	detail 
+Update	sparkace	H1	Renewal	MexicoCity	CS	Clear	2025-01-16	2025-02-27	42	detail 
+Update	meijindiyu	B2	New	BeiJing	CS	Clear	2025-01-16	2025-02-27	42	detail 
+Update	Please	B1	New	Others	Informatics	Clear	2025-01-16	2025-03-03	46	detail
+Update	ddd	L1	New	Toronto	Chemistry	Clear	2025-01-16	2025-03-06	49	detail 
+Update	hojicha	F1	Renewal	GuangZhou	CS	Clear	2025-01-16	2025-03-03	46	detail 
+Update	Iamcheckee2025	H1	New	Toronto	DS	Clear	2025-01-16	2025-03-17	60	detail 
+Update	Lilium	B2	New	BeiJing	Pratacultural Science	Pending	2025-01-16	0000-00-00	689	detail
+Update	hangoodluck	H1	New	GuangZhou	ECE	Pending	2025-01-17	0000-00-00	688	detail 
+Update	签签签	B2	New	GuangZhou	STEM	Clear	2025-01-17	2025-03-12	54	detail 
+Update	imissmydog	H1	New	HongKong	N/A	Clear	2025-01-17	2025-03-03	45	detail 
+Update	下签三巨头	H1	Renewal	Others	EE	Pending	2025-01-17	0000-00-00	688	detail 
+Update	troyzhpy	H1	New	GuangZhou	Data Science	Pending	2025-01-17	0000-00-00	688	detail
+Update	小猫	J1	New	Europe	Neuroscience	Clear	2025-01-17	2025-03-20	62	detail 
+Update	KKFF	H1	New	GuangZhou	Biology	Clear	2025-01-17	2025-03-04	46	detail 
+Update	佛系work from	H1	New	GuangZhou	DS	Clear	2025-01-17	2025-03-06	48	detail 
+Update	心态要好	H1	New	GuangZhou	business analyst	Pending	2025-01-17	0000-00-00	688	detail
+Update	wuwuwu	J1	New	BeiJing	CS	Pending	2025-01-17	0000-00-00	688	detail
+Update	henryyyyy	H1	New	GuangZhou	ECE	Pending	2025-01-21	0000-00-00	684	detail
+Update	avisacat	F1	Renewal	GuangZhou	Physics	Clear	2025-01-21	2025-02-27	37	detail
+Update	boomap	B1	New	ShenYang	Computer Science	Pending	2025-01-21	0000-00-00	684	detail
+Update	chuck	F1	Renewal	BeiJing	Immunology STEM OPT	Clear	2025-01-21	2025-03-04	42	detail 
+Update	Z	H1	Renewal	Toronto	CS	Clear	2025-01-21	2025-03-24	62	detail 
+Update	放我回去工	H1	New	BeiJing	CS	Clear	2025-01-21	2025-03-03	41	detail 
+Update	wen***@hotmail.	B1	New	ShenYang	N/A	Pending	2025-01-21	0000-00-00	684	detail 
+Update	AA00E3WKQJ	H1	New	GuangZhou	CS	Clear	2025-01-21	2025-03-19	57	detail
+Update	boomap1	B1	New	ShenYang	Computer Science	Clear	2025-01-21	2025-02-27	37	detail 
+Update	bait	B2	Renewal	HongKong	BME	Clear	2025-01-21	2025-04-02	71	detail 
+Update	realzza早点�	F1	Renewal	Vancouver	AI/ML	Pending	2025-01-21	0000-00-00	684	detail
+Update	国外的牛马	L1	New	BeiJing	CS	Clear	2025-01-21	2025-02-27	37	detail
+Update	bh4fln	B1	New	BeiJing	CS/AI	Clear	2025-01-21	2025-03-12	50	detail 
+Update	2025tiger	J1	New	Others	immunology	Clear	2025-01-21	2025-03-18	56	detail
+Update	afiom	H1	Renewal	BeiJing	Electrical & Computer Eng	Clear	2025-01-21	2025-03-07	45	detail 
+Update	ZZ	H1	New	ShangHai	CE	Pending	2025-01-22	0000-00-00	683	detail
+Update	murray	B1	New	Others	EE	Clear	2025-01-22	2025-03-17	54	detail 
+Update	renyi0403	H1	Renewal	BeiJing	CS	Clear	2025-01-22	2025-03-06	43	detail 
+Update	Chris	J1	New	GuangZhou	CS / HCI	Clear	2025-01-22	2025-03-10	47	detail
+Update	快点下签回	H1	New	ShangHai	Design	Clear	2025-01-22	2025-02-27	36	detail
+Update	🙏🏼	O1	New	ShangHai	CS	Clear	2025-01-22	2025-03-06	43	detail 
+Update	kss39	H1	New	BeiJing	CS	Clear	2025-01-22	2025-03-06	43	detail 
+Update	这也要check�	B1	New	Others	Medicine	Clear	2025-01-23	2025-03-14	50	detail 
+Update	都是命数	H1	Renewal	ShangHai	CS/AI	Clear	2025-01-23	2025-03-04	40	detail
+Update	sacramento61	B1	New	ShangHai	telecommunication	Clear	2025-01-23	2025-03-12	48	detail 
+Update	早日下签	F1	Renewal	GuangZhou	STEM	Clear	2025-01-23	2025-03-21	57	detail
+Update	求顺利下签	H1	New	Others	EE	Pending	2025-01-23	0000-00-00	682	detail
+Update	FebDonePlease	B2	Renewal	BeiJing	CS	Clear	2025-01-24	2025-03-07	42	detail 
+Update	enjoy	O1	New	BeiJing	Computer Science	Clear	2025-01-24	2025-04-07	73	detail 
+Update	wallybob	F1	Renewal	Others	Food Science	Clear	2025-01-24	2025-03-28	63	detail 
+Update	JiSiWoLe	H1	Renewal	ShangHai	ECE	Clear	2025-01-24	2025-03-06	41	detail 
+Update	Difficult	J1	New	BeiJing	STEM	Clear	2025-01-24	2025-03-11	46	detail
+Update	阿里斯通	L1	New	ShangHai	Computer Science	Clear	2025-01-24	2025-03-05	40	detail
+Update	求求下签啊	J1	Renewal	Others	Clinical medicine	Pending	2025-01-24	0000-00-00	681	detail
+Update	什么时候才	F1	Renewal	HongKong	AI	Clear	2025-01-27	2025-03-07	39	detail
+Update	快快出签	H1	Renewal	Others	Business	Clear	2025-01-27	2025-03-07	39	detail 
+Update	球球早下签	J1	New	HongKong	EEE	Clear	2025-01-28	2025-04-22	84	detail 
+Update	早日拿到在	B1	New	Europe	Material Science	Clear	2025-01-28	2025-03-19	50	detail
+Update	赶紧下签吧	H1	Renewal	Vancouver	Data Science	Clear	2025-01-29	2025-03-05	35	detail 
+Update	eddie	B1	New	Others	CS	Pending	2025-01-30	0000-00-00	675	detail 
+Update	gtrdh	H1	Renewal	Europe	Immunology	Pending	2025-01-30	0000-00-00	675	detail 
+Update	confused	L1	New	Vancouver	Design	Pending	2025-01-31	0000-00-00	674	detail
+Update	流放宁古塔	H1	New	Calgary	CS	Clear	2025-01-31	2025-03-13	41	detail 
+Update	cgao1	L1	New	Toronto	AI	Pending	2025-01-31	0000-00-00	674	detail
+
+
+23,091,786 Pageviews
+
+Designed & maintained by mumuwang (Email)

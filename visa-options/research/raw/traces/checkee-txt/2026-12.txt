@@ -1,0 +1,65 @@
+	
+Home|	Add Your Case|	Monthly Case	
+2026-12
+2026-11
+2026-10
+2026-09
+2026-08
+2026-07
+2026-06
+2026-05
+2026-04
+2026-03
+2026-02
+2026-01
+2025-12
+2025-11
+2025-10
+2025-09
+2025-08
+2025-07
+2025-06
+2025-05
+2025-04
+2025-03
+2025-02
+2025-01
+ 
+	|Complete Case	
+Last 7 Days' Complete Cases
+Last 30 Days' Complete Cases
+Last 90 Days' Complete Cases
+ 
+	|Search	
+ 
+	|Visa Status Check from USDS
+
+
+Tracker (2026-12)
+Total	Pending	Clear	Reject	Ave. Waiting Days for Complete Cases
+7	7	0	0	-
+
+
+F1	F2	H1	H4	J1	J2	B1	B2	L1	L2
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+1	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0	0	0	0	0	0	0	0
+
+
+BeiJing	ChengDu	Europe	GuangZhou	HongKong	ShangHai	ShenYang	WuHan	Canada	India	Mexico	Others
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+4	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+
+
+Update	ID	Visa Type	Visa Entry	US Consulate	Major	Status	Check Date	Complete Date	Waiting Day(s)	Details
+Update	快下	B2	New	ShangHai	veterinary science	Pending	2026-12-01	0000-00-00	5	detail 
+Update	PVGSEA	H1	Renewal	GuangZhou	Computer Science	Pending	2026-12-01	0000-00-00	5	detail
+Update	momo	H1	Renewal	BeiJing	biostatistics	Pending	2026-12-01	0000-00-00	5	detail
+Update	kev***@outlook.	B1	New	BeiJing	biochemistry an molecular	Pending	2026-12-02	0000-00-00	4	detail 
+Update	fast visa pleas	B1	New	BeiJing	IC	Pending	2026-12-02	0000-00-00	4	detail
+Update	yu	F1	New	GuangZhou	Public Health	Pending	2026-12-03	0000-00-00	3	detail
+Update	过过过	B2	New	BeiJing	EECS	Pending	2026-12-04	0000-00-00	2	detail
+
+
+23,091,764 Pageviews
+
+Designed & maintained by mumuwang (Email)

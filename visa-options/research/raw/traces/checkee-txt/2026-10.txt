@@ -1,0 +1,141 @@
+	
+Home|	Add Your Case|	Monthly Case	
+2026-12
+2026-11
+2026-10
+2026-09
+2026-08
+2026-07
+2026-06
+2026-05
+2026-04
+2026-03
+2026-02
+2026-01
+2025-12
+2025-11
+2025-10
+2025-09
+2025-08
+2025-07
+2025-06
+2025-05
+2025-04
+2025-03
+2025-02
+2025-01
+ 
+	|Complete Case	
+Last 7 Days' Complete Cases
+Last 30 Days' Complete Cases
+Last 90 Days' Complete Cases
+ 
+	|Search	
+ 
+	|Visa Status Check from USDS
+
+
+Tracker (2026-10)
+Total	Pending	Clear	Reject	Ave. Waiting Days for Complete Cases
+83	61	19	3	48
+
+
+F1	F2	H1	H4	J1	J2	B1	B2	L1	L2
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+11	7	1	0	0	0	23	7	0	1	0	0	7	0	2	0	0	0	9	3	0	5	1	0	2	0	0	0	0	0
+
+
+BeiJing	ChengDu	Europe	GuangZhou	HongKong	ShangHai	ShenYang	WuHan	Canada	India	Mexico	Others
+Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.	Pending	Clear	Rej.
+24	7	0	0	0	0	2	1	0	15	3	2	2	0	1	2	2	0	5	0	0	4	3	0	5	3	0	0	0	0	0	0	0	2	0	0
+
+
+Update	ID	Visa Type	Visa Entry	US Consulate	Major	Status	Check Date	Complete Date	Waiting Day(s)	Details
+Update	another_check_y	L1	New	Vancouver	CS	Pending	2026-10-01	0000-00-00	66	detail 
+Update	Rayoss	L1	New	Europe	Automation	Pending	2026-10-01	0000-00-00	66	detail 
+Update	vancouver-havef	H1	Renewal	Vancouver	STEP	Pending	2026-10-04	0000-00-00	63	detail 
+Update	Kyle	J1	New	HongKong	Civil Engineering	Reject	2026-10-06	2026-11-23	48	detail 
+Update	200433	B1	New	BeiJing	Electronics	Clear	2026-10-06	2026-11-24	49	detail
+Update	保佑下签好	H1	Renewal	BeiJing	CS	Pending	2026-10-06	0000-00-00	61	detail
+Update	Maitreya	B1	Renewal	ShangHai	Physics	Clear	2026-10-06	2026-11-26	51	detail 
+Update	yyyyy	H1	New	BeiJing	EE	Clear	2026-10-07	2026-11-20	44	detail 
+Update	Infinity	F1	Renewal	BeiJing	STEM phd	Clear	2026-10-07	2026-11-24	48	detail 
+Update	PleasePleasePle	H1	New	BeiJing	CS	Pending	2026-10-07	0000-00-00	60	detail 
+Update	bklyn	H1	Renewal	ShangHai	CS	Clear	2026-10-08	2026-11-18	41	detail 
+Update	qaq	H1	New	BeiJing	Astrophyiscs	Pending	2026-10-08	0000-00-00	59	detail 
+Update	房租燃烧中	F1	Renewal	ShenYang	CS	Pending	2026-10-08	0000-00-00	59	detail 
+Update	Isaac	F1	New	GuangZhou	ME	Reject	2026-10-08	2026-11-24	47	detail 
+Update	麻酱	B1	New	Europe	本硕EE七子 博士欧�	Pending	2026-10-08	0000-00-00	59	detail
+Update	Cygnus	H1	New	ShangHai	EE	Pending	2026-10-08	0000-00-00	59	detail 
+Update	qbxx	H1	New	BeiJing	CS	Clear	2026-10-09	2026-11-17	39	detail 
+Update	Schwarzen	F1	New	WuHan	Pharmaceutical sciences	Clear	2026-10-09	2026-11-24	46	detail 
+Update	billy	B1	Renewal	BeiJing	materials	Pending	2026-10-09	0000-00-00	58	detail
+Update	Schwarzen	F1	New	WuHan	Pharmaceutical sciences	Clear	2026-10-09	2026-11-24	46	detail 
+Update	Mercury	F1	Renewal	BeiJing	N/A	Clear	2026-10-09	2026-11-12	34	detail
+Update	check	B1	New	Others	Geophysics	Pending	2026-10-12	0000-00-00	55	detail 
+Update	617***@qq.com	H1	Renewal	GuangZhou	Bioinfo	Clear	2026-10-13	2026-12-03	51	detail 
+Update	下签	J1	New	HongKong	Chemistry, Material Scien	Pending	2026-10-13	0000-00-00	54	detail 
+Update	大哥哥	B1	New	BeiJing	EE	Pending	2026-10-13	0000-00-00	54	detail
+Update	DDDD	H1	Renewal	ShenYang	EE	Pending	2026-10-13	0000-00-00	54	detail
+Update	firemanz	J1	Renewal	GuangZhou	Bio	Pending	2026-10-14	0000-00-00	53	detail 
+Update	AJ	J1	New	GuangZhou	N/A	Pending	2026-10-14	0000-00-00	53	detail
+Update	Fede	J1	New	GuangZhou	Biomedical	Pending	2026-10-14	0000-00-00	53	detail
+Update	arimmy	H1	Renewal	Vancouver	ECE	Clear	2026-10-14	2026-11-23	40	detail 
+Update	yoyoyoyo	H1	New	BeiJing	Supply Chain Eng	Pending	2026-10-15	0000-00-00	52	detail
+Update	EAM	F1	New	GuangZhou	SE	Pending	2026-10-15	0000-00-00	52	detail
+Update	April2	B2	New	BeiJing	EST	Pending	2026-10-15	0000-00-00	52	detail
+Update	KE091	J1	Renewal	ShenYang	structural biology	Pending	2026-10-15	0000-00-00	52	detail
+Update	pneumatic	B2	New	ShenYang	material and chemical eng	Pending	2026-10-16	0000-00-00	51	detail
+Update	7	B1	Renewal	BeiJing	Transportation Engineerin	Clear	2026-10-16	2026-11-20	35	detail 
+Update	juzipi0226	H1	New	BeiJing	Robotics	Pending	2026-10-16	0000-00-00	51	detail
+Update	Visa_pass	F1	Renewal	BeiJing	Industrial Engineering	Pending	2026-10-16	0000-00-00	51	detail
+Update	alexsunnu	H1	Renewal	BeiJing	ME	Clear	2026-10-16	2026-12-01	46	detail 
+Update	DevinJD	H1	New	GuangZhou	SWE	Pending	2026-10-16	0000-00-00	51	detail
+Update	damowang	F1	Renewal	GuangZhou	stem	Clear	2026-10-19	2026-12-04	46	detail 
+Update	MOON	J1	New	GuangZhou	Biomedical Engineering	Reject	2026-10-19	2026-11-12	24	detail 
+Update	好运123	H1	New	BeiJing	ECE	Pending	2026-10-19	0000-00-00	48	detail 
+Update	H1B伤痕文学	H1	Renewal	GuangZhou	CS	Pending	2026-10-19	0000-00-00	48	detail 
+Update	LGLMJ	H1	Renewal	Vancouver	ECE	Clear	2026-10-19	2026-12-01	43	detail 
+Update	接顺利下签	B1	New	BeiJing	Clinical Medicine	Pending	2026-10-19	0000-00-00	48	detail 
+Update	ttt	B1	New	GuangZhou	Robotics	Pending	2026-10-19	0000-00-00	48	detail
+Update	albFHC	F1	Renewal	BeiJing	Energy Engineering	Pending	2026-10-20	0000-00-00	47	detail
+Update	visa	H4	New	BeiJing	Computer Science	Pending	2026-10-20	0000-00-00	47	detail
+Update	qwqwqwq	F1	New	Europe	Complexity theory	Clear	2026-10-21	2026-11-30	40	detail 
+Update	Q0Q	F1	New	GuangZhou	cs	Clear	2026-10-22	2026-12-04	43	detail
+Update	Peterva	F1	New	GuangZhou	ME	Pending	2026-10-23	0000-00-00	44	detail 
+Update	AWQAWQ	F1	Renewal	GuangZhou	Nutrition	Pending	2026-10-23	0000-00-00	44	detail
+Update	cherry	F1	New	GuangZhou	agriculture	Pending	2026-10-23	0000-00-00	44	detail 
+Update	111	B2	New	Others	material, Chemical eng	Pending	2026-10-23	0000-00-00	44	detail 
+Update	hs	J1	New	GuangZhou	CS	Pending	2026-10-23	0000-00-00	44	detail 
+Update	jerry	H1	New	BeiJing	CS	Pending	2026-10-26	0000-00-00	41	detail 
+Update	sinuoc	H1	New	GuangZhou	Chemical Engineering	Pending	2026-10-26	0000-00-00	41	detail 
+Update	yoimiya	H1	New	WuHan	ME + DS	Pending	2026-10-26	0000-00-00	41	detail 
+Update	hh_lucky	H1	New	BeiJing	CS	Pending	2026-10-26	0000-00-00	41	detail 
+Update	gogogovisa	O1	Renewal	WuHan	Finance	Pending	2026-10-26	0000-00-00	41	detail
+Update	hihi	B1	New	BeiJing	N/A	Pending	2026-10-27	0000-00-00	40	detail
+Update	Lynn(correct vi	O1	New	BeiJing	N/A	Pending	2026-10-27	0000-00-00	40	detail
+Update	lynn	F1	New	BeiJing	Journalism	Pending	2026-10-27	0000-00-00	40	detail
+Update	AA00FUO2PH	B1	New	BeiJing	Data Science	Pending	2026-10-27	0000-00-00	40	detail
+Update	快点过吧	H1	Renewal	GuangZhou	N/A	Pending	2026-10-28	0000-00-00	39	detail
+Update	hello123456	H1	New	GuangZhou	Mechanical Engineering	Pending	2026-10-28	0000-00-00	39	detail 
+Update	AX	H1	New	BeiJing	Chemistry	Pending	2026-10-28	0000-00-00	39	detail 
+Update	cucucucumber	H1	Renewal	ShenYang	ECE	Pending	2026-10-28	0000-00-00	39	detail
+Update	早日下签xD	H1	New	BeiJing	CS	Pending	2026-10-28	0000-00-00	39	detail 
+Update	年年check好�	B1	New	BeiJing	Aviation Power Control	Pending	2026-10-28	0000-00-00	39	detail 
+Update	已下签	B2	New	WuHan	veteinary medicine	Clear	2026-10-29	2026-11-28	30	detail 
+Update	yli3354	F1	Renewal	BeiJing	Geosciences	Pending	2026-10-29	0000-00-00	38	detail
+Update	马上下签�	B2	New	BeiJing	veteinary medicine	Pending	2026-10-29	0000-00-00	38	detail 
+Update	techboy	O1	New	Ottawa	ECE	Clear	2026-10-29	2026-11-19	21	detail 
+Update	速速下签	F1	Renewal	WuHan	mscs	Pending	2026-10-29	0000-00-00	38	detail
+Update	顺顺	H1	Renewal	GuangZhou	Civil engineering	Pending	2026-10-29	0000-00-00	38	detail 
+Update	techboy	O1	New	Ottawa	ECE	Pending	2026-10-29	0000-00-00	38	detail
+Update	速速通过	B2	New	WuHan	veteinary medicine	Pending	2026-10-29	0000-00-00	38	detail
+Update	coconutwater	H1	Renewal	Vancouver	N/A	Pending	2026-10-29	0000-00-00	38	detail
+Update	牛	F1	Renewal	ShangHai	nuclear engineering phd	Pending	2026-10-29	0000-00-00	38	detail
+Update	快快下签球	H1	New	Vancouver	N/A	Pending	2026-10-30	0000-00-00	37	detail
+Update	MaydayForever	J1	New	HongKong	ECE	Pending	2026-10-30	0000-00-00	37	detail
+
+
+23,091,787 Pageviews
+
+Designed & maintained by mumuwang (Email)
