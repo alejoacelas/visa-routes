@@ -1,0 +1,810 @@
+{
+ "scenarios": [
+  {
+   "id": "A",
+   "label": "FPI hosts directly under an umbrella J-1 sponsor",
+   "verdict": "Possible but unproven. Nothing in the J-1 regulation rules FPI out as a host for Specialist, Short-term Scholar or Research Scholar visitors, but every point a sponsor decides on is open: a residential house as the site, no staff, a pending 501(c)(3), and whether FPI counts as a research or 'similar' institution. Intern/Trainee is out. The first step is asking two or three sponsors."
+  },
+  {
+   "id": "B",
+   "label": "FPI residents enter as Mox fellows, or FPI joins Mox's arrangement",
+   "verdict": "Cheapest to set up and fastest if Mox agrees, because Mox's sponsors already accept its programme. The costs: fellows must be at Mox 3+ days a week, have twice-monthly Mox check-ins and pay Mox's Resident membership (was $780/month), and FPI being added as a second site is unconfirmed."
+  },
+  {
+   "id": "B-visitor",
+   "label": "Residents come as B-1/B-2 or ESTA visitors",
+   "verdict": "Works today with no paperwork from FPI, for stays up to about six months on B-1/B-2 (90 days on ESTA), provided residents do no house work in exchange for their room. FPI must change the room-for-help arrangement for anyone on a visitor status."
+  }
+ ],
+ "requirements": [
+  {
+   "id": "legalEntity",
+   "label": "Legal existence and an EIN",
+   "scenario": "both",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.22vet",
+     "kind": "law",
+     "title": "22 CFR 62.22 Host vetting: EIN and workers' compensation",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.22",
+     "quote": "Verification of Worker's Compensation Insurance Policy or equivalent in each state or, if applicable, evidence of state exemption from requirement of coverage.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.9staff",
+     "kind": "law",
+     "title": "22 CFR 62.9 Sponsor obligations for third parties",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.9",
+     "quote": "Their employees, officers, agents, third parties, volunteers or other individuals or entities associated with the administration of their exchange visitor program are adequately qualified, appropriately trained, and comply with the Exchange Visitor Program regulations",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "California nonprofit corporation; a 501(c)(3) application is pending, which requires an EIN.",
+   "verdict": "meets",
+   "howToClose": "Have articles, EIN letter and good-standing certificate ready for the sponsor."
+  },
+  {
+   "id": "taxExempt",
+   "label": "Tax-exempt status",
+   "scenario": "A",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "state-stem",
+     "kind": "guidance",
+     "title": "BridgeUSA: Early Career STEM Research Initiative",
+     "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
+     "quote": "Any organization or business (including non-profits, for-profits, foundations, or laboratories) can potentially serve as a host organization for STEM research or training. A business does not need an independent research division to qualify as a host organization.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "501(c)(3) pending; IRS asked for more information with a reply due 2 Dec 2026.",
+   "verdict": "unknown",
+   "howToClose": "Not required by J-1 rules (State says non-profits and for-profits can host). Tell the sponsor the status; send the IRS reply on time."
+  },
+  {
+   "id": "physicalSite",
+   "label": "A real US workplace, not a home-based business",
+   "scenario": "A",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "cv-rs",
+     "kind": "sponsor",
+     "title": "Cultural Vistas: J-1 Research Scholar",
+     "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
+     "quote": "J-1 Research Scholars and Short-Term Scholars are foreign nationals with at least a bachelor's degree from a recognized university and demonstrated expertise.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cv-rs-host",
+     "kind": "sponsor",
+     "title": "Cultural Vistas: J-1 Research Scholar (hosts)",
+     "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
+     "quote": "From startups to Fortune 100 companies, if you are engaged in research and development activities for product/service development, you may be eligible to bring research professionals to the U.S.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "aic-sitevisit",
+     "kind": "sponsor",
+     "title": "American Immigration Council: New host sites",
+     "url": "https://www.americanimmigrationcouncil.org/host-organization/",
+     "quote": "Host organizations with fewer than 25 employees or less than $3 million in gross annual revenue will be visited by a Council representative before we approve sponsorship for the first time.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "From Jan 2027 the Convent, a residential house in a building paid by HF0; residents live and work there.",
+   "verdict": "unknown",
+   "howToClose": "Ask sponsors whether a residential programme site is acceptable; set aside dedicated work and seminar space and describe it as the programme site."
+  },
+  {
+   "id": "siteVisit",
+   "label": "Pass a site visit (hosts under 25 staff or $3M revenue)",
+   "scenario": "A",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "aic-sitevisit",
+     "kind": "sponsor",
+     "title": "American Immigration Council: New host sites",
+     "url": "https://www.americanimmigrationcouncil.org/host-organization/",
+     "quote": "Host organizations with fewer than 25 employees or less than $3 million in gross annual revenue will be visited by a Council representative before we approve sponsorship for the first time.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "shrm-site",
+     "kind": "sponsor",
+     "title": "SHRM: Processing timelines and fees (site visit)",
+     "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship/processing-timelines-fees",
+     "quote": "Host companies with less than 25 employees and/or less than $3 million dollars in revenue will require a site visit | $200",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.22g4",
+     "kind": "law",
+     "title": "22 CFR 62.22(g)(4) Site visits of host organizations",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.22",
+     "quote": "Sponsors must conduct site visits of host organizations that have not previously participated successfully in the sponsor's training and internship programs and that have fewer than 25 employees or less than three million dollars in annual revenue.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "No visit yet; FPI is far under both thresholds, so a visit is likely.",
+   "verdict": "unknown",
+   "howToClose": "Budget $200-500 for the visit fee; prepare a tour of the work space and the programme description."
+  },
+  {
+   "id": "hostType",
+   "label": "Counts as a research institution or 'similar' institution (Research and Short-term Scholar)",
+   "scenario": "A",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.4f",
+     "kind": "law",
+     "title": "22 CFR 62.4(f) Research scholar (definition)",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.4",
+     "quote": "A foreign national whose primary purpose is conducting research, observing, or consulting in connection with a research project at research institutions, corporate research facilities, museums, libraries, post-secondary accredited academic institutions, or similar types of institutions.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.4b",
+     "kind": "law",
+     "title": "22 CFR 62.4(b) Short-term scholar (definition)",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.4",
+     "quote": "A foreign national who is a professor, research scholar, or person with similar education or accomplishments who enters the United States for a short-term visit for the purpose of lecturing, observing, consulting, training, or demonstrating special skills",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "state-stem",
+     "kind": "guidance",
+     "title": "BridgeUSA: Early Career STEM Research Initiative",
+     "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
+     "quote": "Any organization or business (including non-profits, for-profits, foundations, or laboratories) can potentially serve as a host organization for STEM research or training. A business does not need an independent research division to qualify as a host organization.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "Runs reading groups and a residential house for researchers (FHI-successor); no research staff.",
+   "verdict": "unknown",
+   "howToClose": "Describe the research programme (projects, outputs, seminars). Use Specialist if a sponsor won't treat FPI as a research host."
+  },
+  {
+   "id": "supervisor",
+   "label": "A named, qualified supervisor and regular check-ins",
+   "scenario": "both",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.9staff",
+     "kind": "law",
+     "title": "22 CFR 62.9 Sponsor obligations for third parties",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.9",
+     "quote": "Their employees, officers, agents, third parties, volunteers or other individuals or entities associated with the administration of their exchange visitor program are adequately qualified, appropriately trained, and comply with the Exchange Visitor Program regulations",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "mox-gef-requirements",
+     "kind": "sponsor",
+     "title": "Researchers and Founders: Join Mox’s J-1 Global Expert Fellowship! | Notion",
+     "url": "https://moxsf.notion.site/global-expert-fellowship",
+     "quote": "Visiting Fellows are also encouraged to work with companies in the Mox community & others within the focus of their program, including doing paid consulting work with advance approval (which is a quick process).",
+     "checked": "2026-12-05",
+     "claim": "GEF fellows must work in person at Mox 3+ days a week, attend twice-monthly supervisor check-ins and propose a 6- or 12-month self-directed program. Paid consulting is allowed with advance approval.",
+     "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    }
+   ],
+   "fpiState": "Founder Lydia Nottingham; no employees.",
+   "verdict": "unknown",
+   "howToClose": "Name Lydia (or a senior resident) as supervisor with a fixed check-in schedule, e.g. twice monthly as at Mox; ask whether a volunteer founder is acceptable."
+  },
+  {
+   "id": "staffScholar",
+   "label": "Enough staff and resources to support the visitor (scholar and specialist categories)",
+   "scenario": "A",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "cv-rs-host",
+     "kind": "sponsor",
+     "title": "Cultural Vistas: J-1 Research Scholar (hosts)",
+     "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
+     "quote": "From startups to Fortune 100 companies, if you are engaged in research and development activities for product/service development, you may be eligible to bring research professionals to the U.S.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "third-party-agreements-scope",
+     "kind": "guidance",
+     "title": "BridgeUSAPrograms | BridgeUSA",
+     "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
+     "quote": "While not required for categories other than Intern, Trainee and College and University Student (student intern), the Department refers sponsors to the requirements of the Form DS-7002 as an example",
+     "checked": "2026-12-05",
+     "claim": "State's STEM FAQ says third-party host agreements are required by regulation only for Intern, Trainee and student-intern placements. For Research Scholar and Specialist, it points sponsors to the DS-7002 as a model. I found no new 2026 ECA guidance on third-party, startup or remote hosts.",
+     "localFile": "../sources/sponsors/state-stem-initiative.md"
+    },
+    {
+     "id": "cenet-founders",
+     "kind": "sponsor",
+     "title": "Cenet: Research Scholar, Short-Term Scholar, Specialist, Professor programs",
+     "url": "https://www.cenet.org/programs/researcher-specialist-short-term-scholar-professor-exchange-usa",
+     "quote": "Founders, entrepreneurs and innovators with demonstrated expertise in their field",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "No employees; about $12K budget.",
+   "verdict": "unknown",
+   "howToClose": "No headcount rule exists for these categories in the regulation. Ask each sponsor; show that HF0 provides the building and residents self-fund."
+  },
+  {
+   "id": "staffInternTrainee",
+   "label": "Staff minimums, workers' comp and training capacity (Intern/Trainee only)",
+   "scenario": "A",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "aic-host-it",
+     "kind": "sponsor",
+     "title": "American Immigration Council: Host organization requirements (trainees/interns)",
+     "url": "https://www.americanimmigrationcouncil.org/host-organization/",
+     "quote": "Evidence the organization has been operational for a minimum of 2 years, have at least 6 full-time employees on the site where the exchange visitor received training",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.22vet",
+     "kind": "law",
+     "title": "22 CFR 62.22 Host vetting: EIN and workers' compensation",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.22",
+     "quote": "Verification of Worker's Compensation Insurance Policy or equivalent in each state or, if applicable, evidence of state exemption from requirement of coverage.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.22displace",
+     "kind": "law",
+     "title": "22 CFR 62.22 Host must not displace US workers",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.22",
+     "quote": "Do not displace full- or part-time or temporary or permanent American workers or serve to fill a labor need",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "No employees and, as far as we know, no workers' compensation policy.",
+   "verdict": "gap",
+   "howToClose": "Not closable for 2027; drop Intern/Trainee."
+  },
+  {
+   "id": "programDoc",
+   "label": "Written programme or invitation letter per visitor",
+   "scenario": "both",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "third-party-agreements-scope",
+     "kind": "guidance",
+     "title": "BridgeUSAPrograms | BridgeUSA",
+     "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
+     "quote": "While not required for categories other than Intern, Trainee and College and University Student (student intern), the Department refers sponsors to the requirements of the Form DS-7002 as an example",
+     "checked": "2026-12-05",
+     "claim": "State's STEM FAQ says third-party host agreements are required by regulation only for Intern, Trainee and student-intern placements. For Research Scholar and Specialist, it points sponsors to the DS-7002 as a model. I found no new 2026 ECA guidance on third-party, startup or remote hosts.",
+     "localFile": "../sources/sponsors/state-stem-initiative.md"
+    },
+    {
+     "id": "cfr62.26f",
+     "kind": "law",
+     "title": "22 CFR 62.26(f) Specialists: program disclosure",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.26",
+     "quote": "A written statement which clearly states the stipend, if any, to be paid to the specialist.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "None written yet.",
+   "verdict": "gap",
+   "howToClose": "Write a one-page invitation per resident: objectives, activities, site, supervisor, schedule, funding, dates; State points sponsors to the DS-7002 training plan as a model."
+  },
+  {
+   "id": "noLabourNeed",
+   "label": "Visitor must not fill a job or a labour need",
+   "scenario": "both",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.26d",
+     "kind": "law",
+     "title": "22 CFR 62.26(d) Specialists: eligibility",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.26",
+     "quote": "(1) Is an expert in a field of specialized knowledge or skill; (2) Seeks to travel to the United States for the purpose of observing, consulting, or demonstrating his or her special knowledge or skills; and (3) Does not fill a permanent or long-term position of employment",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.16",
+     "kind": "law",
+     "title": "22 CFR 62.16 Employment",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.16",
+     "quote": "An exchange visitor may receive compensation from the sponsor or the sponsor's appropriate designee, such as the host organization, when employment activities are part of the exchange visitor's program.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.22displace",
+     "kind": "law",
+     "title": "22 CFR 62.22 Host must not displace US workers",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.22",
+     "quote": "Do not displace full- or part-time or temporary or permanent American workers or serve to fill a labor need",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "Residents help set up the house and run events in exchange for free or cheap rooms.",
+   "verdict": "gap",
+   "howToClose": "Separate the room from any duties (charge rent or give the room unconditionally) and pay contractors or staff for setup; or ask the sponsor to write event organising into the programme."
+  },
+  {
+   "id": "inPerson",
+   "label": "In-person participation at the listed site",
+   "scenario": "A",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "gd2023-01",
+     "kind": "guidance",
+     "title": "ECA Guidance Directive 2023-01 on remote participation (as quoted by NAFSA)",
+     "url": "https://www.nafsa.org/regulatory-information/covid-19-guidance-dos-eca-j-1-exchange-program-sponsors",
+     "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cv-rs",
+     "kind": "sponsor",
+     "title": "Cultural Vistas: J-1 Research Scholar",
+     "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
+     "quote": "J-1 Research Scholars and Short-Term Scholars are foreign nationals with at least a bachelor's degree from a recognized university and demonstrated expertise.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "Residents live on site.",
+   "verdict": "meets",
+   "howToClose": "List the Convent as the site of activity."
+  },
+  {
+   "id": "visitorFunds",
+   "label": "Visitor proves enough money; sponsor accepts self-funding",
+   "scenario": "both",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "cenet-funds",
+     "kind": "sponsor",
+     "title": "Cenet: FAQs for scholar and specialist programs",
+     "url": "https://www.cenet.org/impact/faqs-bridgeusa-research-scholar-short-term-scholar-professor-specialist-programs",
+     "quote": "not all positions within Research Scholar, Short-Term Scholar, Professor, and Specialist are required to be paid ... Cenet requires proof of available funds amounting to $1,500/month for the duration of the program.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "iie-selffund",
+     "kind": "sponsor",
+     "title": "IIE: Scholar program fact sheet and fees (Jan 2025)",
+     "url": "https://iie.org/wp-content/uploads/2024/12/IIE-Scholar-Program-Fact-Sheet-Fees-Jan-25.pdf",
+     "quote": "IIE recommends that scholars have a minimum of $2500 per month available for expenses. Scholars cannot be “self-funded” and must show some type of third-party financial support",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "Residents are self-funded.",
+   "verdict": "meets",
+   "howToClose": "Choose a sponsor that accepts self-funded visitors (Cenet does; IIE does not); have residents show about $1,500-2,500 a month."
+  },
+  {
+   "id": "compliance",
+   "label": "Report changes, absences and outside work to the sponsor",
+   "scenario": "both",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.9staff",
+     "kind": "law",
+     "title": "22 CFR 62.9 Sponsor obligations for third parties",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.9",
+     "quote": "Their employees, officers, agents, third parties, volunteers or other individuals or entities associated with the administration of their exchange visitor program are adequately qualified, appropriately trained, and comply with the Exchange Visitor Program regulations",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.20g",
+     "kind": "law",
+     "title": "22 CFR 62.20(g) Occasional lectures or consultations",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.20",
+     "quote": "Professors and research scholars may participate in occasional lectures and short-term consultations, if authorized to do so by his or her sponsor. Such lectures and consultations must be incidental to the exchange visitor's primary program activities.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "No admin staff or process.",
+   "verdict": "gap",
+   "howToClose": "Assign one person to sponsor contact; keep a simple log; consider a compliance vendor such as 10zeros."
+  },
+  {
+   "id": "hostFees",
+   "label": "Pay host-side fees (new host, site visit)",
+   "scenario": "A",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "cv-fees",
+     "kind": "sponsor",
+     "title": "Cultural Vistas: J-1 fees (scholars and specialists)",
+     "url": "https://culturalvistas.org/j-1-fees-intern-trainee-research-scholar-specialist",
+     "quote": "| 3 – 6 months | $1,400 | | 6 – 12 months | $1,700 |",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "aic-fees",
+     "kind": "sponsor",
+     "title": "American Immigration Council: J-1 fees",
+     "url": "https://www.americanimmigrationcouncil.org/cultural-exchange/fees/",
+     "quote": "Program Administration | Research Scholars | $1550 for programs up to 23 months ... Application Review Fee | All | $550 ... Host Site Fee** | All | $500",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "shrm-site",
+     "kind": "sponsor",
+     "title": "SHRM: Processing timelines and fees (site visit)",
+     "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship/processing-timelines-fees",
+     "quote": "Host companies with less than 25 employees and/or less than $3 million dollars in revenue will require a site visit | $200",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "About $12K annual budget.",
+   "verdict": "meets",
+   "howToClose": "Budget about $300-1,000 per sponsor relationship."
+  },
+  {
+   "id": "sponsorAccepts",
+   "label": "A designated sponsor agrees to take FPI as host",
+   "scenario": "A",
+   "sourceKind": "unverified",
+   "sources": [
+    {
+     "id": "state-sponsor-live",
+     "kind": "unverified",
+     "title": "BridgeUSA: Designated Sponsor List by Program (live search; HTTP 503 on 2026-12-05)",
+     "url": "https://j1visa.state.gov/participants/how-to-apply/sponsor-search/",
+     "quote": "The addresses listed here are the official locations of the designated sponsor organizations. Many sponsors can place participants anywhere in the United States",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "stem-initiative-list",
+     "kind": "guidance",
+     "title": "BridgeUSAPrograms | BridgeUSA",
+     "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
+     "quote": "The following list includes BridgeUSA sponsors that expressed interest in connecting with prospective host organizations.",
+     "checked": "2026-12-05",
+     "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. 20 of them offer Research Scholar, including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
+     "localFile": "../sources/sponsors/state-stem-initiative.md"
+    }
+   ],
+   "fpiState": "Not yet asked.",
+   "verdict": "unknown",
+   "howToClose": "Email Cultural Vistas, CIEE, Cenet, AIC, SHRM and IREX with an honest description of FPI and ask whether they would accept it and on what conditions."
+  },
+  {
+   "id": "moxAgrees",
+   "label": "Mox agrees to take FPI residents as fellows or add FPI as a site",
+   "scenario": "B",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "mox-gef-categories",
+     "kind": "sponsor",
+     "title": "Researchers and Founders: Join Mox’s J-1 Global Expert Fellowship! | Notion",
+     "url": "https://moxsf.notion.site/global-expert-fellowship",
+     "quote": "We partner with multiple State Department-Designated J-1 Sponsors and use 10zeros for compliance, which means we can usually process people who qualify into the program pretty quickly (as short as 1-2 weeks).",
+     "checked": "2026-12-05",
+     "claim": "Mox's Global Expert Fellowship hosts people as J-1 Specialists or Researchers. It pays no stipend, and fellows pay the sponsor's fees plus Mox's Resident membership. Mox works with several sponsors (not named) and uses 10zeros for compliance.",
+     "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    }
+   ],
+   "fpiState": "Not yet asked.",
+   "verdict": "unknown",
+   "howToClose": "Ask Carolina Oliveira at Mox which sponsors they use and whether FPI residents could be fellows or FPI a second site."
+  },
+  {
+   "id": "moxOnSite",
+   "label": "Fellow on site at Mox 3+ days a week",
+   "scenario": "B",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "mox-gef-requirements",
+     "kind": "sponsor",
+     "title": "Researchers and Founders: Join Mox’s J-1 Global Expert Fellowship! | Notion",
+     "url": "https://moxsf.notion.site/global-expert-fellowship",
+     "quote": "Visiting Fellows are also encouraged to work with companies in the Mox community & others within the focus of their program, including doing paid consulting work with advance approval (which is a quick process).",
+     "checked": "2026-12-05",
+     "claim": "GEF fellows must work in person at Mox 3+ days a week, attend twice-monthly supervisor check-ins and propose a 6- or 12-month self-directed program. Paid consulting is allowed with advance approval.",
+     "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    }
+   ],
+   "fpiState": "Residents would live at the Convent, not at Mox.",
+   "verdict": "gap",
+   "howToClose": "Accept that residents spend most weekdays at Mox, or negotiate FPI as an approved second site."
+  },
+  {
+   "id": "moxCheckins",
+   "label": "Twice-monthly check-ins with a Mox supervisor",
+   "scenario": "B",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "mox-gef-requirements",
+     "kind": "sponsor",
+     "title": "Researchers and Founders: Join Mox’s J-1 Global Expert Fellowship! | Notion",
+     "url": "https://moxsf.notion.site/global-expert-fellowship",
+     "quote": "Visiting Fellows are also encouraged to work with companies in the Mox community & others within the focus of their program, including doing paid consulting work with advance approval (which is a quick process).",
+     "checked": "2026-12-05",
+     "claim": "GEF fellows must work in person at Mox 3+ days a week, attend twice-monthly supervisor check-ins and propose a 6- or 12-month self-directed program. Paid consulting is allowed with advance approval.",
+     "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    }
+   ],
+   "fpiState": "Would be Mox's obligation; FPI has none.",
+   "verdict": "meets",
+   "howToClose": "Nothing for FPI to do beyond coordinating with Mox."
+  },
+  {
+   "id": "moxFee",
+   "label": "Fellow pays Mox's Resident membership plus sponsor fees",
+   "scenario": "B",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "mox-resident-price",
+     "kind": "sponsor",
+     "title": "Mox is exiting beta: new pricing, guest passes, and free membership for event hosts",
+     "url": "https://moxsf.substack.com/p/mox-is-exiting-beta-new-pricing-guest",
+     "quote": "Resident tier — $780/month",
+     "checked": "2026-12-05",
+     "claim": "Mox's Resident tier was $780/month as of Oct 2025. Mox made Core hot-desk memberships free for the rest of 2026, but whether the GEF Resident fee is waived is not stated.",
+     "localFile": "sources/crosscutting/mox-substack-exiting-beta-pricing.md"
+    },
+    {
+     "id": "10zeros-pricing",
+     "kind": "sponsor",
+     "title": "Human collaboration at machine speeds",
+     "url": "https://10zeros.com",
+     "quote": "### Incubate\n\n$240/month\n\nbilled annually",
+     "checked": "2026-12-05",
+     "claim": "10zeros sells J-1 Researcher/Specialist setup to startups at $240/month (annual billing, 6-month program increments) or $675/month (up to 1-year increments) in 'pilot pricing'. It does not name its sponsors or host requirements.",
+     "localFile": "sources/crosscutting/10zeros-home.md"
+    }
+   ],
+   "fpiState": "Residents are self-funded; Resident tier was $780/month in Oct 2025.",
+   "verdict": "unknown",
+   "howToClose": "Ask Mox the current fellowship fee; residents should budget about $4,700 for six months on top of sponsor fees."
+  },
+  {
+   "id": "moxField",
+   "label": "Expert in a Mox-relevant field with a 6- or 12-month project",
+   "scenario": "B",
+   "sourceKind": "sponsor",
+   "sources": [
+    {
+     "id": "mox-gef-requirements",
+     "kind": "sponsor",
+     "title": "Researchers and Founders: Join Mox’s J-1 Global Expert Fellowship! | Notion",
+     "url": "https://moxsf.notion.site/global-expert-fellowship",
+     "quote": "Visiting Fellows are also encouraged to work with companies in the Mox community & others within the focus of their program, including doing paid consulting work with advance approval (which is a quick process).",
+     "checked": "2026-12-05",
+     "claim": "GEF fellows must work in person at Mox 3+ days a week, attend twice-monthly supervisor check-ins and propose a 6- or 12-month self-directed program. Paid consulting is allowed with advance approval.",
+     "localFile": "sources/crosscutting/mox-global-expert-fellowship.md"
+    }
+   ],
+   "fpiState": "Residents are researchers in AI safety-adjacent fields staying about six months.",
+   "verdict": "meets",
+   "howToClose": "Have each resident write a one- or two-paragraph project proposal."
+  },
+  {
+   "id": "moxSecondSite",
+   "label": "FPI listed as a site of activity on the DS-2019",
+   "scenario": "B",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "cfr62.26h",
+     "kind": "law",
+     "title": "22 CFR 62.26(h) Specialists: location",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.26",
+     "quote": "The specialist shall participate in an exchange visitor program at the location(s) listed on his or her Form DS-2019.",
+     "checked": "2026-12-05"
+    },
+    {
+     "id": "cfr62.20f",
+     "kind": "law",
+     "title": "22 CFR 62.20(f) Research scholars: location",
+     "url": "https://www.ecfr.gov/current/title-22/section-62.20",
+     "quote": "which may be either the location of the exchange visitor program sponsor or the site of a third party facilitating the exchange with permission of the Responsible Officer.",
+     "checked": "2026-12-05"
+    }
+   ],
+   "fpiState": "Unknown whether Mox's sponsors would list a second site.",
+   "verdict": "unknown",
+   "howToClose": "Ask Mox whether its sponsors will list the Convent as a site; otherwise residents' programme happens at Mox."
+  },
+  {
+   "id": "visitorNoRoomForWork",
+   "label": "Visitors may not work in exchange for room and board",
+   "scenario": "B-visitor",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "V54",
+     "kind": "guidance",
+     "title": "British tourist arrested ... after exchanging housework for lodging (KUOW, Mar 10, 2025)",
+     "url": "https://www.kuow.org/immigration/2025-03-10/british-tourist-arrested-detained-in-tacoma-ice-center",
+     "quote": "\"Individuals who travel to the U.S. under the Visa Waiver Program are not allowed to work for any type of compensation. That includes work in exchange for room and board.\"",
+     "checked": "2026-12-05",
+     "claim": "A CBP spokesperson said VWP visitors may not work for any compensation, including work in exchange for room and board.",
+     "localFile": "sources/visitor/kuow-2025-03-10-british-tourist-housework.md"
+    },
+    {
+     "id": "V55",
+     "kind": "guidance",
+     "title": "Is It Legal to Housesit... (Fodor's, quoting CBP)",
+     "url": "https://www.fodors.com/news/news/is-it-legal-to-housesit-or-pet-sit-in-another-country-in-exchange-for-free-accommodations",
+     "quote": "engaging in unauthorized employment is not allowed. For example, working as a house-and-animal sitter in exchange for room and board.",
+     "checked": "2026-12-05",
+     "claim": "A CBP spokesperson gave house-and-animal sitting in exchange for room and board as an example of unauthorized employment for VWP tourists.",
+     "localFile": "sources/visitor/fodors-housesit-legal.md"
+    },
+    {
+     "id": "V60",
+     "kind": "law",
+     "title": "Matter of Hall, 18 I&N Dec. 203 (BIA 1982)",
+     "url": "https://www.courtlistener.com/opinion/6208579/hall/",
+     "quote": "The fact that he receives no fixed salary or remuneration in an amount proportional to his success as a fund raiser is, in our view, immaterial.",
+     "checked": "2026-12-05",
+     "claim": "The BIA held that in-kind support (room, board, living expenses) given for services counts as employment even without a salary.",
+     "localFile": "sources/visitor/matter-of-hall-1982.md"
+    }
+   ],
+   "fpiState": "FPI's model gives free or cheap rooms in exchange for help with setup and events.",
+   "verdict": "gap",
+   "howToClose": "For anyone on B or ESTA: charge rent or give the room with no duties, and do not ask them to set up or run events."
+  },
+  {
+   "id": "visitorNoVolunteerFraming",
+   "label": "The volunteer exception does not cover FPI",
+   "scenario": "B-visitor",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "V30",
+     "kind": "guidance",
+     "title": "9 FAM 402.2-5(C)(2)",
+     "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
+     "quote": "Applicants participating in a voluntary service program benefiting U.S. local communities, who establish that they are members of, and have a commitment to, a specific recognized religious or nonprofit charitable organization.",
+     "checked": "2026-12-05",
+     "claim": "Volunteer B-1 is limited to members of a recognized religious or nonprofit charitable organization doing a voluntary service program benefiting US local communities; only incidental-expense allowances are allowed.",
+     "localFile": "sources/visitor/fam-402-2.md"
+    },
+    {
+     "id": "V31",
+     "kind": "guidance",
+     "title": "9 FAM 402.2-5(C)(2)",
+     "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
+     "quote": "A “voluntary service program” is an organized project conducted by a recognized religious or nonprofit charitable organization to assist the poor or the needy or to further a religious or charitable cause.",
+     "checked": "2026-12-05",
+     "claim": "A 'voluntary service program' must assist the poor or needy or further a religious or charitable cause, so a research house's setup/events help likely does not fit.",
+     "localFile": "sources/visitor/fam-402-2.md"
+    }
+   ],
+   "fpiState": "House help might be described as volunteering.",
+   "verdict": "gap",
+   "howToClose": "Don't present house help as volunteering; it fits only religious or charitable service to the needy."
+  },
+  {
+   "id": "visitorNoPay",
+   "label": "No pay from FPI beyond incidental expenses",
+   "scenario": "B-visitor",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "V32",
+     "kind": "guidance",
+     "title": "9 FAM 402.2-5(F)(1)",
+     "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
+     "quote": "A U.S. source, however, may provide the applicant with an expense allowance or reimbursement for expenses incidental to the temporary stay.",
+     "checked": "2026-12-05",
+     "claim": "A US source may pay a B-1 visitor only incidental expenses, capped at actual reasonable costs such as meals and lodging; no salary.",
+     "localFile": "sources/visitor/fam-402-2.md"
+    },
+    {
+     "id": "V35",
+     "kind": "law",
+     "title": "8 U.S.C. 1182(q)",
+     "url": "https://www.law.cornell.edu/uscode/text/8/1182",
+     "quote": "(lasting not longer than 9 days at any single institution), as defined by the Attorney General in consultation with the Secretary of Education, if such payment is offered by an institution or organization described in subsection (p)(1)",
+     "checked": "2026-12-05",
+     "claim": "B visitors may accept academic honoraria for activities of at most 9 days per institution, from no more than 5 institutions in 6 months.",
+     "localFile": "sources/visitor/uscode-8-1182q.md"
+    }
+   ],
+   "fpiState": "Residents are self-funded.",
+   "verdict": "meets",
+   "howToClose": "FPI may reimburse actual incidental expenses; any honorarium must fit the 9-day, 5-institution limits."
+  },
+  {
+   "id": "visitorActivities",
+   "label": "Activities limited to independent research, meetings and conferences",
+   "scenario": "B-visitor",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "V26",
+     "kind": "guidance",
+     "title": "9 FAM 402.2",
+     "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
+     "quote": "(5) (U) Participate in scientific, educational, professional, or business conventions, conferences, or seminars; or (6) (U) Undertake independent research.",
+     "checked": "2026-12-05",
+     "claim": "Undertaking independent research and attending conferences or seminars are listed B-1 business activities.",
+     "localFile": "sources/visitor/fam-402-2.md"
+    },
+    {
+     "id": "V27",
+     "kind": "guidance",
+     "title": "9 FAM 402.2-5(A)",
+     "url": "https://fam.state.gov/fam/09FAM/09FAM040202.html",
+     "quote": "Thus, the issuance of a B-1 visa is not appropriate for applicants who intend to obtain and engage in employment while in the United States.",
+     "checked": "2026-12-05",
+     "claim": "B-1 excludes skilled or unskilled labor; a B-1 visa is not appropriate for someone who will engage in employment in the US.",
+     "localFile": "sources/visitor/fam-402-2.md"
+    }
+   ],
+   "fpiState": "Residents read, write and run reading groups.",
+   "verdict": "meets",
+   "howToClose": "Keep residents' activity to their own research and discussions."
+  },
+  {
+   "id": "visitorLength",
+   "label": "Stay within the admission period",
+   "scenario": "B-visitor",
+   "sourceKind": "law",
+   "sources": [
+    {
+     "id": "V22",
+     "kind": "law",
+     "title": "8 CFR 214.2(b)(2)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-8.xml?part=214&section=214.2",
+     "quote": "Any B-2 visitor who is found otherwise admissible and is issued a Form I-94 (see § 1.4), will be admitted for a minimum period of six months, regardless of whether less time is requested,",
+     "checked": "2026-12-05",
+     "claim": "B-2 visitors given an I-94 are admitted for at least six months, so a Jan-Jun 2027 stay fits one standard B-2 admission (CBP decides at entry).",
+     "localFile": "sources/visitor/8cfr-214.2b.md"
+    },
+    {
+     "id": "V02",
+     "kind": "law",
+     "title": "8 U.S.C. 1187 (INA 217)",
+     "url": "https://www.law.cornell.edu/uscode/text/8/1187",
+     "quote": "The alien is applying for admission during the program as a nonimmigrant visitor (described in section 1101(a)(15)(B) of this title) for a period not exceeding 90 days.",
+     "checked": "2026-12-05",
+     "claim": "The statute limits VWP admission to visitors seeking B-type entry for no more than 90 days.",
+     "localFile": "sources/visitor/uscode-8-1187-vwp.md"
+    }
+   ],
+   "fpiState": "Residencies run about January to June.",
+   "verdict": "meets",
+   "howToClose": "Fits a standard six-month B-2 admission; ESTA visitors can stay only 90 days."
+  },
+  {
+   "id": "visitorNoInvitationNeeded",
+   "label": "Invitation letter optional",
+   "scenario": "B-visitor",
+   "sourceKind": "guidance",
+   "sources": [
+    {
+     "id": "V38",
+     "kind": "guidance",
+     "title": "Visitor Visa (travel.state.gov)",
+     "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+     "quote": "Visa applicants must qualify based on their ties abroad/to their home country, rather than assurances from U.S. family and friends. A letter of invitation or Affidavit of Support is not needed to apply for a visitor visa.",
+     "checked": "2026-12-05",
+     "claim": "Invitation letters and affidavits of support are not needed and are not a factor in the decision; ties abroad decide.",
+     "localFile": "sources/visitor/tsg-visitor-visa.md"
+    }
+   ],
+   "fpiState": "Nothing written yet.",
+   "verdict": "meets",
+   "howToClose": "Optional short letter describing the residency; State says it is not a factor in the decision."
+  }
+ ]
+}
