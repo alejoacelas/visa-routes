@@ -1,0 +1,17 @@
+# Sums computed 2026-12-05 from the 12 monthly travel.state.gov PDFs "NIV Issuances by Nationality and Visa Class" (October 2024 - September 2025 = FY2025), saved in niv-monthly-fy2025/. Each month's row sum matched that month's printed GRAND TOTAL; FY2025 total = 10,707,238. Not an official State Department annual figure (the FY2025 Report of the Visa Office / NIV Detail Table was not yet published on 2026-12-05).
+visa_class,fy2025_issuances,note
+TN,16877,"Mexico 16,762; Canada 114"
+TD,10134,
+E3,3758,"initial E-3 principals (Australia 3,752); counts toward 10,500 cap"
+E3R,2812,returning E-3 principals (not capped)
+E3D,3463,E-3 dependents
+H1B1,3009,"Chile 2,022; Singapore 987"
+H1B,214596,
+H4,146158,
+J1,292742,
+J2,26743,
+O1,20015,
+B1,29599,
+B2,10401,
+B1/B2,6379067,
+BBBCC,1977151,B1/B2 visa combined with border crossing card (Mexico)
