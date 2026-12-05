@@ -28,7 +28,7 @@ revenue_usd: 20666485
 employees: unknown
 sanctions_or_news: "None found."
 contact_for_hosts: "bd@culturalvistas.org; host portal https://hostcompanies.culturalvistas.org/"
-pages_read: 20
+pages_read: 19
 blocked: []
 ---
 

@@ -28,7 +28,7 @@ revenue_usd: 3101053
 employees: unknown
 sanctions_or_news: "None found. FACC-NY LinkedIn (Sept 2026) on DHS extension-of-stay rule changes for J-1 Intern/Trainee, subject to a federal lawsuit."
 contact_for_hosts: "coordinator@faccnyc.org; 212-867-0123"
-pages_read: 16
+pages_read: 15
 blocked: []
 ---
 

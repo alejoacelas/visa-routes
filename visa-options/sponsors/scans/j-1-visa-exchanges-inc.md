@@ -28,7 +28,7 @@ revenue_usd: unknown
 employees: unknown
 sanctions_or_news: "None found. Search surfaced Kang v. POSCO AAPC LLC (S.D. Ind. 4:25-cv-00015); whether J1X is involved was not checked."
 contact_for_hosts: "https://www.j1visaexchanges.com/contact ; 404-328-4988 (list.csv)"
-pages_read: 16
+pages_read: 15
 blocked: []
 ---
 

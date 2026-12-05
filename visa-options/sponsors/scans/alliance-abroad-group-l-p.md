@@ -28,7 +28,7 @@ revenue_usd: unknown
 employees: unknown
 sanctions_or_news: "Named in 2023 class action Camas Lopez v. Marriott (D. Colo. 23-cv-03308) over St. Regis Aspen J-1 hospitality interns; AAG was the visa sponsor, $3,900 fee and early-leave penalty reported (Guardian, Towards Justice, Aspen Daily News 2025: racketeering case proceeds). No State sanction found."
 contact_for_hosts: "Contact form on https://allianceabroad.com/usa-strategic-partnerships/ ; employer enquiry https://allianceabroad.com/employers/employers-enquiry-form/ ; phone 512-904-1129 (list.csv)"
-pages_read: 17
+pages_read: 16
 blocked: ["https://www.theguardian.com/us-news/2023/nov/13/aspen-st-regis-j-1-visa-program (403; Exa copy truncated to 1,000 chars; Wayback connection failed)"]
 ---
 

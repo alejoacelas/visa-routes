@@ -28,7 +28,7 @@ revenue_usd: unknown
 employees: unknown
 sanctions_or_news: "None found. A 2017 CIS article covers a lawsuit between for-profit ESL schools over recruiting; unclear if it involves Amlotus (not read)."
 contact_for_hosts: "unknown; phone 516-815-0201 (list.csv)"
-pages_read: 5
+pages_read: 6
 blocked: []
 ---
 

@@ -28,7 +28,7 @@ revenue_usd: 395461727
 employees: unknown
 sanctions_or_news: "2011: IIE paid $1M to settle a DOJ (SDNY) civil grant-fraud lawsuit as Fulbright administrator. No J-1 sanction found."
 contact_for_hosts: "jvisasponsorship@iie.org; 212-984-5313 (Kristina Scheurle, External Relationship Partner)"
-pages_read: 12
+pages_read: 11
 blocked: []
 ---
 

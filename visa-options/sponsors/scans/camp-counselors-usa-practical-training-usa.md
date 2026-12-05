@@ -28,7 +28,7 @@ revenue_usd: unknown
 employees: unknown
 sanctions_or_news: "None found."
 contact_for_hosts: "ptusa@ccusa.com; 1-800-999-2267"
-pages_read: 10
+pages_read: 9
 blocked: ["http://www.ccusa.com/Programs/PracticalTrainingUSA.aspx (404)", "https://www.ccusa.com/sitemap.xml (404)"]
 ---
 
