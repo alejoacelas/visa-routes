@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPI visa options: the answer first</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+
+<header class="topbar">
+  <nav class="topnav" id="topnav" aria-label="Sections of this page"></nav>
+  <div class="topactions">
+    <button type="button" id="open-all">Open all evidence</button>
+    <button type="button" id="close-all">Close all</button>
+  </div>
+</header>
+
+<main id="main">
+  <noscript><p class="loaderr">This page needs JavaScript to load the visa data.</p></noscript>
+</main>
+
+<aside id="panel" class="panel" aria-label="Sources for the selected item" hidden>
+  <div class="panel-head">
+    <p class="panel-kicker" id="panel-kicker"></p>
+    <button type="button" id="panel-close" class="panel-close" aria-label="Close sources (Escape)">Close <kbd>Esc</kbd></button>
+  </div>
+  <div class="panel-body" id="panel-body" tabindex="-1"></div>
+  <p class="panel-keys">Arrow keys move between items. <kbd>Tab</kbd> steps into this panel. <kbd>Esc</kbd> closes it.</p>
+</aside>
+
+<script src="../../data/data.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
