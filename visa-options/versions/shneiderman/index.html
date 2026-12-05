@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visa options for FPI residents</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <h1>Visa options for FPI residents</h1>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <div class="actions" id="actions">
+      <button type="button" class="act" id="undo" title="Undo the last filter step">Undo <kbd>⌫</kbd></button>
+      <button type="button" class="act" id="reset" title="Clear every filter in this view">Reset <kbd>0</kbd></button>
+      <button type="button" class="act" id="copylink" title="Copy a link that reopens this exact view">Copy link</button>
+      <button type="button" class="act" id="csv" title="Download the facts now in view as a CSV file">Export CSV</button>
+    </div>
+  </div>
+  <details class="scn" id="scn"></details>
+</header>
+
+<div class="toolbar" id="toolbar"></div>
+
+<div class="layout">
+  <main id="main"></main>
+  <aside id="rail" aria-live="polite"></aside>
+</div>
+
+<footer class="keys" id="keys"></footer>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
