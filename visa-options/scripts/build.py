@@ -261,6 +261,10 @@ def main():
         json.dump(data, f, indent=1, ensure_ascii=False)
     with open(os.path.join(ROOT, "data", "fpi-host.json"), "w") as f:
         json.dump(HOST, f, indent=1, ensure_ascii=False)
+    # Pages open from file://, where fetch() of JSON is blocked; they load this script instead.
+    with open(os.path.join(ROOT, "data", "data.js"), "w") as f:
+        f.write("window.VISA_DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
+        f.write("window.HOST_DATA = " + json.dumps(HOST, ensure_ascii=False) + ";\n")
     print(f"cells {len(out_cells)} = {len(vids)} visas x {len(qids)} questions; host reqs {len(HOST['requirements'])}; patterns {len(PATTERNS)}")
 
 if __name__ == "__main__":
