@@ -1,0 +1,767 @@
+{
+ "placements_without_site_name": 166,
+ "site_merges": {
+  "raw_name_zip_variants": 167497,
+  "rule1_same_normalized_name_and_zip": 28000,
+  "rule2_examples": [
+   [
+    "university nebraska medical center",
+    "university of nebraska medical center",
+    "68198"
+   ],
+   [
+    "pediatrics",
+    "pediatrics department",
+    "48201"
+   ],
+   [
+    "department of medicine diabetes division",
+    "department of medicine division of diabetes",
+    "78229"
+   ],
+   [
+    "department of pathology uthscsa",
+    "uthscsa department of pathology",
+    "78229"
+   ],
+   [
+    "department of psychiatry",
+    "dept of psychiatry",
+    "78229"
+   ],
+   [
+    "long school of medicine",
+    "main campus long school of medicine",
+    "78229"
+   ],
+   [
+    "university of texas health science center at san anotnio",
+    "university of texas health science center at san antonio",
+    "78229"
+   ],
+   [
+    "university of texas health science center at san anotnio",
+    "university of texas health science center at san antonio main campus",
+    "78229"
+   ],
+   [
+    "university of texas health science center at san anotnio",
+    "university of texas health science center san antonio",
+    "78229"
+   ],
+   [
+    "university of texas health science center at san anotnio",
+    "university of texas health sciences center at san antonio",
+    "78229"
+   ],
+   [
+    "ut health science center at san antonio",
+    "ut health science center san antonio",
+    "78229"
+   ],
+   [
+    "uthscsa department of microbiology and immunology",
+    "uthscsa dept of microbiology and immunology",
+    "78229"
+   ],
+   [
+    "uthscsa department of periodontics",
+    "uthscsa department of perodontics",
+    "78229"
+   ],
+   [
+    "earth and planetary sciences ucsc",
+    "ucsc department of earth and planetary sciences",
+    "95064"
+   ],
+   [
+    "univ of california santa cruz",
+    "university california santa cruz",
+    "95064"
+   ],
+   [
+    "univ of california santa cruz",
+    "university of california santa cruz",
+    "95064"
+   ],
+   [
+    "willam marsh rice university",
+    "william marsh rice university",
+    "77005"
+   ],
+   [
+    "indiana university school of music",
+    "school of music indiana university",
+    "47405"
+   ],
+   [
+    "office of international services",
+    "office ofinternational services",
+    "47405"
+   ],
+   [
+    "communicatin sciences and disorders",
+    "communication sciences and disorders",
+    "60208"
+   ],
+   [
+    "communicatin sciences and disorders",
+    "department of communication sciences and disorders",
+    "60208"
+   ],
+   [
+    "communication studies",
+    "department of communication studies",
+    "60208"
+   ],
+   [
+    "harvard asia center",
+    "harvard university asia center",
+    "02138"
+   ],
+   [
+    "fas biology",
+    "fas department of biology",
+    "10003"
+   ],
+   [
+    "fas chemistry",
+    "fas chemistry dept",
+    "10003"
+   ],
+   [
+    "fas chemistry",
+    "fas chemsitry",
+    "10003"
+   ],
+   [
+    "fas chemistry",
+    "fas department of chemistry",
+    "10003"
+   ],
+   [
+    "nyu chemistry",
+    "nyu chemistry dept",
+    "10003"
+   ],
+   [
+    "nyu chemistry",
+    "nyu department of chemistry",
+    "10003"
+   ],
+   [
+    "florida international",
+    "florida international university",
+    "33199"
+   ],
+   [
+    "florida international",
+    "florida internnational university",
+    "33199"
+   ],
+   [
+    "florida international",
+    "florida itnernational university",
+    "33199"
+   ],
+   [
+    "florida international uinversity",
+    "florida international univerisity",
+    "33199"
+   ],
+   [
+    "florida international uinversity",
+    "florida international universitiy",
+    "33199"
+   ],
+   [
+    "florida international unicersity",
+    "florida international univerisity",
+    "33199"
+   ],
+   [
+    "florida international univerisity",
+    "florida international univeristy",
+    "33199"
+   ],
+   [
+    "florida international univerisity",
+    "florida international univerity",
+    "33199"
+   ],
+   [
+    "florida international univerisity",
+    "florida international universiry",
+    "33199"
+   ],
+   [
+    "florida international univerisity",
+    "florida international universoty",
+    "33199"
+   ],
+   [
+    "florida international university mmc",
+    "florida internationla university mmc",
+    "33199"
+   ],
+   [
+    "center for us mexican studies",
+    "center of us mexican studies",
+    "92093"
+   ],
+   [
+    "institute of americas",
+    "institute of the americas",
+    "92093"
+   ],
+   [
+    "center on public diplomacy",
+    "public diplomacy center on",
+    "90089"
+   ],
+   [
+    "san francisco state univerisity",
+    "san francisco state univeristy",
+    "94132"
+   ],
+   [
+    "san francisco state univerisity",
+    "san francisco state univesity",
+    "94132"
+   ],
+   [
+    "conservation division library of congress",
+    "library of congress conservation division",
+    "20540"
+   ],
+   [
+    "conservation division preservation directorate at the library of congress",
+    "library of congress conservation division preservation directorate",
+    "20540"
+   ],
+   [
+    "john w kluge center library of congress",
+    "library of congress john w kluge center",
+    "20540"
+   ],
+   [
+    "mount holyoke college",
+    "mount hoyoke college",
+    "01075"
+   ],
+   [
+    "massachusetts institure of technology",
+    "massachusetts institute of technology",
+    "02139"
+   ],
+   [
+    "massachusetts institure of technology",
+    "massachusetts institute technology",
+    "02139"
+   ],
+   [
+    "columbia university teachers college",
+    "teachers college columbia university",
+    "10027"
+   ],
+   [
+    "ceas department of mechanical engineering",
+    "ceas mechanical engineering",
+    "45221"
+   ],
+   [
+    "ceas department of mechanical engineering",
+    "mechanical engineering ceas",
+    "45221"
+   ],
+   [
+    "department of mechanical and materials engineering",
+    "dept of mechanical and materials engineering",
+    "45221"
+   ],
+   [
+    "george eastman houe",
+    "george eastman house",
+    "14607"
+   ],
+   [
+    "l jeffrey selznick school of film preservation at george eastman museum",
+    "l jeffrey selznick school of film preservation at the george eastman museum",
+    "14607"
+   ],
+   [
+    "l jeffrey selznick school of film preservation at george eastman museum",
+    "l jeffrey selznick school of film preservation george eastman museum",
+    "14607"
+   ],
+   [
+    "mannes college of music new school university",
+    "mannes college the new school for music",
+    "10024"
+   ],
+   [
+    "calfornia state university los angeles",
+    "california state university los angeles",
+    "90032"
+   ]
+  ],
+  "rule2_same_street_and_zip_similar_name": 6529,
+  "sites": 132968
+ },
+ "sole_site_sponsors": 165,
+ "years": {
+  "2004": {
+   "categories": {
+    "RESEARCH SCHOLAR": 65524,
+    "SPECIALIST": 1782,
+    "STUDENT BACHELORS": 5376,
+    "STUDENT DOCTORATE": 10991,
+    "STUDENT MASTERS": 9736
+   },
+   "flow": {
+    "non-student rows": 67306,
+    "placements": 28086,
+    "program start in file FY": 28086,
+    "rows": 93409
+   },
+   "statuses": {
+    "INACTIVE": 27834,
+    "NOSHOW": 144,
+    "TERMINATED": 108
+   }
+  },
+  "2005": {
+   "categories": {
+    "RESEARCH SCHOLAR": 68464,
+    "SPECIALIST": 1860,
+    "STUDENT BACHELORS": 5628,
+    "STUDENT DOCTORATE": 11660,
+    "STUDENT MASTERS": 9986
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 36,
+    "non-student rows": 70324,
+    "placements": 29699,
+    "program start in file FY": 29735,
+    "rows": 97598
+   },
+   "statuses": {
+    "INACTIVE": 27249,
+    "INVALID": 2,
+    "NOSHOW": 40,
+    "TERMINATED": 73,
+    "TRANSFERRED": 2335
+   }
+  },
+  "2006": {
+   "categories": {
+    "RESEARCH SCHOLAR": 64803,
+    "SPECIALIST": 1955,
+    "STUDENT BACHELORS": 6089,
+    "STUDENT DOCTORATE": 10104,
+    "STUDENT MASTERS": 9121
+   },
+   "flow": {
+    "non-student rows": 66758,
+    "placements": 28908,
+    "program start in file FY": 28908,
+    "rows": 92072
+   },
+   "statuses": {
+    "INACTIVE": 28807,
+    "NOSHOW": 46,
+    "TERMINATED": 55
+   }
+  },
+  "2007": {
+   "categories": {
+    "INTERN": 405,
+    "RESEARCH SCHOLAR": 65124,
+    "SPECIALIST": 2172,
+    "STUDENT BACHELORS": 6275,
+    "STUDENT DOCTORATE": 9849,
+    "STUDENT MASTERS": 9403
+   },
+   "flow": {
+    "non-student rows": 67701,
+    "placements": 27488,
+    "program start in file FY": 27488,
+    "rows": 93228
+   },
+   "statuses": {
+    "INACTIVE": 27395,
+    "NOSHOW": 32,
+    "TERMINATED": 61
+   }
+  },
+  "2008": {
+   "categories": {
+    "INTERN": 15779,
+    "RESEARCH SCHOLAR": 67329,
+    "SPECIALIST": 3074,
+    "STUDENT BACHELORS": 7193,
+    "STUDENT DOCTORATE": 9972,
+    "STUDENT MASTERS": 9697
+   },
+   "flow": {
+    "non-student rows": 86182,
+    "placements": 43188,
+    "program start in file FY": 43188,
+    "rows": 113044
+   },
+   "statuses": {
+    "INACTIVE": 43016,
+    "NOSHOW": 29,
+    "TERMINATED": 143
+   }
+  },
+  "2009": {
+   "categories": {
+    "INTERN": 24676,
+    "RESEARCH SCHOLAR": 70397,
+    "SPECIALIST": 3304,
+    "STUDENT BACHELORS": 7545,
+    "STUDENT DOCTORATE": 10134,
+    "STUDENT INTERN": 453,
+    "STUDENT MASTERS": 9974
+   },
+   "flow": {
+    "non-student rows": 98377,
+    "placements": 43054,
+    "program start in file FY": 43054,
+    "rows": 126483
+   },
+   "statuses": {
+    "INACTIVE": 42884,
+    "NOSHOW": 28,
+    "TERMINATED": 142
+   }
+  },
+  "2010": {
+   "categories": {
+    "INTERN": 24850,
+    "RESEARCH SCHOLAR": 73461,
+    "SPECIALIST": 3203,
+    "STUDENT BACHELORS": 7590,
+    "STUDENT DOCTORATE": 10321,
+    "STUDENT INTERN": 1899,
+    "STUDENT MASTERS": 10304
+   },
+   "flow": {
+    "non-student rows": 101514,
+    "placements": 45482,
+    "program start in file FY": 45482,
+    "rows": 131628
+   },
+   "statuses": {
+    "INACTIVE": 45316,
+    "NOSHOW": 29,
+    "TERMINATED": 137
+   }
+  },
+  "2011": {
+   "categories": {
+    "INTERN": 29549,
+    "RESEARCH SCHOLAR": 76580,
+    "SPECIALIST": 2846,
+    "STUDENT BACHELORS": 7999,
+    "STUDENT DOCTORATE": 10504,
+    "STUDENT INTERN": 2773,
+    "STUDENT MASTERS": 10552
+   },
+   "flow": {
+    "non-student rows": 108975,
+    "placements": 50067,
+    "program start in file FY": 50067,
+    "rows": 140803
+   },
+   "statuses": {
+    "INACTIVE": 49904,
+    "NOSHOW": 22,
+    "TERMINATED": 141
+   }
+  },
+  "2012": {
+   "categories": {
+    "INTERN": 32621,
+    "RESEARCH SCHOLAR": 79317,
+    "SPECIALIST": 2524,
+    "STUDENT BACHELORS": 8113,
+    "STUDENT DOCTORATE": 10861,
+    "STUDENT INTERN": 3250,
+    "STUDENT MASTERS": 10650
+   },
+   "flow": {
+    "non-student rows": 114462,
+    "placements": 52130,
+    "program start in file FY": 52130,
+    "rows": 147336
+   },
+   "statuses": {
+    "INACTIVE": 51974,
+    "NOSHOW": 31,
+    "TERMINATED": 125
+   }
+  },
+  "2013": {
+   "categories": {
+    "INTERN": 33633,
+    "RESEARCH SCHOLAR": 82756,
+    "SPECIALIST": 2209,
+    "STUDENT BACHELORS": 7854,
+    "STUDENT DOCTORATE": 11064,
+    "STUDENT INTERN": 3732,
+    "STUDENT MASTERS": 10335
+   },
+   "flow": {
+    "non-student rows": 118598,
+    "placements": 54681,
+    "program start in file FY": 54681,
+    "rows": 151583
+   },
+   "statuses": {
+    "INACTIVE": 54505,
+    "NOSHOW": 54,
+    "TERMINATED": 122
+   }
+  },
+  "2014": {
+   "categories": {
+    "INTERN": 35547,
+    "RESEARCH SCHOLAR": 87290,
+    "SPECIALIST": 1755,
+    "STUDENT BACHELORS": 7379,
+    "STUDENT DOCTORATE": 11327,
+    "STUDENT INTERN": 4441,
+    "STUDENT MASTERS": 10439
+   },
+   "flow": {
+    "non-student rows": 124592,
+    "placements": 58414,
+    "program start in file FY": 58414,
+    "rows": 158178
+   },
+   "statuses": {
+    "ACTIVE": 3,
+    "INACTIVE": 58226,
+    "NOSHOW": 34,
+    "TERMINATED": 151
+   }
+  },
+  "2015": {
+   "categories": {
+    "INTERN": 37713,
+    "RESEARCH SCHOLAR": 90851,
+    "SPECIALIST": 1699,
+    "STUDENT BACHELORS": 6982,
+    "STUDENT DOCTORATE": 11160,
+    "STUDENT INTERN": 4821,
+    "STUDENT MASTERS": 10414
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 1,
+    "non-student rows": 130263,
+    "placements": 60787,
+    "program start in file FY": 60788,
+    "rows": 163640
+   },
+   "statuses": {
+    "ACTIVE": 3,
+    "INACTIVE": 60632,
+    "NOSHOW": 30,
+    "TERMINATED": 122
+   }
+  },
+  "2016": {
+   "categories": {
+    "INTERN": 39627,
+    "RESEARCH SCHOLAR": 91600,
+    "SPECIALIST": 1947,
+    "STUDENT BACHELORS": 6317,
+    "STUDENT DOCTORATE": 10861,
+    "STUDENT INTERN": 5275,
+    "STUDENT MASTERS": 9900
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 1,
+    "non-student rows": 133174,
+    "placements": 62166,
+    "program start in file FY": 62167,
+    "rows": 165527
+   },
+   "statuses": {
+    "ACTIVE": 2,
+    "INACTIVE": 61983,
+    "NOSHOW": 37,
+    "TERMINATED": 144
+   }
+  },
+  "2017": {
+   "categories": {
+    "INTERN": 41403,
+    "RESEARCH SCHOLAR": 91084,
+    "SPECIALIST": 2206,
+    "STUDENT BACHELORS": 6033,
+    "STUDENT DOCTORATE": 10319,
+    "STUDENT INTERN": 5984,
+    "STUDENT MASTERS": 8701
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 8,
+    "non-student rows": 134693,
+    "placements": 62188,
+    "program start in file FY": 62196,
+    "rows": 165730
+   },
+   "statuses": {
+    "ACTIVE": 34,
+    "INACTIVE": 61943,
+    "NOSHOW": 48,
+    "TERMINATED": 163
+   }
+  },
+  "2018": {
+   "categories": {
+    "INTERN": 42810,
+    "RESEARCH SCHOLAR": 91301,
+    "SPECIALIST": 2076,
+    "STUDENT BACHELORS": 6100,
+    "STUDENT DOCTORATE": 9793,
+    "STUDENT INTERN": 6517,
+    "STUDENT MASTERS": 7760
+   },
+   "flow": {
+    "non-student rows": 136187,
+    "placements": 61999,
+    "program start in file FY": 61999,
+    "rows": 166357
+   },
+   "statuses": {
+    "ACTIVE": 70,
+    "INACTIVE": 61714,
+    "NOSHOW": 56,
+    "TERMINATED": 159
+   }
+  },
+  "2019": {
+   "categories": {
+    "INTERN": 43992,
+    "RESEARCH SCHOLAR": 91549,
+    "SPECIALIST": 2245,
+    "STUDENT BACHELORS": 5744,
+    "STUDENT DOCTORATE": 9198,
+    "STUDENT INTERN": 7185,
+    "STUDENT MASTERS": 7082
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 4,
+    "non-student rows": 137786,
+    "placements": 61940,
+    "program start in file FY": 61944,
+    "rows": 166995
+   },
+   "statuses": {
+    "ACTIVE": 3306,
+    "INACTIVE": 58388,
+    "NOSHOW": 38,
+    "TERMINATED": 208
+   }
+  },
+  "2020": {
+   "categories": {
+    "INTERN": 26964,
+    "RESEARCH SCHOLAR": 74065,
+    "SPECIALIST": 1382,
+    "STUDENT BACHELORS": 4055,
+    "STUDENT DOCTORATE": 7947,
+    "STUDENT INTERN": 3194,
+    "STUDENT MASTERS": 4992
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 1,
+    "non-student rows": 102411,
+    "placements": 26684,
+    "program start in file FY": 26685,
+    "rows": 122599
+   },
+   "statuses": {
+    "ACTIVE": 3139,
+    "INACTIVE": 23423,
+    "NOSHOW": 34,
+    "TERMINATED": 88
+   }
+  },
+  "2021": {
+   "categories": {
+    "INTERN": 8037,
+    "RESEARCH SCHOLAR": 56864,
+    "SPECIALIST": 1012,
+    "STUDENT BACHELORS": 3129,
+    "STUDENT DOCTORATE": 7881,
+    "STUDENT INTERN": 948,
+    "STUDENT MASTERS": 5424
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 2,
+    "non-student rows": 65913,
+    "placements": 18729,
+    "program start in file FY": 18731,
+    "rows": 83295
+   },
+   "statuses": {
+    "ACTIVE": 6147,
+    "INACTIVE": 12503,
+    "NOSHOW": 12,
+    "TERMINATED": 67
+   }
+  },
+  "2022": {
+   "categories": {
+    "INTERN": 19373,
+    "RESEARCH SCHOLAR": 60408,
+    "SPECIALIST": 2401,
+    "STUDENT BACHELORS": 3777,
+    "STUDENT DOCTORATE": 7504,
+    "STUDENT INTERN": 2987,
+    "STUDENT MASTERS": 6058
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 3,
+    "non-student rows": 82182,
+    "placements": 41433,
+    "program start in file FY": 41436,
+    "rows": 102508
+   },
+   "statuses": {
+    "ACTIVE": 13075,
+    "INACTIVE": 28124,
+    "NOSHOW": 35,
+    "TERMINATED": 199
+   }
+  },
+  "2023": {
+   "categories": {
+    "INTERN": 30234,
+    "RESEARCH SCHOLAR": 68404,
+    "SPECIALIST": 2549,
+    "STUDENT BACHELORS": 4348,
+    "STUDENT DOCTORATE": 7092,
+    "STUDENT INTERN": 4327,
+    "STUDENT MASTERS": 6462
+   },
+   "flow": {
+    "duplicate person/program/start/site/category": 56,
+    "non-student rows": 101187,
+    "placements": 45265,
+    "program start in file FY": 45321,
+    "rows": 123416
+   },
+   "statuses": {
+    "ACTIVE": 35555,
+    "INACTIVE": 9585,
+    "NOSHOW": 33,
+    "TERMINATED": 92
+   }
+  }
+ }
+}
