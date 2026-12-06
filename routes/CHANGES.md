@@ -2,6 +2,38 @@
 
 Each entry says what changed and why. Formulas and scores are unchanged unless an entry says otherwise.
 
+## Interaction audit, 6 Dec 2026
+
+Every view and transition was walked through in a browser at 1440, 1280, 1000, 700 and 390 px. What was found and fixed:
+
+- **Undo covered only "Load the example" and "Clear all answers"**, and its link sat at the foot of the page. A digit key answers at once, so one slip changed the routes with no way back. Now every change can be undone, one after another, with `Z`, `Cmd+Z` or the Undo link beside the line on the board that announces the change. Undo returns the card to the question that was answered.
+- **Removing one answer was not discoverable**: it is done with "Skip for now", which did not say so. On an answered question that row now reads "Clear this answer".
+- **Coming back to a view lost the place.** Every view change scrolled to the top, and Blockers remembered its selection by position, so after changing an answer the outline sat on a different answer. Views now restore their scroll, the Blockers selection follows the answer, and the selected row is brought back into sight.
+- **No visible way back from a question** opened from a route or a blocker. The card now carries a "Back to" link naming where it was opened from.
+- **Arrow keys in Blockers folded every "Routes that change" list**, because each move redrew the view. The selection now moves in place. A click on a row selects it.
+- **The selected row could sit under the key bar** when moved with the arrows, and the highlighted nationality group could leave the screen. Both are now kept between the header and the key bar.
+- **Opening a route low on the board showed nothing**: the detail opened below the board's edge. The board now scrolls to show it.
+- **On a narrow screen, tapping a route below an open one** moved the tapped route off the screen as the open one closed. The tapped route is kept in sight.
+- **"Load the example" and "Clear all answers" left the page at its foot**, away from what changed. The page returns to the top.
+- **Routes named in Blockers, and the weak points listed for a route, were not links.** A route chip opens that route in Routes; a weak point opens its question.
+- **Keyboard focus was dropped** whenever the control in use was redrawn (view tabs, the definition toggle, route rows). It is kept.
+- **Hover states were missing** on the view tabs, the dark buttons, the text links in the card and in Blockers, and the drawer's Close.
+- **On a phone the header took 144 px**: three lines of tabs and strip. It is two lines, 80 px.
+- **The quote's footnote number could wrap onto a line of its own.** It stays with the last word.
+- **The board's reorder animation ignored `prefers-reduced-motion`.** It no longer runs then.
+
+- **`DESIGN.md` said the board and the header strip keep fixed positions.** Both have been sorted best first since the board was changed to rank its rows; the text now says so.
+
+Found and left, because each is a matter of taste or a larger change:
+
+- A cell in the header strip does not open its route. The cells are 6 px wide, so they would need to grow first.
+- `Esc` closes the drawer but not an open definition.
+- The board's heading ("19 of 24 routes open", the change line and Undo) scrolls away inside the board when a long detail is open.
+- The tick boxes for "one of these" are not reachable with Tab; only Shift+number ticks them.
+- Enter with no answer highlighted on an unanswered question does nothing and says nothing.
+- A question changed from the Answered list moves on to the first open question, not back to the list.
+- The applicant form inside the B-1/B-2 detail loses unsaved typing when an answer redraws the board.
+
 ## Source drawer placement, 6 Dec 2026
 
 - **The drawer opens on the side away from the footnote.** It was fixed to the right edge, and most footnotes sit in the right-hand column (the route board, the selected route), so it covered the number and the statement being checked. It now takes the space beside the column that holds the number, up to 720 px wide: on the left for the board and the selected route, on the right for a definition. Nothing in the page moves. On a narrow screen it is a sheet over the lower 60% and the page scrolls the statement above it.

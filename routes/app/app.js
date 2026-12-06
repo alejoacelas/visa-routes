@@ -82,8 +82,10 @@ const state = {
   allQ: false,      // whole queue shown
   sel: null,        // id of the selected route in the routes view
   selOpen: false,   // on a narrow screen: whether the selected row's detail is open
-  selB: 0,          // selected row in the blockers view
-  undo: null,
+  selB: null,       // premise of the selected row in the blockers view
+  selBi: 0,         // and its position, used when that answer is no longer listed
+  back: null,       // { view, label }: the view a question was opened from, so the card can offer the way back
+  undos: [],        // what the answers were before each change, most recent last
 };
 let A;       // analysis of the stored answers
 let R;       // route id -> scored route
@@ -300,6 +302,11 @@ function prose(text, cites, from = 0, to = text ? text.length : 0, cap = false) 
   return out;
 }
 const cited = (o, field) => prose(o[field], o.cites && o.cites[field]);
+// A text followed by one number, which stays on the line of the last word.
+function withMark(text, id) {
+  const sp = text.lastIndexOf(' ') + 1;
+  return [text.slice(0, sp), h('span', { class: 'nb' }, text.slice(sp), fnMark(id))];
+}
 // Sources of an entry that has no prose of its own follow its label, and the label is the statement.
 const lone = (o, ...label) => (o.cites || !(o.sources || []).length ? h('span', null, label) : h('span', { class: 'st' }, label, marks(o.sources)));
 
@@ -440,7 +447,7 @@ function renderHeader() {
     ['routes', 'Routes', `${openCount} open`, 'R'],
     ['blockers', 'Blockers', `${A.routes.length - openCount} removed`, 'B'],
   ];
-  $('#tabs').replaceChildren(...tabs.map(([id, name, n, key]) => h('button', { role: 'tab', 'aria-selected': String(state.view === id), id: `tab-${id}`, onclick: () => go(id) }, name, h('span', { class: 'n' }, n), kbd(key))));
+  $('#tabs').replaceChildren(...tabs.map(([id, name, n, key]) => h('button', { role: 'tab', 'aria-selected': String(state.view === id), id: `tab-${id}`, 'data-fk': `tab-${id}`, onclick: () => go(id) }, name, h('span', { class: 'n' }, n), kbd(key))));
   $('#space').replaceChildren(strip(R));
   $('#asof').textContent = `as of ${new Date(`${routesJson.meta.checked}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · not legal advice`;
 }
@@ -455,7 +462,7 @@ function renderKeys() {
       m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'),
       m === 'options' && k(['↑', '↓'], shownOf(P[state.current]).exact ? 'preview, then type an exact number where a range offers it' : 'preview on the board'),
       m === 'mix' && k('1–8', 'tick a group'), m === 'mix' && k(['↑', '↓'], 'move'), m === 'mix' && k('X', 'tick'), m === 'mix' && k('A', 'how many'),
-      k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
+      k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', isStated(state.answers[state.current]) ? 'clear this answer' : 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
   } else if (state.view === 'routes') items = [k(['↑', '↓'], 'select a route'), k('Q', 'questions'), k('B', 'blockers')];
@@ -473,7 +480,7 @@ function premiseLink(id, answers) {
 function step(f, what, why, quoted, cls = '') {
   return h('div', { class: `step ${cls}` },
     h('span', { class: `f${f === '×0' ? ' zero' : ''}` }, f), h('span', { class: 'what' }, what),
-    why && h('div', { class: 'why' }, why), quoted && quoted.quote && h('blockquote', { class: 'st' }, quoted.quote, quoted.quoteSource ? fnMark(quoted.quoteSource) : null));
+    why && h('div', { class: 'why' }, why), quoted && quoted.quote && h('blockquote', { class: 'st' }, quoted.quoteSource ? withMark(quoted.quote, quoted.quoteSource) : quoted.quote));
 }
 const costWhy = (rule, cost) => [rule.reason, ' ', cited(cost, 'parts')];
 const times = (x) => (x <= 1e-12 ? '×0' : `×${x.toFixed(2)}`);
@@ -581,7 +588,7 @@ function buildBoard() {
       h('span', { class: 'legend' },
         h('span', null, h('i', { class: 'cov' }), tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covers if it works')),
         h('span', null, h('i'), tip('The chance that the route works out, times what it covers. Routes are ranked by it, and it is the percentage at the end of each row.', 'expected')))),
-    h('div', { class: 'status' }),
+    h('div', { class: 'status' }, h('span', { class: 'msg' }), h('button', { class: 'undo', hidden: true, onclick: () => undo() }, 'Undo', kbd('Z'))),
   );
   const KIND = { visitor: 'visitor', exchange: 'J-1', petition: 'work petition', nationality: 'by nationality' };
   for (const def of ORDER) {
@@ -596,8 +603,24 @@ function buildBoard() {
   }
 }
 function toggleRoute(id) {
-  if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
+  const opening = !state.open.has(id);
+  if (opening) state.open.add(id); else state.open.delete(id);
   paintBoard(true);
+  if (opening) reveal(rows.get(id)); // a row low on the board would otherwise open out of sight
+}
+// Scrolls as little as needed to bring `el` into sight: all of it when it fits, otherwise from its
+// top. It scrolls the panel that holds `el` when that panel scrolls by itself, and the page when not.
+// On the page, the part in sight is what lies between the header and the key bar.
+function reveal(el, smooth = true) {
+  let box = el.parentElement;
+  while (box && box !== document.body && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
+  const page = !box || box === document.body;
+  const keys = $('#keys');
+  const top = page ? $('header').getBoundingClientRect().bottom + 10 : box.getBoundingClientRect().top + 6;
+  const bottom = page ? (keys.offsetHeight ? keys.getBoundingClientRect().top : innerHeight) - 10 : box.getBoundingClientRect().bottom - 6;
+  const r = el.getBoundingClientRect();
+  const dy = r.top < top ? r.top - top : r.bottom > bottom ? Math.min(r.top - top, r.bottom - bottom) : 0;
+  if (Math.abs(dy) > 1) (page ? window : box).scrollBy({ top: dy, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
 }
 
 // Paints the board from the stored answers, or from the previewed answers when there are any.
@@ -611,10 +634,15 @@ function paintBoard(details = false) {
   const status = $('.status', board);
   if (pv) {
     const pid = Object.keys(state.preview).find((id) => state.preview[id] !== state.answers[id]) || state.current;
-    status.replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'mix' ? 'as ticked' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
+    $('.msg', status).replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'mix' ? 'as ticked' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
   } else if (state.last) {
-    status.replaceChildren(h('b', null, state.last.label), state.last.before ? ` — ${changeText(compare(state.last.before, R))}` : '');
-  } else status.replaceChildren();
+    $('.msg', status).replaceChildren(h('b', null, state.last.label), state.last.before ? ` — ${changeText(compare(state.last.before, R))}` : '');
+  } else $('.msg', status).replaceChildren();
+  // The last change can be taken back from where it is announced.
+  const undoEl = $('.undo', status);
+  const u = state.undos[state.undos.length - 1];
+  undoEl.hidden = !u;
+  if (u) undoEl.title = `Take back “${u.label}”`;
 
   // Most promising first, by the committed answers; removed routes last. Previews move bars, not rows.
   const ranked = ORDER.slice().sort((x, y) => {
@@ -625,7 +653,7 @@ function paintBoard(details = false) {
   if (key !== board.dataset.order) {
     const first = new Map(ranked.map((d) => [d.id, rows.get(d.id).getBoundingClientRect().top]));
     for (const d of ranked) board.append(rows.get(d.id));
-    if (board.dataset.order) for (const d of ranked) {
+    if (board.dataset.order && !calm.matches) for (const d of ranked) {
       const el = rows.get(d.id), dy = first.get(d.id) - el.getBoundingClientRect().top;
       if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 350, easing: 'ease' });
     }
@@ -722,6 +750,7 @@ function setHi(i, byKeys = false) {
   const opts = shownOpts(p);
   document.querySelectorAll('.opts .opt').forEach((el, j) => {
     el.classList.toggle('hi', j === i);
+    if (j === i && byKeys) reveal(el, false);
     const x = el.querySelector('.xn');
     if (x && j !== i) { x.value = x.dataset.stored || ''; x.classList.remove('bad'); if (document.activeElement === x) x.blur(); }
   });
@@ -745,14 +774,38 @@ function exactHint(p, typed) {
   el.replaceChildren('Optional. An exact number here would settle ', h('b', null, plural(x.settles.length, 'route')), `: ${x.settles.slice(0, 2).map((id) => DEF[id].short).join(', ')}${x.settles.length > 2 ? ` and ${x.settles.length - 2} more` : ''}.`);
 }
 
+const isStated = (a) => a !== undefined && a !== 'unknown';
+// Keeps what the answers are now, so that the change about to be made can be undone.
+function remember() {
+  const was = { label: '', answers: structuredClone(state.answers), order: [...state.order], current: state.current, applicantText, bondPercent };
+  state.undos.push(was);
+  if (state.undos.length > 50) state.undos.shift();
+  return was;
+}
+// Takes back the last change: the answers return to what they were, and so does the question in the card.
+function undo() {
+  const was = state.undos.pop();
+  if (!was) return;
+  const before = snapshot();
+  if (was.applicantText !== applicantText || was.bondPercent !== bondPercent) setApplicants(was.applicantText, was.bondPercent);
+  state.answers = was.answers;
+  state.order = was.order;
+  recompute();
+  state.last = { label: `Undone: ${was.label}`, before };
+  state.current = P[was.current] ? was.current : openQs.length ? openQs[0].premise : null;
+  resetCard();
+  render();
+  window.scrollTo({ top: 0 });
+}
 function commit(pid, value) {
   const p = P[pid];
   const before = snapshot();
+  const was = remember();
   state.answers[pid] = value;
   if (!state.order.includes(pid)) state.order.push(pid);
-  state.undo = null;
   recompute();
   state.last = { label: p.type === 'mix' && value !== 'unknown' ? `${p.short} answered` : `${p.short}: ${answerText(p)}`, before };
+  was.label = state.last.label;
   state.preview = null;
   state.hi = -1;
   advance();
@@ -775,8 +828,11 @@ function ask(pid, partId, exact) {
     state.hiKeys = state.hi >= 0;
     keepHi = state.view !== 'questions'; // the view change below would clear the highlight
   }
-  if (state.view !== 'questions') go('questions'); else render();
-  window.scrollTo({ top: 0 });
+  if (state.view === 'questions') { render(); window.scrollTo({ top: 0 }); return; }
+  // Opened from a route or a blocker: the card offers the way back to it.
+  state.back = { view: state.view, label: state.view === 'routes' && DEF[state.sel] ? DEF[state.sel].short : 'Blockers' };
+  toTop = true;
+  go('questions');
 }
 function nav(dir) {
   const seq = [...state.order, ...openQs.map((q) => q.premise)];
@@ -840,6 +896,7 @@ function renderCard() {
   const p = P[state.current];
   if (!p) {
     return h('section', { class: 'card panel done' },
+      backLink(),
       h('div', { class: 'top' }, h('span', { class: 'label' }, 'All questions answered')),
       h('h2', null, `${A.routes.filter((r) => !r.blocked).length} routes are open.`),
       h('p', null, 'Any answer below can still be changed.'),
@@ -854,13 +911,20 @@ function renderCard() {
     : q && q.couldBlock.length ? tip('Routes that at least one possible answer to this question would rule out.', `could remove ${q.couldBlock.length} of the ${openCount} open routes`) : q ? `moves ${plural(q.routesAffected, 'route')}` : '';
 
   const card = h('section', { class: 'card panel' },
+    backLink(),
     h('div', { class: 'top' }, h('span', { class: 'label' }, GROUP[p.group]), h('span', { class: 'hint' }, hint)),
     h('h2', null, p.question),
-    h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide definition' : 'Definition', kbd('D')),
+    h('button', { class: 'def-t', 'data-fk': 'def', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide definition' : 'Definition', kbd('D')),
     state.def && definition(p),
   );
   card.append(...[].concat(p.type === 'mix' ? mixControl(p, a) : optionsControl(p, a)));
   return card;
+}
+
+// After a question was opened from a route or a blocker: the way back to where it was opened from.
+function backLink() {
+  const b = state.back;
+  return b ? h('button', { class: 'back', 'data-fk': 'back', onclick: () => go(b.view) }, `← Back to ${b.label}`, kbd(b.view === 'routes' ? 'R' : 'B')) : null;
 }
 
 function definition(p) {
@@ -891,6 +955,8 @@ function toggleMark(p, id) {
   state.preview = state.marks.length ? { ...state.answers, [p.id]: marksValue(p) } : null;
   render();
 }
+// The last row skips the question. On a question that has an answer, skipping is how the answer is removed, and the row says so.
+const skipLabel = (a) => h('span', null, isStated(a) ? ['Clear this answer', h('span', { class: 'note' }, 'the question then counts as skipped')] : 'Skip for now');
 function optionsControl(p, a) {
   const shown = shownOf(p);
   const opts = shown.opts;
@@ -929,7 +995,7 @@ function optionsControl(p, a) {
     );
   }),
   h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
-    kbd('space'), h('span', null, 'Skip for now')));
+    kbd('space'), skipLabel(a)));
 
   const out = [h('div', { class: 'cols' }, tip('One cell per route if that answer is given, best route first. A hollow cell is a route the answer removes. The shading is stretched across these answers so their differences show; the board shows the true values.', 'routes if so'),
     h('span', { class: 'rel-h' }, tip('Points lost against the best answer. A point is one percentage point of one route’s expected value, summed over all routes.', 'vs best'))), list];
@@ -975,7 +1041,7 @@ function cycleHowMany(p, id) {
 }
 function setMixHi(i) {
   state.hi = i;
-  document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
+  document.querySelectorAll('.opts .opt').forEach((el, j) => { el.classList.toggle('hi', j === i); if (j === i) reveal(el, false); }); // the list is longer than most screens
 }
 function mixControl(p, a) {
   const shown = shownOf(p);
@@ -992,7 +1058,7 @@ function mixControl(p, a) {
       strip(by, R, shown.shade),
       h('span', { class: 'rel', title: differ ? `If every participant came from this group: ${rel > -SAME ? 'the best group' : `${pts(rel)} points against the best group`}, summed over all routes` : '' }, differ ? (rel > -SAME ? '+0' : pts(rel)) : ''));
   }),
-  h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, 'Skip for now')));
+  h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), skipLabel(a)));
 
   // What the ticks count as: the share of participants the model gives each group.
   let counts = null;
@@ -1020,7 +1086,7 @@ function renderLists() {
       h('span', null, P[q.premise].short),
       h('span', { class: 'imp' }, h('i', { style: `width:${Math.min(100, (q.score / TOP_SCORE) * 100)}%` })),
       h('span', { class: 'cb', 'data-tip': q.couldBlock.length ? 'Routes that at least one possible answer to this question would rule out.' : null }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))),
-    openQs.length > QUEUE ? h('button', { class: 'qmore', onclick: () => { state.allQ = !state.allQ; render(); } }, state.allQ ? 'Show fewer' : `${openQs.length - QUEUE} more, each mattering less`) : null);
+    openQs.length > QUEUE ? h('button', { class: 'qmore', 'data-fk': 'qmore', onclick: () => { state.allQ = !state.allQ; render(); } }, state.allQ ? 'Show fewer' : `${openQs.length - QUEUE} more, each mattering less`) : null);
   const unknownScore = new Map(A.questions.filter((q) => state.answers[q.premise] === 'unknown').map((q) => [q.premise, q.score]));
   const done = h('section', { class: 'list' },
     h('h3', { class: 'label' }, `Answered · ${state.order.length}`, state.order.length ? h('span', { class: 'sub' }, 'click one to change it') : null),
@@ -1034,22 +1100,21 @@ function renderLists() {
           : h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
     }));
   const tools = h('div', { class: 'tools' },
-    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone', false, state.undo.applicantText, state.undo.bondPercent) }, 'Undo'),
-    h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle}`),
-    state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared', true) }, 'Clear all answers') : null);
+    h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`) }, `Load the example: ${exampleTitle}`),
+    state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared') }, 'Clear all answers') : null);
   return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
 }
-function replaceAnswers(answers, order, label, keepUndo, text = '', bond = '') {
-  const undo = keepUndo ? { answers: state.answers, order: state.order, applicantText, bondPercent } : null;
+function replaceAnswers(answers, order, label, text = '', bond = '') {
   const before = snapshot();
+  remember().label = label;
   setApplicants(text, bond);
   state.answers = answers;
   state.order = [...order];
   recompute();
-  state.undo = undo;
   state.last = { label, before };
   advance();
   render();
+  window.scrollTo({ top: 0 }); // the links are at the foot of the page; what changed is at its head
 }
 
 // ---------- routes view: the plan ----------
@@ -1062,6 +1127,13 @@ function contactLink(c) {
   return h('a', { href: c.value, target: '_blank', rel: 'noopener', title: c.value }, `${c.type === 'form' ? 'Form' : 'Page'}: ${text.length > 44 ? `${text.slice(0, 42)}…` : text} ↗`);
 }
 const jumpTo = (id) => { const v = variable(id); ask(v.p.id, v.part && v.part.id); };
+// Opens the Routes view on one route.
+function openRoute(id) {
+  state.sel = id;
+  state.selOpen = true;
+  showSel = true;
+  go('routes');
+}
 
 // Everything about one route: what to do next, what to raise, what could still remove it, and the chain.
 function planDetail(r) {
@@ -1086,7 +1158,7 @@ function planDetail(r) {
       h('div', { class: `act${notes ? '' : ' st'}` }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
       notes && h('div', { class: 'mute st' }, notes, marks(def.effort.sources))),
     weak.length ? h('div', null, h('div', { class: 'k' }, raise),
-      h('div', { class: 'chips' }, weak.map((f) => h('span', { class: 'chip' }, said(f.premise), h('span', { class: 'x' }, times(f.factor)))))) : null,
+      h('div', { class: 'chips' }, weak.map((f) => h('button', { class: 'chip', title: 'Open this question', onclick: () => jumpTo(f.premise) }, said(f.premise), h('span', { class: 'x' }, times(f.factor)))))) : null,
     risks.length || r.needsExact.length ? h('div', null, h('div', { class: 'k' }, 'Could still remove it'),
       h('div', { class: 'chips' },
         risks.map((x) => h('button', { class: 'chip cut', title: 'Answer this question', onclick: () => ask(x.premise) }, P[x.premise].short, h('span', { class: 'x' }, pct0(x.blockRisk)))),
@@ -1095,7 +1167,7 @@ function planDetail(r) {
 }
 
 function planList() { return [...A.routes.filter((r) => !r.blocked), ...A.routes.filter((r) => r.blocked)]; }
-narrow.addEventListener('change', () => { if (state.view === 'routes') renderView(); if (!drawer.hidden) placeDrawer(); });
+narrow.addEventListener('change', () => { if (state.view === 'routes') keepFocus(renderView); if (!drawer.hidden) placeDrawer(); });
 
 function renderPlan() {
   const list = planList();
@@ -1106,7 +1178,9 @@ function renderPlan() {
   const detail = h('section', { class: 'pdetail panel' }, planDetail(list[sel]));
   const row = (r, i) => {
     const def = DEF[r.id];
-    const el = h('button', { class: `prow${r.blocked ? ' gone' : ''}${sel === i ? ' sel' : ''}`, 'aria-current': sel === i ? 'true' : null, title: def.label, onclick: () => { state.selOpen = !(narrow.matches && sel === i && state.selOpen); state.sel = r.id; keyNav = false; renderView(); } },
+    const el = h('button', { class: `prow${r.blocked ? ' gone' : ''}${sel === i ? ' sel' : ''}`, 'aria-current': sel === i ? 'true' : null, 'data-fk': `route-${r.id}`, title: def.label,
+      // On a narrow screen the detail that was open above closes, which moves the tapped row: keep it in sight.
+      onclick: () => { state.selOpen = !(narrow.matches && sel === i && state.selOpen); state.sel = r.id; keyNav = narrow.matches; keepFocus(renderView); } },
       h('span', { class: 'rk' }, r.blocked ? '✕' : i + 1), h('span', { class: 'nm' }, def.short),
       r.blocked ? h('span', { class: 'why' }, removedBy(r)) : [
         h('span', { class: 'barw' }, h('i', { class: 'cov', style: `width:${r.value * 100}%` }), h('i', { class: 'ev', style: `width:${r.expectedValue * 100}%` })),
@@ -1140,7 +1214,7 @@ function answerRows() {
 function blockerRows() { const r = answerRows(); return [...r.against, ...r.forYou]; }
 // Routes that flip (come back, or are removed) are always listed; of the rest, the five largest, with the others behind a button.
 function changeChips(xs, kind) {
-  const chip = (x) => h('span', { class: `chip${x.flip ? (kind === 'gain' ? ' gain' : ' cut') : ''}`, title: DEF[x.id].label }, x.flip ? (kind === 'gain' ? 'back: ' : 'removes: ') : '', DEF[x.id].short, h('span', { class: 'x' }, pts(x.d)));
+  const chip = (x) => h('button', { class: `chip${x.flip ? (kind === 'gain' ? ' gain' : ' cut') : ''}`, title: `${DEF[x.id].label}: open this route`, onclick: () => openRoute(x.id) }, x.flip ? (kind === 'gain' ? 'back: ' : 'removes: ') : '', DEF[x.id].short, h('span', { class: 'x' }, pts(x.d)));
   const flips = xs.filter((x) => x.flip);
   const rest = xs.filter((x) => !x.flip);
   const out = [...flips.map(chip), ...rest.slice(0, 5).map(chip)];
@@ -1168,15 +1242,15 @@ function answerRow(a, kind, selected) {
   const gains = routes.filter((r) => r.d > 0).sort((x, y) => y.flip - x.flip || y.d - x.d);
   const losses = routes.filter((r) => r.d < 0).sort((x, y) => y.flip - x.flip || x.d - y.d);
   const n = `${Math.abs(a.lead * 100).toFixed(1)} points`;
-  return h('article', { class: `br-row panel ${kind}${selected ? ' sel' : ''}` },
+  return h('article', { class: `br-row panel ${kind}${selected ? ' sel' : ''}`, onclick: () => selectBlocker(a.premise) },
     h('div', { class: 'said' },
       h('span', { class: 'p' }, p.short), h('span', { class: 'a' }, v.text),
       h('span', { class: 'about' }, `About ${GROUP[p.group][0].toLowerCase()}${GROUP[p.group].slice(1)}`),
-      h('button', { class: 'chg', onclick: jump }, 'Open this question', selected ? kbd('⏎') : null),
+      h('button', { class: 'chg', onclick: jump }, 'Open this question', kbd('⏎')),
       cuts.length ? h('div', null, h('div', { class: 'k' }, `Removes ${plural(cuts.length, 'route')}`),
         h('div', { class: 'chips' }, cuts.map((def) => {
           const also = [...new Set(R.get(def.id).blockedBy.map((x) => x.premise.split('.')[0]))].filter((x) => x !== a.premise);
-          return h('span', { class: 'chip cut', title: also.length ? `Also removed by ${also.map((x) => P[x].short).join(', ')}` : 'Removed by this answer alone' },
+          return h('button', { class: 'chip cut', title: `${also.length ? `Also removed by ${also.map((x) => P[x].short).join(', ')}` : 'Removed by this answer alone'}. Open this route.`, onclick: () => openRoute(def.id) },
             def.short, also.length ? h('span', { class: 'x' }, `also ${also.map((x) => P[x].short).join(', ')}`) : null);
         }))) : null),
     h('div', null,
@@ -1196,11 +1270,14 @@ function answerRow(a, kind, selected) {
 function renderBlockers() {
   const { against, forYou, same } = answerRows();
   const rows = [...against, ...forYou];
-  state.selB = Math.max(0, Math.min(state.selB, rows.length - 1));
+  // The selection follows the answer, so it stays on it when a changed answer reorders the rows.
+  const at = rows.findIndex((a) => a.premise === state.selB);
+  state.selBi = at >= 0 ? at : Math.max(0, Math.min(state.selBi, rows.length - 1));
+  state.selB = rows.length ? rows[state.selBi].premise : null;
   if (!A.answers.length) return h('div', { class: 'cost' }, h('div', { class: 'lede' }, h('h2', null, 'Nothing stated yet')), h('p', { class: 'empty' }, 'Each answer you give appears here, with what it costs or gains you against the other possible answers.'));
   const section = (title, sub, list, kind, offset) => (list.length ? [
     h('h3', { class: `sec ${kind}` }, title, h('span', { class: 'sub' }, sub)),
-    list.map((a, i) => answerRow(a, kind, state.selB === offset + i)),
+    list.map((a, i) => answerRow(a, kind, state.selBi === offset + i)),
   ] : null);
   return h('div', { class: 'cost' },
     h('div', { class: 'lede' }, h('h2', null, 'Your answers, against the alternatives'),
@@ -1208,6 +1285,16 @@ function renderBlockers() {
     section('Working against you', 'Another answer would leave more open. Largest cost first.', against, 'against', 0),
     section('Working for you', 'No other answer would do better. Largest lead first.', forYou, 'for', against.length),
     same.length ? h('p', { class: 'nocost' }, `${plural(same.length, 'answer')} where the best alternative does equally well: `, same.map((a) => h('button', { class: 'chip', style: 'margin-right:4px', onclick: () => jumpTo(a.premise) }, said(a.premise)))) : null);
+}
+
+// Moves the selection in place, so that what is unfolded in the rows stays unfolded.
+function selectBlocker(premise, show = false) {
+  const rows = blockerRows();
+  const i = rows.findIndex((a) => a.premise === premise);
+  if (i < 0) return;
+  state.selB = premise;
+  state.selBi = i;
+  document.querySelectorAll('#view .br-row').forEach((el, j) => { el.classList.toggle('sel', j === i); if (show && j === i) reveal(el, false); });
 }
 
 // ---------- render ----------
@@ -1223,29 +1310,49 @@ function renderView() {
   } else {
     view.replaceChildren(state.view === 'routes' ? renderPlan() : renderBlockers());
     const sel = $('.sel', view);
-    if (sel && keyNav) sel.scrollIntoView({ block: 'nearest' });
+    if (sel && keyNav) reveal(sel, false);
   }
   if (!drawer.hidden && drawerChip && !drawerChip.isConnected) closeSource(); // its footnote was redrawn away
 }
+// A control that had the keyboard focus keeps it when the page is redrawn around it (`data-fk` names it).
+function keepFocus(draw) {
+  const a = document.activeElement;
+  const fk = a && a.dataset ? a.dataset.fk : null;
+  draw();
+  if (!fk || (document.activeElement && document.activeElement.dataset.fk === fk)) return;
+  const el = document.querySelector(`[data-fk="${fk}"]`);
+  if (el) el.focus({ preventScroll: true });
+}
 function render() {
-  renderHeader();
-  renderView();
-  renderKeys();
+  keepFocus(() => { renderHeader(); renderView(); renderKeys(); });
   save();
 }
 function go(view) {
   if (location.hash !== `#${view}`) location.hash = view; // hashchange renders
   else { state.view = view; render(); }
 }
+// Each view keeps its place. Leaving one records how far the page was scrolled and whether the
+// selected row was in sight; coming back restores both, so a trip to a question and back lands
+// where it started even if the answer moved the row.
+history.scrollRestoration = 'manual';
+const place = {};
+const inSight = (el) => { const r = el.getBoundingClientRect(); return r.bottom > $('header').getBoundingClientRect().bottom && r.top < innerHeight; };
 addEventListener('hashchange', () => {
-  const v = location.hash.slice(1);
+  const hash = location.hash.slice(1);
+  const v = VIEWS.includes(hash) ? hash : 'questions';
+  if (v !== state.view) { const sel = $('#view .sel'); place[state.view] = { y: scrollY, sel: Boolean(sel && inSight(sel)) }; }
   closeSource(false);
-  state.view = VIEWS.includes(v) ? v : 'questions';
+  state.view = v;
   state.preview = null; keyNav = false;
+  if (v !== 'questions') state.back = null;
   if (!keepHi) state.hi = -1;
   keepHi = false;
   render();
-  window.scrollTo({ top: 0 });
+  const was = toTop ? null : place[v];
+  window.scrollTo({ top: was ? was.y : 0 });
+  const sel = $('#view .sel');
+  if (sel && (showSel || (was && was.sel))) reveal(sel, false);
+  toTop = false; showSel = false;
 });
 
 // ---------- definitions on hover or focus ----------
@@ -1301,6 +1408,8 @@ addEventListener('click', (e) => {
 
 let keyNav = false;
 let keepHi = false;
+let toTop = false;   // the next view change opens at the top of the page, not where the view was left
+let showSel = false; // the next view change brings the selected row into sight
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     hideTip();
@@ -1309,6 +1418,8 @@ addEventListener('keydown', (e) => {
     return;
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { if (state.view === 'questions') { e.preventDefault(); go('routes'); } return; }
+  // Cmd+Z undoes the last answer, except in a field, where it undoes typing.
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z' && state.view === 'questions' && drawer.hidden && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && state.undos.length) { e.preventDefault(); return undo(); }
   if (e.metaKey || e.ctrlKey || e.altKey || !drawer.hidden) return;
   const t = e.target;
   const typing = t.tagName === 'INPUT' && t.type !== 'range';
@@ -1337,10 +1448,14 @@ addEventListener('keydown', (e) => {
         const i = Math.max(0, list.findIndex((r) => r.id === state.sel));
         state.sel = list[Math.max(0, Math.min(list.length - 1, i + step))].id;
         state.selOpen = true;
-      } else state.selB = Math.max(0, Math.min(blockerRows().length - 1, state.selB + step));
-      return renderView();
+      } else {
+        const list = blockerRows();
+        if (list.length) selectBlocker(list[Math.max(0, Math.min(list.length - 1, state.selBi + step))].premise, true);
+        return;
+      }
+      return keepFocus(renderView);
     }
-    if (!isRoutes && k === 'Enter') { const b = blockerRows()[state.selB]; if (b) { done(); jumpTo(b.premise); } }
+    if (!isRoutes && k === 'Enter' && state.selB) { done(); jumpTo(state.selB); }
     return;
   }
 
@@ -1350,6 +1465,7 @@ addEventListener('keydown', (e) => {
   if (k === 'ArrowLeft') { done(); return nav(-1); }
   if (k === 'ArrowRight') { done(); return nav(1); }
   if (k === 'd' && p) { done(); state.def = !state.def; return render(); }
+  if (k === 'z' && state.undos.length) { done(); return undo(); }
   if (k === 'Enter') { done(); return confirmCard(); }
   if (k === ' ') { done(); return dontKnow(); }
   if (m === 'options') {

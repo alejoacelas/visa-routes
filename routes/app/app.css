@@ -5,7 +5,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: calc(var(--head) + 12px); }
+html { scroll-padding-top: calc(var(--head) + 12px); scroll-padding-bottom: 44px; }
 body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 a { color: var(--acc); }
@@ -24,6 +24,7 @@ header { position: sticky; top: 0; z-index: 5; background: rgba(251, 250, 247, .
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tabs button { border: 1px solid var(--line); background: var(--card); padding: 5px 11px; border-radius: 7px; font-size: 13.5px; white-space: nowrap; display: flex; gap: 7px; align-items: baseline; }
 .tabs button .n { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.tabs button:not([aria-selected=true]):hover { background: var(--soft); }
 .tabs button[aria-selected=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
 .tabs button[aria-selected=true] .n { color: #c9c9ce; }
 .tabs button[aria-selected=true] kbd { background: transparent; border-color: #55555a; color: #c9c9ce; }
@@ -53,6 +54,9 @@ h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
 .card .top .hint { font-size: 12.5px; color: var(--mute); text-align: right; }
 .card h2 { font-size: 20px; line-height: 1.3; margin-bottom: 8px; text-wrap: balance; }
 .def-t { font-size: 13px; color: var(--acc); display: inline-flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.def-t:hover, .back:hover, .br-row .said .chg:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the way back to the route or blocker a question was opened from */
+.back { display: flex; width: fit-content; gap: 6px; align-items: center; font-size: 13px; color: var(--acc); margin: -2px 0 8px; }
 .def { font-size: 13.5px; color: #3c3c40; background: var(--soft); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
 .def p { margin: 0 0 8px; }
 .def p:last-child { margin: 0; }
@@ -88,6 +92,7 @@ input.n:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
 input.n.bad { border-color: #a32020; outline-color: #a32020; }
 .field .unit { color: var(--mute); margin-left: -4px; }
 .go { border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: 7px; padding: 5px 11px; font-size: 13.5px; display: inline-flex; gap: 7px; align-items: center; }
+.go:hover { background: #3a3a3e; border-color: #3a3a3e; }
 .go kbd { background: transparent; border-color: #55555a; color: #c9c9ce; }
 input[type=range] { width: 100%; accent-color: var(--acc); margin: 0; }
 .slide { position: relative; margin: 12px 0 4px; padding-bottom: 18px; }
@@ -124,7 +129,10 @@ input[type=range] { width: 100%; accent-color: var(--acc); margin: 0; }
 .legend { display: flex; gap: 12px; font-size: 12px; color: var(--mute); align-items: center; }
 .legend i { display: inline-block; width: 18px; height: 8px; border-radius: 2px; vertical-align: 0; margin-right: 5px; background: var(--acc); }
 .legend i.cov { background: #d5e0f3; }
-.status { font-size: 13px; color: var(--mute); padding: 2px 10px 0; height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status { font-size: 13px; color: var(--mute); padding: 2px 10px 0; height: 22px; display: flex; gap: 12px; align-items: baseline; }
+.status .msg { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status .undo { flex: none; display: inline-flex; gap: 6px; align-items: center; color: var(--mute); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.status .undo:hover { color: var(--ink); }
 .status b { color: var(--ink); font-weight: 600; }
 .board.pv .status b { color: var(--acc); }
 .grp { font-size: 11.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; font-weight: 650; padding: 9px 10px 2px; }
@@ -224,6 +232,8 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 /* ---------- blockers ---------- */
 .br-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 6px 24px; padding: 14px 16px; margin: 0 0 8px; }
 .br-row.sel { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.br-row:not(.sel) .chg kbd { display: none; }
+.br-row:not(.sel):hover { border-top-color: #cfccc4; border-right-color: #cfccc4; border-bottom-color: #cfccc4; }
 .br-row .said { display: grid; gap: 4px; align-content: start; }
 .br-row .said .p { font-weight: 650; font-size: 16px; }
 .br-row .said .a { color: #3c3c40; }
@@ -255,6 +265,7 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 .chg-routes { margin-top: 8px; font-size: 13.5px; color: #3c3c40; }
 .chg-routes summary { cursor: pointer; width: fit-content; }
 .chg-routes summary::marker { color: var(--faint); }
+.chg-routes summary:hover { color: var(--acc); }
 .chg-routes[open] summary { margin-bottom: 5px; }
 .empty { color: var(--mute); padding: 30px 0; }
 
@@ -272,6 +283,7 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 /* room to scroll the cited statement above the sheet */
 body.sheet main { padding-bottom: calc(60vh + 60px); }
 #drawer .ph { padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
+#drawer .ph .x:hover, .marks .clr:hover { color: var(--ink); }
 #drawer .ph .x { float: right; font-size: 13px; color: var(--mute); display: inline-flex; gap: 6px; align-items: center; margin-left: 12px; }
 #drawer .ph .t { font-weight: 650; font-size: 15px; line-height: 1.35; }
 #drawer .ph .m { font-size: 12.5px; color: var(--mute); margin-top: 5px; display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: baseline; }
@@ -322,9 +334,12 @@ body.sheet main { padding-bottom: calc(60vh + 60px); }
 @media (max-width: 560px) {
   .bar, main { padding-left: 14px; padding-right: 14px; }
   .asof { display: none; }
-  .tabs button { padding: 5px 8px; font-size: 13px; gap: 5px; }
-  .tabs button .n { font-size: 12px; }
-  .space { margin-left: 0; }
+  /* a phone: the title and the strip share the first line and the three tabs fit on the second */
+  .bar { gap: 6px 12px; }
+  .space { order: 1; margin-left: auto; }
+  .tabs { order: 2; flex: 1 0 100%; gap: 3px; }
+  .tabs button { padding: 5px 6px; font-size: 12.5px; gap: 4px; }
+  .tabs button .n { font-size: 11.5px; }
   .space .strip i { width: 5px; }
   .card h2 { font-size: 18px; }
   .opt .strip, .cols span:first-child { display: none; }
