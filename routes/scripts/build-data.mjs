@@ -326,8 +326,8 @@ const premises = [
       },
       {
         id: 'bondOnly', label: 'B-visa bond countries', examples: 'such as Bangladesh, Nepal, Ethiopia, Uganda', parts: ['bondOnly'], effect: 'limits',
-        detail: 'State lists 50 countries whose citizens must post a refundable $10,000 to $20,000 bond for a B visa{V42}, $15,000 by default{V43}. Countries that are also on a travel-ban list (such as Nigeria, Venezuela and Tanzania){V44} belong to the ban rows{ours}.',
-        detailSources: src('V42', 'V43', 'V44'),
+        detail: 'Some otherwise eligible applicants must post a refundable bond if directed by the consular officer{V42}. Countries that are also on a travel-ban list (such as Nigeria, Venezuela and Tanzania){V44} belong to the ban rows{ours}.',
+        detailSources: src('V42', 'V44'),
         weight: { value: 0.04, ...judged('The list is mostly low-volume senders of researchers.') },
       },
       {
@@ -555,8 +555,8 @@ const categories = {
     perVisaCost: { usd: 435, parts: 'Visa fee $185{V39} plus the $250 visa integrity fee (law{vif-statute}; collection reports conflict{?}).', basis: 'guidance', sources: src('V39', 'vif-statute') },
     rules: visitorRules('b', 'V28', ['V28', 'V54', 'V27']),
     participants: [
-      banBoth,
-      term('bond', { lose: [lose(nat('bondOnly'), 0.83)] }, 'practitioner', ['V53', 'V42'], 'B visa issuance fell 83% in bond-list countries{V53} after the $10,000 to $20,000 bond began{V42}.'),
+      term('ban', { lose: [...banBoth.lose, lose(nat('bondOnly'), 0)] }, 'law', ['ban-full-list', 'ban-partial-classes', 'V42'],
+        'The model excludes the full-ban and partial-ban groups{ban-full-list,ban-partial-classes}. A refundable bond can prevent some applicants proceeding{V42}. Set the affected share in this route’s applicant settings if known{ours}.'),
       term('issuance', { scale: 0.72 }, 'guidance', ['data-b-refusal', 'V51'], 'State refused 27.8% of B visa applications worldwide in FY2024{data-b-refusal}; by nationality the rate runs from under 10% to over 60%{V51}.'),
       intent,
     ],

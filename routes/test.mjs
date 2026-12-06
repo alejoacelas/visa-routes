@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadModel, evaluate, rankQuestions, rankBlockers, rankAnswers, analyse, mixShares } from './engine.js';
+import { refusalRates, applicantScenario, applyApplicantScenario } from './b-applicants.js';
 import { example } from './example.js';
 import { locate } from './app/locate.js';
 
@@ -453,7 +454,6 @@ check('a sponsor quote opens on a saved page that contains it, or is labelled as
   for (const s of all) if ((s.localFile || '').includes('/sponsors/scans/')) assert.equal(s.localFileIs, 'summary', s.id);
 });
 
-console.log(`\n${checks.length} checks passed`);
 
 check('Cultural Vistas prices each covered stay before applying the budget', () => {
   const cv = (months, cap) => route(evaluate(model, { stayMonths: months, feeBudget: cap }), 'culturalVistas');
@@ -464,3 +464,22 @@ check('Cultural Vistas prices each covered stay before applying the budget', () 
   assert.equal(cv(2, 1874).blocked, true);
   assert.equal(cv(2, 1875).blocked, false);
 });
+
+check('B applicant rates use the remaining applicant mix and bond losses occur only within bond-only participants', () => {
+  const rates = refusalRates(fs.readFileSync(new URL('./data/fy2025-b-refusals.csv', import.meta.url), 'utf8'));
+  assert.equal(rates.size, 199);
+  const scenario = applicantScenario('1 india\n1 Kenya', '83', rates);
+  near(scenario.issuance, 0.54865);
+  const original = loadModel(premisesJson, routesJson);
+  const changed = loadModel(premisesJson, routesJson);
+  applyApplicantScenario(changed, scenario);
+  const ans = { nationality: { banFull: 0.5, bondOnly: 0.5 } };
+  const terms = (m) => route(evaluate(m, ans), 'b1b2').terms;
+  near(terms(changed).find(t => t.id === 'ban').value, 0.085);
+  near(terms(changed).find(t => t.id === 'issuance').value, 0.54865);
+  near(terms(original).find(t => t.id === 'ban').value, 0.5);
+  near(terms(original).find(t => t.id === 'issuance').value, 0.72);
+  assert.throws(() => applicantScenario('1 MONACO', '', rates), /no adjudications/);
+  assert.throws(() => applicantScenario('3 Missing', '', rates), /Unknown reporting/);
+});
+console.log(`\n${checks.length} checks passed`);

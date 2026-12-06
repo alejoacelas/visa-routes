@@ -241,17 +241,6 @@
    "localFile": "visa-options/sources/visitor/tsg-countries-subject-to-visa-bonds.md",
    "origin": "visa-options"
   },
-  "V43": {
-   "id": "V43",
-   "kind": "law",
-   "title": "Federal Register 2026-15726 (DOS visa bond final rule, Aug 3, 2026)",
-   "url": "https://www.federalregister.gov/documents/full_text/html/2026/08/03/2026-15726.html",
-   "quote": "Consular officers are expected to set the bond amount at $15,000, unless the officer has reason to believe the visa applicant's circumstances would render the applicant unable to pay that amount",
-   "claim": "Under the final rule the default bond is $15,000, reduced to $10,000 only if the applicant cannot pay that but is otherwise sufficiently funded.",
-   "checked": "2026-12-05",
-   "localFile": "visa-options/sources/visitor/fr-2026-15726-visa-bond-final-rule.md",
-   "origin": "visa-options"
-  },
   "V44": {
    "id": "V44",
    "kind": "guidance",
@@ -272,17 +261,6 @@
    "claim": "FY2025 adjusted B-visa refusal rates: India 22.04%, Brazil 14.87%, Nigeria 57.00%, Colombia 32.84%, Mexico 21.36%, Argentina 7.47%, Philippines 30.76%, Kenya 68.23%, Pakistan 52.32%, China 20.21% (quote shows the Kenya row; the other rates are rows in the same saved table).",
    "checked": "2026-12-05",
    "localFile": "visa-options/sources/visitor/tsg-refusal-rates-fy25.md",
-   "origin": "visa-options"
-  },
-  "V53": {
-   "id": "V53",
-   "kind": "practitioner",
-   "title": "State Department Makes Visa Bond Pilot Program Permanent (Hunton)",
-   "url": "https://www.hunton.com/business-immigration-insights/state-department-makes-visa-bond-pilot-program-permanent",
-   "quote": "issuance of B visas fell by 83 percent during the first 10 months in the listed countries.",
-   "claim": "The State Department reported that bond-listed countries saw an 83% drop in B visa issuance during the pilot's first 10 months.",
-   "checked": "2026-12-05",
-   "localFile": "visa-options/sources/visitor/hunton-visa-bond-permanent.md",
    "origin": "visa-options"
   },
   "V54": {

@@ -49,7 +49,7 @@ Ticking Visa Waiver countries and anywhere else gives 0.37 / (0.37 + 0.45) = 45%
 - Each rule reads one premise. A hard rule gives factor 0 for the answers it names and carries the quoted rule. A soft rule gives a factor between 0 and 1 and is a judgment.
 - Answered premise: the factor for that answer. Unknown premise: the average factor over the premise's base rates, so premises are treated as independent.
 - A threshold answered as a band is read as equally likely anywhere in the band. When a rule's cut-point falls inside the band, the factor is partial and the engine lists the premise under `needsExact`.
-- Per-visa fees are one more hard rule: blocked if the fee budget is below the route's fees for a six-month stay.
+- Cultural Vistas uses its published sponsor tiers and $60 insurance per started month. For each possible stay, the engine caps the priced months at the category maximum and tests the budget before crediting coverage. It averages over stay lengths within a band. Other J routes still use six-month estimates.
 
 **Value** if it works out:
 
@@ -103,9 +103,9 @@ Every number is marked `judgment` with a reason, or carries source ids. The ones
 - **Intern/Trainee eligibility**: half of the participants without a degree are assumed to be students.
 - **Levels** stand for 0, 15, 50, 85 and 100%.
 - **Nationality weights** when a group is ticked without a level (see Participant mix).
-- **Issuance rates** are worldwide averages: B 0.72, J-1 0.89, TN 0.7.
+- **Issuance rates** default to B 0.72, J-1 0.89 and TN 0.7. The B route accepts counts by nationality for the subset expected to proceed with new applications. It weights State’s FY2025 adjusted refusal rates by those counts.
 - **Base rates for unknown answers** are nearly all judgment: no data describes hosts outside universities.
-- **Fees** are for a six-month stay; J-1 routes without published fees use $3,000.
+- **Six-month fees** remain estimates for J-1 routes other than Cultural Vistas. The generic scholar estimate is $3,000.
 - **Effort weights.**
 
 ## What the sponsor scans say
@@ -131,7 +131,7 @@ The staff and research numbers are still judgments: the tally says how many spon
 - **Blockers are relaxed one at a time.** A route blocked by two answers shows no regain for either; `blocks` still lists it.
 - **Not modelled as routes:** Amideast (Middle East and North Africa participants only), the host becoming a sponsor itself, J-1 Professor, university affiliation, O-1B, cap-subject H-1B, and contacts the organisation already has.
 - **Wage cut-points** ($60,000 and $100,000) come from San Francisco pay for one occupation.
-- **B visa refusals by nationality** run from under 10% to over 60%; the model uses the average plus the bond-country cut.
+- **B visa bonds.** The model excludes any stated share of bond-only participants who cannot proceed, alongside the separate full- and partial-ban groups. With this share unknown, the score assumes everyone in the bond-only group can proceed. It uses no issuance-volume decline as an individual refusal probability.
 - **H-1B legal fees** were not researched and are left out of its cost.
 - **19 statements of fact have no source.** They are marked "no source" where they appear; `node scripts/build-data.mjs --unsourced` lists them. Statements that something is absent ("states no minimum", "publishes no fees") are counted as our findings, since no quote can show an absence.
 - **Intern and Trainee are merged**; degree holders are counted as Trainee-eligible without checking the year of work abroad, and students are not asked about.

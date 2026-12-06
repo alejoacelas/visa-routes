@@ -4,6 +4,7 @@
 import { loadModel, evaluate, analyse, mixShares } from '../engine.js';
 import { example, exampleTitle } from '../example.js';
 import { locate } from './locate.js';
+import { refusalRates, applicantScenario, applyApplicantScenario } from '../b-applicants.js';
 import { readable } from './reader.js';
 
 const STORE = 'visa-routes.v2';
@@ -32,7 +33,17 @@ const tip = (text, ...kids) => h('span', { class: 'tip', tabindex: '0', 'data-ti
 const [premisesJson, routesJson, sourcesJson] = await Promise.all(
   ['premises', 'routes', 'sources'].map((n) => fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json())),
 );
-const model = loadModel(premisesJson, routesJson);
+const rates = refusalRates(await fetch(new URL('../data/fy2025-b-refusals.csv', import.meta.url)).then(r => r.text()));
+let applicantText = '';
+let bondPercent = '';
+function setApplicants(text, bond) {
+  const scenario = applicantScenario(text, bond, rates);
+  model = loadModel(premisesJson, routesJson);
+  applyApplicantScenario(model, scenario);
+  applicantText = text;
+  bondPercent = bond;
+}
+let model = loadModel(premisesJson, routesJson);
 const P = Object.fromEntries(model.premises.map((p) => [p.id, p]));
 // Shares of participants are asked as rough levels, not percentages. Each level stands for one share (premises.json).
 const LEVELS = premisesJson.levels;
@@ -85,7 +96,7 @@ function recompute() {
 const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue, blocked: r.blocked }]));
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current })); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current, applicantText, bondPercent })); } catch { /* storage unavailable */ }
 }
 // Answers saved under the first version of the questions, converted to the current ones. What changed:
 // staff and host pay became choices of a range; "no US site" and "less than 60% of time on site" became
@@ -137,6 +148,7 @@ function load() {
   for (const [id, value] of Object.entries((saved && saved.answers) || {})) {
     try { if (!P[id]) throw new Error('unknown premise'); evaluate(model, { [id]: value }); answers[id] = value; } catch { dropped++; }
   }
+  try { setApplicants(saved?.applicantText || '', saved?.bondPercent || ''); } catch { dropped++; }
   state.answers = answers;
   state.order = ((saved && saved.order) || []).filter((id) => answers[id] !== undefined);
   for (const id of Object.keys(answers)) if (!state.order.includes(id)) state.order.push(id);
@@ -389,6 +401,25 @@ function step(f, what, why, quoted, cls = '') {
 const costWhy = (rule, cost) => [rule.reason, ' ', cited(cost, 'parts')];
 const times = (x) => (x <= 1e-12 ? '×0' : `×${x.toFixed(2)}`);
 
+function applicantForm() {
+  const text = h('textarea', { rows: 3, placeholder: '1 INDIA\n1 KENYA', 'aria-label': 'New B applicants by nationality' }, applicantText);
+  const bond = h('input', { type: 'number', min: '0', max: '100', step: 'any', 'aria-label': 'Bond-country applicants unable to proceed (%)', value: bondPercent });
+  const status = h('p', { role: 'alert' });
+  const form = h('form', { class: 'chain', onkeydown: e => e.stopPropagation(), onsubmit: e => {
+    e.preventDefault();
+    try { setApplicants(text.value, bond.value); } catch (error) { status.textContent = error.message; return; }
+    state.last = { label: 'B applicant assumptions updated', before: snapshot() };
+    recompute(); render();
+  } }, h('h4', null, 'New B visa applicants'),
+    h('p', null, 'Count people who still need and will apply for a new visa after restrictions. Use one count and nationality per line. Leave blank to use the worldwide FY2024 estimate.'),
+    text, h('p', null, h('a', { href: '../data/fy2025-b-refusals.csv', target: '_blank' }, 'Reporting names and FY2025 rates'), ' · ',
+      h('a', { href: 'https://travel.state.gov/content/dam/visas/Statistics/Non-Immigrant-Statistics/RefusalRates/FY25.pdf', target: '_blank' }, 'State Department source')),
+    h('label', null, 'Percent of the bond-only group who cannot proceed because of a required bond ', bond),
+    h('p', null, 'Leave blank if unknown. The score then assumes everyone in the bond-only group can proceed.'),
+    h('button', { type: 'submit' }, 'Apply applicant assumptions'), status);
+  return form;
+}
+
 function routeDetail(r, fresh = true) {
   if (fresh) newNotes();
   const def = DEF[r.id];
@@ -412,6 +443,7 @@ function routeDetail(r, fresh = true) {
           [b.premises.map((id) => premiseLink(id)), tag(b.basis || (isCost ? 'decision' : 'law'), true), def.categories.length > 1 && h('span', { class: 'mute' }, `as ${model.categories[b.category].label}`)],
           isCost ? costWhy(b, c) : cited(b, 'reason'), b);
       })));
+    if (r.id === 'b1b2') out.append(applicantForm());
     return out;
   }
 
@@ -455,6 +487,7 @@ function routeDetail(r, fresh = true) {
     step('', [h('span', null, cited(cost, 'parts'), lone(cost)), tag(cost.basis)], cited(cost, 'reason')));
 
   out.append(chance, covers, fees);
+  if (r.id === 'b1b2') out.append(applicantForm());
   return out;
 }
 
@@ -568,7 +601,7 @@ const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
 // stretched over the routes this question moves, so the difference between answers is plain.
 let shownMemo = { key: null };
 function shownOf(p) {
-  const key = `${p.id}|${JSON.stringify(state.answers)}`;
+  const key = `${p.id}|${JSON.stringify(state.answers)}|${applicantText}|${bondPercent}`;
   if (shownMemo.key === key) return shownMemo;
   const rest = { ...state.answers };
   delete rest[p.id];
@@ -924,14 +957,15 @@ function renderLists() {
           : h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
     }));
   const tools = h('div', { class: 'tools' },
-    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone') }, 'Undo'),
+    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone', false, state.undo.applicantText, state.undo.bondPercent) }, 'Undo'),
     h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle}`),
     state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared', true) }, 'Clear all answers') : null);
   return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
 }
-function replaceAnswers(answers, order, label, keepUndo) {
-  const undo = keepUndo ? { answers: state.answers, order: state.order } : null;
+function replaceAnswers(answers, order, label, keepUndo, text = '', bond = '') {
+  const undo = keepUndo ? { answers: state.answers, order: state.order, applicantText, bondPercent } : null;
   const before = snapshot();
+  setApplicants(text, bond);
   state.answers = answers;
   state.order = [...order];
   recompute();

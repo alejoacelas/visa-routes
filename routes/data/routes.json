@@ -859,58 +859,30 @@
       {
        "share": "nationality.banPartial",
        "weight": 1
+      },
+      {
+       "share": "nationality.bondOnly",
+       "weight": 0
       }
      ],
      "basis": "law",
      "sources": [
       "ban-full-list",
       "ban-partial-classes",
-      "ban-partial-list"
-     ],
-     "reason": "Proclamation 10998 suspends this visa for citizens of the full-ban and partial-ban countries.",
-     "cites": {
-      "reason": [
-       [
-        66,
-        [
-         "ban-full-list"
-        ]
-       ],
-       [
-        93,
-        [
-         "ban-partial-classes",
-         "ban-partial-list"
-        ]
-       ]
-      ]
-     }
-    },
-    {
-     "id": "bond",
-     "label": "Bond-country citizens",
-     "lose": [
-      {
-       "share": "nationality.bondOnly",
-       "weight": 0.83
-      }
-     ],
-     "basis": "practitioner",
-     "sources": [
-      "V53",
       "V42"
      ],
-     "reason": "B visa issuance fell 83% in bond-list countries after the $10,000 to $20,000 bond began.",
+     "reason": "The model excludes the full-ban and partial-ban groups. A refundable bond can prevent some applicants proceeding. Set the affected share in this route’s applicant settings if known.",
      "cites": {
       "reason": [
        [
-        47,
+        55,
         [
-         "V53"
+         "ban-full-list",
+         "ban-partial-classes"
         ]
        ],
        [
-        88,
+        113,
         [
          "V42"
         ]
