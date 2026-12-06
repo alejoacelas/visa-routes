@@ -68,6 +68,7 @@ function resolveVariant(route, catId, categories, ruleSets, meta) {
   });
   return {
     category: catId, categoryLabel: cat.label, base: route.base.p, cost,
+    schedule: (route.perVisaCost || cat.perVisaCost).schedule,
     maxStayMonths: cat.maxStayMonths.value, rules, terms: merge('participants'),
     stayPremise: meta.stayPremise,
   };
@@ -226,7 +227,27 @@ const termVars = (term) => (term.only ? [term.only] : term.onlyAnyOf ? [...term.
 function scoreVariant(model, variant, ans) {
   const { vars } = model;
   const byPremise = new Map();
+  const stayVar = vars[variant.stayPremise];
+  const schedule = variant.schedule;
+  const cuts = schedule ? Array.from({ length: variant.maxStayMonths }, (_, i) => i + 1) : [variant.maxStayMonths];
+  const stays = atoms(stayVar, ans.get(variant.stayPremise), cuts);
+  let cost = variant.cost;
+  let costLabel = 'six-month estimate';
+  let feeRule;
+  if (schedule) {
+    for (const stay of stays) {
+      const months = Math.min(stay.x, variant.maxStayMonths);
+      const [, sponsorFee] = schedule.tiers.find(([limit]) => months <= limit);
+      stay.cost = sponsorFee + schedule.fixed + Math.ceil(months) * schedule.monthly;
+    }
+    cost = stays.reduce((sum, stay) => sum + stay.p * stay.cost, 0);
+    costLabel = typeof ans.get(variant.stayPremise) === 'number' ? 'for the covered stay' : 'average over possible stay lengths';
+  }
   for (const r of variant.rules) {
+    if (schedule && r.id === 'cost') {
+      feeRule = r;
+      continue;
+    }
     if (!byPremise.has(r.premise)) byPremise.set(r.premise, []);
     byPremise.get(r.premise).push(r);
   }
@@ -270,9 +291,35 @@ function scoreVariant(model, variant, ans) {
     }
   }
 
-  const stayVar = vars[variant.stayPremise];
-  const stayCoverage = atoms(stayVar, ans.get(variant.stayPremise), [variant.maxStayMonths])
-    .reduce((acc, at) => acc + at.p * Math.min(1, variant.maxStayMonths / at.x), 0);
+  let stayCoverage = stays.reduce((sum, stay) => sum + stay.p * Math.min(1, variant.maxStayMonths / stay.x), 0);
+  if (feeRule) {
+    const pid = feeRule.premise;
+    const budget = ans.get(pid);
+    const thresholds = [...new Set(stays.map((stay) => stay.cost))];
+    const budgets = atoms(vars[pid], budget, thresholds);
+    let affordable = 0;
+    let affordableCoverage = 0;
+    for (const stay of stays) {
+      const share = budgets.reduce((sum, b) => sum + (b.x >= stay.cost ? b.p : 0), 0);
+      affordable += stay.p * share;
+      affordableCoverage += stay.p * share * Math.min(1, variant.maxStayMonths / stay.x);
+    }
+    const risk = Math.max(0, 1 - affordable);
+    if (risk > EPS) {
+      const min = Math.min(...thresholds).toLocaleString('en-US');
+      const max = Math.max(...thresholds).toLocaleString('en-US');
+      const price = min === max ? '$' + min : '$' + min + '–$' + max;
+      const reason = 'Estimated fees are ' + price + ' per participant across the covered stay lengths.';
+      const rule = { ...feeRule, reason, p: risk };
+      const answered = budget !== undefined;
+      factors.push({ premise: pid, answered, factor: affordable, blockRisk: risk, rules: [rule] });
+      if (answered && affordable < EPS) blockedBy.push({ premise: pid, rule: rule.id, reason, basis: rule.basis, sources: rule.sources });
+      if (risk < 1 - EPS && typeof budget === 'string') needsExact.push(pid);
+      if (risk < 1 - EPS && typeof ans.get(variant.stayPremise) === 'string') needsExact.push(variant.stayPremise);
+    }
+    probability *= affordable;
+    if (affordable > EPS) stayCoverage = affordableCoverage / affordable;
+  }
 
   const frac = (id) => (ans.has(id) ? ans.get(id) : vars[id].mean);
   let participantShare = 1;
@@ -302,7 +349,7 @@ function scoreVariant(model, variant, ans) {
     category: variant.category, categoryLabel: variant.categoryLabel, blocked, blockedBy,
     probability: blocked ? 0 : probability, value, stayCoverage, participantShare,
     expectedValue: blocked ? 0 : probability * value,
-    perVisaCostUsd: variant.cost, maxStayMonths: variant.maxStayMonths, base: variant.base,
+    perVisaCostUsd: cost, costLabel, maxStayMonths: variant.maxStayMonths, base: variant.base,
     factors, terms, needsExact,
     openRisks: factors.filter((f) => !f.answered && f.blockRisk > EPS).map((f) => ({ premise: f.premise, blockRisk: f.blockRisk })),
   };

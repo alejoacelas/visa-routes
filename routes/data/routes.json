@@ -4262,40 +4262,80 @@
    },
    "perVisaCost": {
     "usd": 2415,
-    "parts": "Six months: programme fee $1,400, visa and SEVIS fees $405, insurance $60 a month, integrity fee $250.",
+    "schedule": {
+     "tiers": [
+      [
+       3,
+       1100
+      ],
+      [
+       6,
+       1400
+      ],
+      [
+       12,
+       1700
+      ],
+      [
+       24,
+       2100
+      ],
+      [
+       36,
+       2500
+      ],
+      [
+       48,
+       2900
+      ],
+      [
+       60,
+       3300
+      ]
+     ],
+     "monthly": 60,
+     "fixed": 655
+    },
+    "parts": "Programme fees rise from $1,100 for up to three months to $3,300 for up to five years. Basic insurance costs $60 per month. The estimate counts each started month, adds $405 for the visa and SEVIS fees, and includes the statutory $250 integrity fee, whose collection is uncertain.",
     "basis": "sponsor",
     "sources": [
      "cv-fees",
+     "cv-ins",
      "V39",
      "sevis-fee",
-     "cv-ins",
      "vif-statute"
     ],
     "cites": {
      "parts": [
       [
-       33,
+       86,
        [
         "cv-fees"
        ]
       ],
       [
-       59,
+       123,
+       [
+        "cv-ins"
+       ]
+      ],
+      [
+       202,
        [
         "V39",
         "sevis-fee"
        ]
       ],
       [
-       82,
+       249,
        [
-        "cv-ins"
+        "vif-statute"
        ]
       ],
       [
-       102,
+       280,
        [
-        "vif-statute"
+        "?"
        ]
       ]
      ]

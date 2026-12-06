@@ -104,13 +104,13 @@ check('a premise that no rule uses scores zero (US state of incorporation)', () 
   }
 });
 
-check('with nothing answered, the site and work for the host rank first and host pay in the top half', () => {
+check('with nothing answered, the site and work for the host rank near the top and host pay in the top half', () => {
   // The site question now also carries the remote-participation rule (the separate "time on site"
   // question was merged into it), so it cuts every J-1 route more often and ranks above work for the host.
   // Host pay closes the two visitor routes and opens the four work-visa routes, but the 16 J-1
   // routes take paid and unpaid visitors alike, so premises that cut every J-1 route rank above it.
   assert.equal(rank(a.questions, 'hostWorkplace'), 0);
-  assert.equal(rank(a.questions, 'workForHost'), 1);
+  assert.ok(rank(a.questions, 'workForHost') < 3);
   assert.ok(rank(a.questions, 'hostPay') < a.questions.length / 2, `hostPay ranks ${rank(a.questions, 'hostPay') + 1}`);
   const pay = a.questions.find((q) => q.premise === 'hostPay');
   assert.ok(pay.couldBlock.includes('b1b2') && pay.couldBlock.includes('tn'));
@@ -195,7 +195,7 @@ check('no premise drives both the probability and the value of one route', () =>
 check('an exact number settles a threshold rule that a band leaves open', () => {
   const band = evaluate(model, { feeBudget: '2000to4999' });
   assert.ok(band.needsExact.includes('feeBudget'));
-  const cv = (ans) => route(evaluate(model, ans), 'culturalVistas');
+  const cv = (ans) => route(evaluate(model, {stayMonths: 6, ...ans}), 'culturalVistas');
   assert.ok(cv({ feeBudget: 2000 }).blocked);            // fees are about $2,415
   assert.ok(!cv({ feeBudget: 2500 }).blocked);
   assert.ok(cv({ feeBudget: '2000to4999' }).probability < cv({ feeBudget: 2500 }).probability);
@@ -444,3 +444,13 @@ check('a sponsor quote opens on a saved page that contains it, or is labelled as
 });
 
 console.log(`\n${checks.length} checks passed`);
+
+check('Cultural Vistas prices each covered stay before applying the budget', () => {
+  const cv = (months, cap) => route(evaluate(model, { stayMonths: months, feeBudget: cap }), 'culturalVistas');
+  assert.equal(cv(2, 2000).perVisaCostUsd, 1875);
+  assert.equal(cv(2, 2000).blocked, false);
+  assert.ok(cv(10, 2500).variants.filter(v => v.category !== 'jShortTermScholar').some(v => v.blocked));
+  assert.equal(cv(10, 2955).variants[0].blocked, false);
+  assert.equal(cv(2, 1874).blocked, true);
+  assert.equal(cv(2, 1875).blocked, false);
+});

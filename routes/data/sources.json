@@ -50,6 +50,10 @@
    "statement": "No petition or sponsor: the host writes a job letter"
   },
   {
+   "where": "routes/culturalVistas/perVisaCost.parts",
+   "statement": "whose collection is uncertain"
+  },
+  {
    "where": "routes/irex/base.reason",
    "statement": "and Specialist appears only on its 2026 hub page"
   },

@@ -451,7 +451,7 @@ function routeDetail(r, fresh = true) {
   );
 
   const fees = h('div', { class: 'chain' },
-    h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, 'a person, for a six-month stay')),
+    h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, `a person · ${r.costLabel}`)),
     step('', [h('span', null, cited(cost, 'parts'), lone(cost)), tag(cost.basis)], cited(cost, 'reason')));
 
   out.append(chance, covers, fees);
