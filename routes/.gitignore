@@ -1,3 +1,4 @@
 # Rows about individual people stay out of the public mirror.
 /sevis/hosts/placements.csv.gz
 /datasets/affiliations/candidate-visitors.csv
+/datasets/affiliations/precision-check.csv
