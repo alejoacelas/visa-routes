@@ -36,7 +36,7 @@ One question at a time on the left, the whole route space on the right, and two 
 | Answered | Each answer in one line, with the number of routes it removes. An answer left unknown keeps its bar, so the user sees which unknown is worth finding out. Click to change. |
 | Route board | All routes, most promising first and removed routes last. After an answer the rows slide to their new places; a preview moves the bars and leaves the rows where they are. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points, and one line above sums it up. |
 | Undo, beside that line | Takes back the last change (an answer, the example, or clearing all answers) and returns the card to the question it was on. It sits where the change is announced; each press goes one change further back. |
-| A board row, opened | The chain behind the numbers (see Route detail). The board scrolls just enough to show it. |
+| A board row, opened | The chain behind the numbers (see Route detail). The board scrolls only when the row is low on it, and then just enough for the detail to fill most of the board. |
 
 ## Routes view: the plan
 

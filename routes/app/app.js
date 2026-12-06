@@ -628,12 +628,15 @@ function toggleRoute(id) {
   const opening = !state.open.has(id);
   if (opening) state.open.add(id); else state.open.delete(id);
   paintBoard(true);
-  if (opening) reveal(rows.get(id)); // a row low on the board would otherwise open out of sight
+  // A row low on the board would otherwise open out of sight. Showing the detail over most of the
+  // board is enough: a row near the top stays where it is, with the board's heading above it.
+  if (opening) reveal(rows.get(id), true, 0.6);
 }
 // Scrolls as little as needed to bring `el` into sight: all of it when it fits, otherwise from its
 // top. It scrolls the panel that holds `el` when that panel scrolls by itself, and the page when not.
-// On the page, the part in sight is what lies between the header and the key bar.
-function reveal(el, smooth = true) {
+// On the page, the part in sight is what lies between the header and the key bar. `enough` is the
+// share of that part which suffices for something taller than it.
+function reveal(el, smooth = true, enough = 1) {
   let box = el.parentElement;
   while (box && box !== document.body && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
   const page = !box || box === document.body;
@@ -641,7 +644,8 @@ function reveal(el, smooth = true) {
   const top = page ? $('header').getBoundingClientRect().bottom + 10 : box.getBoundingClientRect().top + 6;
   const bottom = page ? (keys.offsetHeight ? keys.getBoundingClientRect().top : innerHeight) - 10 : box.getBoundingClientRect().bottom - 6;
   const r = el.getBoundingClientRect();
-  const dy = r.top < top ? r.top - top : r.bottom > bottom ? Math.min(r.top - top, r.bottom - bottom) : 0;
+  const need = Math.min(r.height, (bottom - top) * enough);
+  const dy = r.top < top ? r.top - top : r.top + need > bottom ? Math.min(r.top - top, r.top + need - bottom) : 0;
   if (Math.abs(dy) > 1) (page ? window : box).scrollBy({ top: dy, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
 }
 
