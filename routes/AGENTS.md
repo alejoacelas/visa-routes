@@ -59,9 +59,3 @@ Document every link in the chain: the source, or the reason it is weighted the w
 Separate pages, each with its own layout:
 - the routes that survive;
 - the constraints the organisation stated that remove the most options.
-
-## Public mirror
-
-This folder is public: every push to `main` copies it, with its history, to https://github.com/alejoacelas/visa-routes (listed in `.github/mirrors.txt`), so that people outside can follow the work. Commit and push finished work promptly so the public copy stays current.
-
-Because it is public, nothing in this folder may contain a specific organisation's non-public plans or circumstances, private contacts, or rows about individual people. Those stay in the sibling folders (`../visa-options/`, `../brief.html`), which are not mirrored. Keep `README.md` describing what the folder holds.
