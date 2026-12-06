@@ -1,0 +1,27 @@
+== LCA_Disclosure_Data_FY2020_Q1.xlsx
+  rows DOL 112,017  HF 112,017
+  worker positions DOL 163,530  HF 163,530
+  distinct FEIN DOL 0  HF 0
+  visa_class x status cells that differ: {('H-1B1 Singapore', 'CERTIFIED - WITHDRAWN'): (7, 0), ('H-1B', 'CERTIFIED-WITHDRAWN'): (0, 5147), ('H-1B1 Chile', 'CERTIFIED - WITHDRAWN'): (11, 0), ('E-3 Australian', 'CERTIFIED - WITHDRAWN'): (96, 0), ('H-1B', 'CERTIFIED - WITHDRAWN'): (5147, 0), ('H-1B1 Singapore', 'CERTIFIED-WITHDRAWN'): (0, 7), ('H-1B1 Chile', 'CERTIFIED-WITHDRAWN'): (0, 11), ('E-3 Australian', 'CERTIFIED-WITHDRAWN'): (0, 96)}
+    E-3 Australian: DOL 3,104
+    H-1B: DOL 108,338
+    H-1B1 Chile: DOL 299
+    H-1B1 Singapore: DOL 276
+== LCA_Disclosure_Data_FY2023_Q2.xlsx
+  rows DOL 231,544  HF 231,544
+  worker positions DOL 496,525  HF 496,525
+  distinct FEIN DOL 0  HF 0
+  visa_class x status cells that differ: {('H-1B1 Singapore', 'CERTIFIED - WITHDRAWN'): (58, 0), ('H-1B', 'CERTIFIED-WITHDRAWN'): (0, 15769), ('H-1B1 Chile', 'CERTIFIED - WITHDRAWN'): (64, 0), ('E-3 Australian', 'CERTIFIED - WITHDRAWN'): (341, 0), ('H-1B', 'CERTIFIED - WITHDRAWN'): (15769, 0), ('H-1B1 Singapore', 'CERTIFIED-WITHDRAWN'): (0, 58), ('H-1B1 Chile', 'CERTIFIED-WITHDRAWN'): (0, 64), ('E-3 Australian', 'CERTIFIED-WITHDRAWN'): (0, 341)}
+    E-3 Australian: DOL 5,000
+    H-1B: DOL 224,671
+    H-1B1 Chile: DOL 1,116
+    H-1B1 Singapore: DOL 757
+== LCA_Disclosure_Data_FY2026_Q1.xlsx
+  rows DOL 82,477  HF 82,477
+  worker positions DOL 171,535  HF 171,535
+  distinct FEIN DOL 17,153  HF 17,153
+  visa_class x status cells that differ: {('H-1B1 Singapore', 'CERTIFIED - WITHDRAWN'): (33, 0), ('H-1B', 'CERTIFIED-WITHDRAWN'): (0, 6434), ('H-1B1 Chile', 'CERTIFIED - WITHDRAWN'): (23, 0), ('E-3 Australian', 'CERTIFIED - WITHDRAWN'): (172, 0), ('H-1B', 'CERTIFIED - WITHDRAWN'): (6434, 0), ('H-1B1 Singapore', 'CERTIFIED-WITHDRAWN'): (0, 33), ('H-1B1 Chile', 'CERTIFIED-WITHDRAWN'): (0, 23), ('E-3 Australian', 'CERTIFIED-WITHDRAWN'): (0, 172)}
+    E-3 Australian: DOL 2,404
+    H-1B: DOL 79,253
+    H-1B1 Chile: DOL 452
+    H-1B1 Singapore: DOL 368

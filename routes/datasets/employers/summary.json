@@ -1,0 +1,467 @@
+{
+ "rows": 642152,
+ "rows_with_hub": 426789,
+ "rows_with_lca": 482439,
+ "rows_with_both": 267078,
+ "all_employers_initial": {
+  "FY2019-26": {
+   "appr": 1003554,
+   "den": 76705,
+   "den_rate": 0.071
+  },
+  "FY2021-26": {
+   "appr": 749496,
+   "den": 23005,
+   "den_rate": 0.0298
+  }
+ },
+ "all_employers_by_initial_volume": [
+  {
+   "initial_petitions_FY2019_26": "1-10",
+   "years": "FY2019-26",
+   "employers": 129092,
+   "appr": 228827,
+   "den": 19359,
+   "den_rate": 0.078
+  },
+  {
+   "initial_petitions_FY2019_26": "1-10",
+   "years": "FY2021-26",
+   "employers": 129092,
+   "appr": 170600,
+   "den": 7692,
+   "den_rate": 0.0431
+  },
+  {
+   "initial_petitions_FY2019_26": "11-100",
+   "years": "FY2019-26",
+   "employers": 11033,
+   "appr": 287462,
+   "den": 26416,
+   "den_rate": 0.0842
+  },
+  {
+   "initial_petitions_FY2019_26": "11-100",
+   "years": "FY2021-26",
+   "employers": 11033,
+   "appr": 220246,
+   "den": 8801,
+   "den_rate": 0.0384
+  },
+  {
+   "initial_petitions_FY2019_26": "over_100",
+   "years": "FY2019-26",
+   "employers": 1103,
+   "appr": 487265,
+   "den": 30930,
+   "den_rate": 0.0597
+  },
+  {
+   "initial_petitions_FY2019_26": "over_100",
+   "years": "FY2021-26",
+   "employers": 1103,
+   "appr": 358650,
+   "den": 6512,
+   "den_rate": 0.0178
+  }
+ ],
+ "excluded_from_size_bands": {
+  "470049123": "Board of Regents of the University of Nebraska (state university)",
+  "826000945": "University of Idaho (state university)",
+  "640744716": "Vicksburg Warren School District (public school district)",
+  "876000053": "Weber School District; FEIN matches an unrelated union"
+ },
+ "matched_by_band": [
+  {
+   "band": "b_under_100k",
+   "years": "FY2019-26",
+   "init_appr": 140,
+   "init_den": 32,
+   "den_rate": 0.186,
+   "employers_with_initial": 91,
+   "employers_with_any_initial_denial": 25,
+   "share_c3": 0.98
+  },
+  {
+   "band": "b_under_100k",
+   "years": "FY2021-26",
+   "init_appr": 122,
+   "init_den": 23,
+   "den_rate": 0.1586,
+   "employers_with_initial": 70,
+   "employers_with_any_initial_denial": 17,
+   "share_c3": 0.991
+  },
+  {
+   "band": "c_100k_500k",
+   "years": "FY2019-26",
+   "init_appr": 363,
+   "init_den": 47,
+   "den_rate": 0.1146,
+   "employers_with_initial": 244,
+   "employers_with_any_initial_denial": 41,
+   "share_c3": 0.96
+  },
+  {
+   "band": "c_100k_500k",
+   "years": "FY2021-26",
+   "init_appr": 325,
+   "init_den": 30,
+   "den_rate": 0.0845,
+   "employers_with_initial": 209,
+   "employers_with_any_initial_denial": 26,
+   "share_c3": 0.96
+  },
+  {
+   "band": "d_500k_1m",
+   "years": "FY2019-26",
+   "init_appr": 306,
+   "init_den": 41,
+   "den_rate": 0.1182,
+   "employers_with_initial": 227,
+   "employers_with_any_initial_denial": 37,
+   "share_c3": 0.963
+  },
+  {
+   "band": "d_500k_1m",
+   "years": "FY2021-26",
+   "init_appr": 235,
+   "init_den": 30,
+   "den_rate": 0.1132,
+   "employers_with_initial": 187,
+   "employers_with_any_initial_denial": 26,
+   "share_c3": 0.967
+  },
+  {
+   "band": "e_1m_5m",
+   "years": "FY2019-26",
+   "init_appr": 2682,
+   "init_den": 145,
+   "den_rate": 0.0513,
+   "employers_with_initial": 968,
+   "employers_with_any_initial_denial": 112,
+   "share_c3": 0.962
+  },
+  {
+   "band": "e_1m_5m",
+   "years": "FY2021-26",
+   "init_appr": 2377,
+   "init_den": 109,
+   "den_rate": 0.0438,
+   "employers_with_initial": 838,
+   "employers_with_any_initial_denial": 83,
+   "share_c3": 0.963
+  },
+  {
+   "band": "f_5m_50m",
+   "years": "FY2019-26",
+   "init_appr": 6768,
+   "init_den": 363,
+   "den_rate": 0.0509,
+   "employers_with_initial": 2320,
+   "employers_with_any_initial_denial": 299,
+   "share_c3": 0.942
+  },
+  {
+   "band": "f_5m_50m",
+   "years": "FY2021-26",
+   "init_appr": 5704,
+   "init_den": 262,
+   "den_rate": 0.0439,
+   "employers_with_initial": 2018,
+   "employers_with_any_initial_denial": 213,
+   "share_c3": 0.943
+  },
+  {
+   "band": "g_50m_plus",
+   "years": "FY2019-26",
+   "init_appr": 62423,
+   "init_den": 1049,
+   "den_rate": 0.0165,
+   "employers_with_initial": 2652,
+   "employers_with_any_initial_denial": 503,
+   "share_c3": 0.962
+  },
+  {
+   "band": "g_50m_plus",
+   "years": "FY2021-26",
+   "init_appr": 50658,
+   "init_den": 752,
+   "den_rate": 0.0146,
+   "employers_with_initial": 2448,
+   "employers_with_any_initial_denial": 376,
+   "share_c3": 0.962
+  },
+  {
+   "band": "z_no_income_data",
+   "years": "FY2019-26",
+   "init_appr": 18744,
+   "init_den": 274,
+   "den_rate": 0.0144,
+   "employers_with_initial": 631,
+   "employers_with_any_initial_denial": 130,
+   "share_c3": 0.958
+  },
+  {
+   "band": "z_no_income_data",
+   "years": "FY2021-26",
+   "init_appr": 15073,
+   "init_den": 208,
+   "den_rate": 0.0136,
+   "employers_with_initial": 597,
+   "employers_with_any_initial_denial": 116,
+   "share_c3": 0.961
+  },
+  {
+   "band": "s_income_and_assets_under_500k",
+   "years": "FY2019-26",
+   "init_appr": 396,
+   "init_den": 66,
+   "den_rate": 0.1429,
+   "employers_with_initial": 258,
+   "employers_with_any_initial_denial": 53,
+   "share_c3": 0.977
+  },
+  {
+   "band": "s_income_and_assets_under_500k",
+   "years": "FY2021-26",
+   "init_appr": 359,
+   "init_den": 45,
+   "den_rate": 0.1114,
+   "employers_with_initial": 221,
+   "employers_with_any_initial_denial": 35,
+   "share_c3": 0.983
+  }
+ ],
+ "small_band_lca_filers_by_year": {
+  "2019": {
+   "b_under_100k": {
+    "h1b": 27,
+    "e3": 4,
+    "h1b1": 1,
+    "any": 32
+   },
+   "c_100k_500k": {
+    "h1b": 54,
+    "e3": 6,
+    "h1b1": 3,
+    "any": 62
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 55,
+    "e3": 7,
+    "h1b1": 3,
+    "any": 65
+   },
+   "z_no_income_data": {
+    "h1b": 206,
+    "e3": 41,
+    "h1b1": 6,
+    "any": 239
+   }
+  },
+  "2020": {
+   "b_under_100k": {
+    "h1b": 21,
+    "e3": 2,
+    "h1b1": 2,
+    "any": 25
+   },
+   "c_100k_500k": {
+    "h1b": 60,
+    "e3": 8,
+    "h1b1": 3,
+    "any": 71
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 54,
+    "e3": 9,
+    "h1b1": 5,
+    "any": 68
+   },
+   "z_no_income_data": {
+    "h1b": 180,
+    "e3": 25,
+    "h1b1": 6,
+    "any": 200
+   }
+  },
+  "2021": {
+   "b_under_100k": {
+    "h1b": 11,
+    "e3": 0,
+    "h1b1": 3,
+    "any": 14
+   },
+   "c_100k_500k": {
+    "h1b": 53,
+    "e3": 10,
+    "h1b1": 4,
+    "any": 66
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 44,
+    "e3": 8,
+    "h1b1": 6,
+    "any": 58
+   },
+   "z_no_income_data": {
+    "h1b": 192,
+    "e3": 36,
+    "h1b1": 6,
+    "any": 218
+   }
+  },
+  "2022": {
+   "b_under_100k": {
+    "h1b": 26,
+    "e3": 3,
+    "h1b1": 2,
+    "any": 30
+   },
+   "c_100k_500k": {
+    "h1b": 58,
+    "e3": 9,
+    "h1b1": 2,
+    "any": 68
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 63,
+    "e3": 9,
+    "h1b1": 3,
+    "any": 74
+   },
+   "z_no_income_data": {
+    "h1b": 249,
+    "e3": 33,
+    "h1b1": 10,
+    "any": 275
+   }
+  },
+  "2023": {
+   "b_under_100k": {
+    "h1b": 22,
+    "e3": 0,
+    "h1b1": 0,
+    "any": 22
+   },
+   "c_100k_500k": {
+    "h1b": 71,
+    "e3": 9,
+    "h1b1": 6,
+    "any": 84
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 72,
+    "e3": 7,
+    "h1b1": 3,
+    "any": 81
+   },
+   "z_no_income_data": {
+    "h1b": 239,
+    "e3": 36,
+    "h1b1": 12,
+    "any": 268
+   }
+  },
+  "2024": {
+   "b_under_100k": {
+    "h1b": 33,
+    "e3": 1,
+    "h1b1": 0,
+    "any": 34
+   },
+   "c_100k_500k": {
+    "h1b": 83,
+    "e3": 12,
+    "h1b1": 6,
+    "any": 101
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 94,
+    "e3": 7,
+    "h1b1": 4,
+    "any": 105
+   },
+   "z_no_income_data": {
+    "h1b": 348,
+    "e3": 42,
+    "h1b1": 13,
+    "any": 378
+   }
+  },
+  "2025": {
+   "b_under_100k": {
+    "h1b": 45,
+    "e3": 2,
+    "h1b1": 1,
+    "any": 47
+   },
+   "c_100k_500k": {
+    "h1b": 130,
+    "e3": 13,
+    "h1b1": 7,
+    "any": 150
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 140,
+    "e3": 12,
+    "h1b1": 6,
+    "any": 158
+   },
+   "z_no_income_data": {
+    "h1b": 490,
+    "e3": 42,
+    "h1b1": 13,
+    "any": 517
+   }
+  },
+  "2026": {
+   "b_under_100k": {
+    "h1b": 37,
+    "e3": 0,
+    "h1b1": 1,
+    "any": 38
+   },
+   "c_100k_500k": {
+    "h1b": 89,
+    "e3": 11,
+    "h1b1": 5,
+    "any": 104
+   },
+   "s_income_and_assets_under_500k": {
+    "h1b": 101,
+    "e3": 8,
+    "h1b1": 3,
+    "any": 112
+   },
+   "z_no_income_data": {
+    "h1b": 447,
+    "e3": 42,
+    "h1b1": 11,
+    "any": 473
+   }
+  }
+ },
+ "matched_rows_by_method": {
+  "": 599693,
+  "ein_exact": 32521,
+  "name_zip_ein4": 2927,
+  "name_zip": 2665,
+  "ein4_zip_fuzzy90": 2084,
+  "ein_exact_name_differs": 818,
+  "name_state_ein4": 657,
+  "name_state": 636,
+  "sortname_ein4": 151
+ },
+ "matched_employers_by_method": {
+  "ein_exact": 7816,
+  "name_zip_ein4": 1451,
+  "name_zip": 1005,
+  "ein4_zip_fuzzy90": 864,
+  "name_state_ein4": 384,
+  "name_state": 357,
+  "sortname_ein4": 44
+ },
+ "higher_ed_pw_rows": 1574
+}
