@@ -88,8 +88,18 @@ function normalise(model, answers = {}) {
   return out;
 }
 
+// An answer may also be a list of possible answers ("one of these, not the others").
+// A list of shares is taken as their mean; a list of options keeps the base rates among them.
 function checkAnswer(v, a) {
   const bad = () => { throw new Error(`Invalid answer for ${v.id}: ${JSON.stringify(a)}`); };
+  if (Array.isArray(a)) {
+    if (!a.length) bad();
+    const list = a.map((x) => checkAnswer(v, x));
+    if (list.length === 1) return list[0];
+    if (v.type === 'fraction') return list.reduce((s, x) => s + x, 0) / list.length;
+    if (v.type === 'threshold' && list.some((x) => typeof x === 'number')) bad();
+    return [...new Set(list)];
+  }
   if (v.type === 'fraction') { if (typeof a !== 'number' || a < 0 || a > 1) bad(); }
   else if (v.type === 'threshold') {
     if (typeof a === 'number') { if (!bandOf(v, a)) bad(); }
@@ -106,6 +116,14 @@ const bandOf = (v, x) => v.bands.find((b) => x >= b.lo && x < b.hi);
 // rule threshold falls on a boundary. Fraction: its answer, or its base-rate mean.
 function atoms(v, a, cuts = []) {
   if (v.type === 'fraction') return [{ x: a === undefined ? v.mean : a, p: 1 }];
+  if (Array.isArray(a)) {
+    const list = v.type === 'threshold' ? v.bands.filter((b) => a.includes(b.id)).map((b) => b.id) : a;
+    const w = list.map((id) => v.dist[id] || 0);
+    const total = w.reduce((s, x) => s + x, 0);
+    const share = list.map((id, i) => (total > 0 ? w[i] / total : 1 / list.length));
+    if (v.type !== 'threshold') return list.map((x, i) => ({ x, p: share[i] }));
+    return list.flatMap((id, i) => atoms(v, id, cuts).map((at) => ({ ...at, p: at.p * share[i] })));
+  }
   if (v.type !== 'threshold') {
     if (a !== undefined) return [{ x: a, p: 1 }];
     return Object.entries(v.dist).map(([x, p]) => ({ x, p }));
@@ -287,6 +305,7 @@ function answerDistribution(v) {
 }
 
 function answerLabel(v, answer) {
+  if (Array.isArray(answer)) return answer.map((x) => answerLabel(v, x)).join(' or ');
   if (v.type === 'fraction') return `${Math.round(answer * 100)}%`;
   const list = v.type === 'threshold' ? v.bands : v.values;
   return list.find((x) => x.id === answer).label;

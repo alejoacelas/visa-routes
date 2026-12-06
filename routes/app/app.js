@@ -60,6 +60,7 @@ const TOP_SCORE = analyse(model, {}).questions[0].score;
 // ---------- state ----------
 
 const state = {
+  marks: null,      // answers ticked as possible on the current question, or null before the card is drawn
   answers: {},      // premise id -> value, 'unknown', or { part: value | 'unknown' }
   order: [],        // premise ids in the order they were answered
   current: null,    // the question in the card; null when none is left
@@ -132,6 +133,7 @@ const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
 function answerText(p, a = state.answers[p.id]) {
   if (a === undefined) return 'not answered';
   if (a === 'unknown') return 'Skipped';
+  if (Array.isArray(a)) return a.map((x) => answerText(p, x)).join(' or ');
   if (p.type === 'fraction') return levelOf(a).label;
   if (p.type === 'threshold') {
     if (typeof a === 'number') return UNIT[p.unit](a);
@@ -312,7 +314,7 @@ function renderKeys() {
   if (state.view === 'questions') {
     const m = mode();
     items = [
-      m === 'options' && k('1–9', 'answer'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
+      m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
       m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'multi' && k('1–4', 'set level'),
       m === 'exact' && k('0–9', 'type a number'),
       k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
@@ -541,7 +543,7 @@ function advance() {
   state.current = openQs.length ? openQs[0].premise : null;
   resetCard();
 }
-function resetCard() { state.step = 'choose'; state.hi = -1; state.def = false; state.part = 0; state.preview = null; }
+function resetCard() { state.marks = null; state.step = 'choose'; state.hi = -1; state.def = false; state.part = 0; state.preview = null; }
 function ask(pid, partId) {
   state.current = pid;
   resetCard();
@@ -575,6 +577,7 @@ function confirmCard() {
   if (m === 'done') return go('routes');
   if (m === 'options') {
     const opts = optionsOf(p);
+    if (state.marks && state.marks.length) return commit(p.id, marksValue(p), { askExact: false });
     if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : optVal(p, opts[state.hi]));
     if (state.answers[p.id] !== undefined) { advance(); render(); }
     return;
@@ -638,15 +641,35 @@ function definition(p) {
     chips(p.detailSources));
 }
 
+// Marking several answers says "one of these, not the others". Marks are option ids.
+const idOf = (p, x) => (typeof x === 'number' ? (p.type === 'fraction' ? levelOf(x).id : bandOf(p, x).id) : x);
+function marksOf(p) {
+  if (state.marks === null) { const a = state.answers[p.id]; state.marks = Array.isArray(a) ? a.map((x) => idOf(p, x)) : []; }
+  return state.marks;
+}
+function marksValue(p) {
+  const opts = optionsOf(p);
+  const list = state.marks.map((id) => optVal(p, opts.find((o) => o.id === id)));
+  return list.length === 1 ? list[0] : list;
+}
+function toggleMark(p, id) {
+  const marks = marksOf(p);
+  state.marks = marks.includes(id) ? marks.filter((x) => x !== id) : optionsOf(p).map((o) => o.id).filter((x) => x === id || marks.includes(x));
+  state.preview = state.marks.length ? { ...state.answers, [p.id]: marksValue(p) } : null;
+  render();
+}
 function optionsControl(p, a) {
   const opts = optionsOf(p);
-  const stored = typeof a === 'number' ? (p.type === 'fraction' ? levelOf(a).id : bandOf(p, a).id) : a;
+  const marks = marksOf(p);
+  const stored = Array.isArray(a) ? null : idOf(p, a);
   const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, opts.map((o, i) => {
     const eff = effectOf({ ...state.answers, [p.id]: optVal(p, o) });
     const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
     return h('button', {
-      class: `opt${stored === o.id ? ' on' : ''}${state.hi === i ? ' hi' : ''}`, onclick: () => commit(p.id, optVal(p, o)), onpointermove: (e) => pointerMoved(e) && setHi(i),
-    }, kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
+      class: `opt${stored === o.id || (Array.isArray(a) && !marks.length && a.map((x) => idOf(p, x)).includes(o.id)) ? ' on' : ''}${marks.includes(o.id) ? ' mk' : ''}${state.hi === i ? ' hi' : ''}`,
+      onclick: () => (marks.length ? toggleMark(p, o.id) : commit(p.id, optVal(p, o))), onpointermove: (e) => pointerMoved(e) && setHi(i),
+    }, h('span', { class: 'tk', role: 'checkbox', 'aria-checked': String(marks.includes(o.id)), title: 'Mark as possible (shift + number)', onclick: (e) => { e.stopPropagation(); toggleMark(p, o.id); } }),
+    kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
     h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
       eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
     );
@@ -655,7 +678,13 @@ function optionsControl(p, a) {
     kbd('space'), h('span', null, 'Skip for now')));
 
   const out = [h('div', { class: 'cols' }, h('span', null, 'routes if so, best to worst')), list];
-  if (p.type === 'threshold' && stored && stored !== 'unknown') {
+  if (marks.length) {
+    out.push(h('div', { class: 'marks' },
+      h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
+      h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')),
+      h('button', { class: 'clr', onclick: () => { state.marks = []; state.preview = null; render(); } }, 'Clear')));
+  } else if (!Array.isArray(a)) out.push(h('p', { class: 'mhint' }, 'Not sure? Tick every answer that could be true.'));
+  if (p.type === 'threshold' && typeof stored === 'string' && stored !== 'unknown') {
     const settles = exactMatters(p, stored);
     if (settles.length || typeof a === 'number') {
       const input = h('input', { class: `n`, inputmode: 'decimal', autocomplete: 'off', id: 'exact', value: typeof a === 'number' ? String(a) : '',
@@ -984,6 +1013,9 @@ addEventListener('keydown', (e) => {
   if (k === ' ') { done(); return dontKnow(); }
   if (m === 'options') {
     const opts = optionsOf(p);
+    if (e.shiftKey && /^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= opts.length) { done(); return toggleMark(p, opts[Number(e.code.slice(5)) - 1].id); }
+    if (k === 'x' && state.hi >= 0 && state.hi < opts.length) { done(); return toggleMark(p, opts[state.hi].id); }
+    if (/^[1-9]$/.test(k) && marksOf(p).length && Number(k) <= opts.length) { done(); return toggleMark(p, opts[Number(k) - 1].id); }
     if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, optVal(p, opts[Number(k) - 1])); }
     if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1)); }
     if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1)); }
