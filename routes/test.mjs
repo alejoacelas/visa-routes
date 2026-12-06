@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadModel, evaluate, rankQuestions, rankBlockers, analyse } from './engine.js';
+import { example } from './example.js';
 
 const load = (name) => JSON.parse(fs.readFileSync(new URL(`./data/${name}`, import.meta.url), 'utf8'));
 const premisesJson = load('premises.json');
@@ -15,17 +16,7 @@ const model = loadModel(premisesJson, routesJson);
 // (a) Nothing answered.
 const unknown = {};
 
-// (b) A small nonprofit in San Francisco: no staff, 501(c)(3) pending, participants pay
-// their own way and stay about six months, mixed nationalities.
-export const example = {
-  hostForm: 'nonprofitPending',
-  hostStaff: 0,
-  hostPay: 0,
-  stayMonths: 6,
-  outsideFunding: 0,
-  nationality: { banFull: 0, banPartial: 0.05, bondOnly: 0.1, vwp: 0.5, tn: 0.1, e3: 0.05, h1b1: 0.03, skillsList: 0.2 },
-};
-
+// (b) The example case, shared with the interface (app/), which can load it.
 const pct = (x) => `${(100 * x).toFixed(1).padStart(5)}%`;
 const pad = (s, n) => String(s).slice(0, n).padEnd(n);
 

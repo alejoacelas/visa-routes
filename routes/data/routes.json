@@ -39,22 +39,27 @@
  "effortLevels": {
   "self": {
    "label": "Nothing to ask: the host or participant can act alone",
+   "action": "Act alone",
    "weight": 1
   },
   "form": {
    "label": "Published form for hosts",
+   "action": "Send the host form",
    "weight": 1.5
   },
   "email": {
    "label": "Named email or phone contact",
+   "action": "Email or call",
    "weight": 2
   },
   "lawyer": {
    "label": "Needs a lawyer's assessment",
+   "action": "Ask a lawyer",
    "weight": 3
   },
   "search": {
    "label": "No known contact: find one first",
+   "action": "Find a sponsor first",
    "weight": 4
   }
  },
@@ -186,6 +191,7 @@
    "participants": [
     {
      "id": "ban",
+     "label": "Travel-ban citizens",
      "lose": [
       {
        "share": "nationality.banFull",
@@ -206,6 +212,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.89,
      "basis": "guidance",
      "sources": [
@@ -215,6 +222,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -229,6 +237,7 @@
     },
     {
      "id": "212e",
+     "label": "Two-year home rule",
      "lose": [
       {
        "share": [
@@ -255,6 +264,7 @@
     },
     {
      "id": "selfFunded",
+     "label": "Self-funded participants",
      "lose": [
       {
        "share": "outsideFunding",
@@ -352,6 +362,7 @@
    "participants": [
     {
      "id": "vwp",
+     "label": "Visa Waiver citizens only",
      "only": "nationality.vwp",
      "basis": "guidance",
      "sources": [
@@ -362,6 +373,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.97,
      "basis": "judgment",
      "sources": [
@@ -372,6 +384,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -461,6 +474,7 @@
    "participants": [
     {
      "id": "ban",
+     "label": "Travel-ban citizens",
      "lose": [
       {
        "share": "nationality.banFull",
@@ -481,6 +495,7 @@
     },
     {
      "id": "bond",
+     "label": "Bond-country citizens",
      "lose": [
       {
        "share": "nationality.bondOnly",
@@ -496,6 +511,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.72,
      "basis": "guidance",
      "sources": [
@@ -506,6 +522,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -581,6 +598,7 @@
    "participants": [
     {
      "id": "priorJ",
+     "label": "Recent J-1 stay",
      "lose": [
       {
        "share": "priorJ",
@@ -596,6 +614,7 @@
     },
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -675,6 +694,7 @@
    "participants": [
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -739,6 +759,7 @@
    "participants": [
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -976,6 +997,7 @@
    "participants": [
     {
      "id": "eligible",
+     "label": "Intern or Trainee eligible only",
      "onlyAnyOf": [
       "earlyCareer",
       "degree"
@@ -989,6 +1011,7 @@
     },
     {
      "id": "ban",
+     "label": "Travel-ban citizens",
      "lose": [
       {
        "share": "nationality.banFull",
@@ -1009,6 +1032,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.89,
      "basis": "guidance",
      "sources": [
@@ -1018,6 +1042,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -1032,6 +1057,7 @@
     },
     {
      "id": "212e",
+     "label": "Two-year home rule",
      "lose": [
       {
        "share": [
@@ -1155,6 +1181,7 @@
    "participants": [
     {
      "id": "extraordinary",
+     "label": "Extraordinary ability only",
      "only": "extraordinary",
      "basis": "law",
      "sources": [
@@ -1165,6 +1192,7 @@
     },
     {
      "id": "ban",
+     "label": "Travel-ban citizens",
      "lose": [
       {
        "share": "nationality.banFull",
@@ -1180,6 +1208,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.88,
      "basis": "practitioner",
      "sources": [
@@ -1321,6 +1350,7 @@
    "participants": [
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -1336,6 +1366,7 @@
     },
     {
      "id": "ban",
+     "label": "Travel-ban citizens",
      "lose": [
       {
        "share": "nationality.banFull",
@@ -1351,6 +1382,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.94,
      "basis": "practitioner",
      "sources": [
@@ -1471,6 +1503,7 @@
    "participants": [
     {
      "id": "citizens",
+     "label": "Eligible citizens only",
      "only": "nationality.tn",
      "basis": "law",
      "sources": [
@@ -1481,6 +1514,7 @@
     },
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -1496,6 +1530,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.7,
      "basis": "judgment",
      "sources": [
@@ -1505,6 +1540,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -1627,6 +1663,7 @@
    "participants": [
     {
      "id": "citizens",
+     "label": "Eligible citizens only",
      "only": "nationality.e3",
      "basis": "guidance",
      "sources": [
@@ -1636,6 +1673,7 @@
     },
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -1651,6 +1689,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.976,
      "basis": "guidance",
      "sources": [
@@ -1660,6 +1699,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -1781,6 +1821,7 @@
    "participants": [
     {
      "id": "citizens",
+     "label": "Eligible citizens only",
      "only": "nationality.h1b1",
      "basis": "guidance",
      "sources": [
@@ -1790,6 +1831,7 @@
     },
     {
      "id": "degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -1805,6 +1847,7 @@
     },
     {
      "id": "issuance",
+     "label": "Visas issued",
      "scale": 0.934,
      "basis": "guidance",
      "sources": [
@@ -1814,6 +1857,7 @@
     },
     {
      "id": "intent",
+     "label": "People who intend to stay",
      "lose": [
       {
        "share": "stayIntent",
@@ -1856,7 +1900,8 @@
       "note": "Each participant applies for themselves."
      }
     ]
-   }
+   },
+   "short": "ESTA"
   },
   {
    "id": "b1b2",
@@ -1885,7 +1930,8 @@
       "note": "Each participant applies at a consulate."
      }
     ]
-   }
+   },
+   "short": "B-1/B-2"
   },
   {
    "id": "jResearchScholarOther",
@@ -1915,7 +1961,8 @@
      }
     ],
     "note": "No known contact: find a sponsor first."
-   }
+   },
+   "short": "Research Scholar, other sponsor"
   },
   {
    "id": "jShortTermScholarOther",
@@ -1944,7 +1991,8 @@
      }
     ],
     "note": "No known contact: find a sponsor first."
-   }
+   },
+   "short": "Short-term Scholar, other sponsor"
   },
   {
    "id": "jSpecialistOther",
@@ -1973,7 +2021,8 @@
      }
     ],
     "note": "No known contact: find a sponsor first."
-   }
+   },
+   "short": "Specialist, other sponsor"
   },
   {
    "id": "jInternTrainee",
@@ -2021,7 +2070,8 @@
      "scan-intrax-contact",
      "scan-aifs-contact"
     ]
-   }
+   },
+   "short": "Intern / Trainee"
   },
   {
    "id": "o1a",
@@ -2044,7 +2094,8 @@
     "channel": "lawyer",
     "contacts": [],
     "note": "Needs an immigration lawyer's view on each person's evidence."
-   }
+   },
+   "short": "O-1A"
   },
   {
    "id": "h1bCapExempt",
@@ -2067,7 +2118,8 @@
     "channel": "lawyer",
     "contacts": [],
     "note": "Needs an immigration lawyer to confirm the host qualifies for the exemption."
-   }
+   },
+   "short": "H-1B cap-exempt"
   },
   {
    "id": "tn",
@@ -2095,7 +2147,8 @@
       "note": "Check the profession list; a lawyer is optional."
      }
     ]
-   }
+   },
+   "short": "TN"
   },
   {
    "id": "e3",
@@ -2123,7 +2176,8 @@
       "note": "Check the wage level for the role; a lawyer is optional."
      }
     ]
-   }
+   },
+   "short": "E-3"
   },
   {
    "id": "h1b1",
@@ -2152,7 +2206,8 @@
       "note": "Check the wage level for the role; a lawyer is optional."
      }
     ]
-   }
+   },
+   "short": "H-1B1"
   },
   {
    "id": "cenet",
@@ -2214,6 +2269,7 @@
    "participants": [
     {
      "id": "cenet.selfFunded",
+     "label": "Self-funded participants",
      "lose": [],
      "basis": "sponsor",
      "sources": [
@@ -2226,6 +2282,7 @@
     },
     {
      "id": "cenet.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2245,7 +2302,8 @@
      ],
      "quote": "A degree is not required, though it is recommended."
     }
-   ]
+   ],
+   "short": "Cenet"
   },
   {
    "id": "culturalVistas",
@@ -2331,6 +2389,7 @@
    "participants": [
     {
      "id": "cv.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2350,7 +2409,8 @@
      ],
      "quote": "J-1 Research Scholars and Short-Term Scholars are foreign nationals with at least a bachelor's degree from a recognized university and demonstrated expertise."
     }
-   ]
+   ],
+   "short": "Cultural Vistas"
   },
   {
    "id": "ciee",
@@ -2418,7 +2478,8 @@
      "reason": "CIEE says home offices are generally prohibited from hosting; a residential programme site is close to that.",
      "overrides": "j.site"
     }
-   ]
+   ],
+   "short": "CIEE"
   },
   {
    "id": "iie",
@@ -2470,6 +2531,7 @@
    "participants": [
     {
      "id": "iie.selfFunded",
+     "label": "Self-funded participants",
      "lose": [
       {
        "share": "outsideFunding",
@@ -2493,6 +2555,7 @@
     },
     {
      "id": "iie.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2512,7 +2575,8 @@
      ],
      "quote": "The minimum academic qualification for applicants to these programs is a bachelors' level degree and appropriate experience in the field of research"
     }
-   ]
+   ],
+   "short": "IIE"
   },
   {
    "id": "irex",
@@ -2588,6 +2652,7 @@
    "participants": [
     {
      "id": "irex.selfFunded",
+     "label": "Self-funded participants",
      "lose": [],
      "basis": "sponsor",
      "sources": [
@@ -2598,7 +2663,8 @@
      "allow": true,
      "quote": "Personal Funding U.S.$ per (month/year)"
     }
-   ]
+   ],
+   "short": "IREX"
   },
   {
    "id": "aic",
@@ -2649,6 +2715,7 @@
    "participants": [
     {
      "id": "aic.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2669,6 +2736,7 @@
     },
     {
      "id": "aic.specialist",
+     "label": "Specialist experience",
      "lose": [],
      "basis": "sponsor",
      "sources": [
@@ -2682,7 +2750,8 @@
      "allow": true,
      "quote": "Specialist: subject-matter expert, any education level"
     }
-   ]
+   ],
+   "short": "AIC"
   },
   {
    "id": "shrm",
@@ -2774,6 +2843,7 @@
    "participants": [
     {
      "id": "shrm.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2795,6 +2865,7 @@
     },
     {
      "id": "shrm.specialist",
+     "label": "Specialist experience",
      "lose": [
       {
        "share": "degree",
@@ -2813,7 +2884,8 @@
      ],
      "quote": "Must have either a post-secondary degree plus at least 5 years of relevant professional experience or ten or more years of relevant professional experience that proves expertise."
     }
-   ]
+   ],
+   "short": "SHRM"
   },
   {
    "id": "intrax",
@@ -2881,6 +2953,7 @@
    "participants": [
     {
      "id": "intrax.selfFunded",
+     "label": "Self-funded participants",
      "lose": [],
      "basis": "sponsor",
      "sources": [
@@ -2893,6 +2966,7 @@
     },
     {
      "id": "intrax.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -2911,7 +2985,8 @@
      ],
      "quote": "minimally the equivalent of a four-year bachelor's/undergraduate degree plus at least three years of professional experience in the proposed research field"
     }
-   ]
+   ],
+   "short": "Intrax"
   },
   {
    "id": "stageGlobal",
@@ -3001,7 +3076,8 @@
       "jResearchScholar"
      ]
     }
-   ]
+   ],
+   "short": "Stage-Global"
   },
   {
    "id": "panAtlantic",
@@ -3035,7 +3111,8 @@
     "sources": [
      "scan-pa-contact"
     ]
-   }
+   },
+   "short": "Pan Atlantic"
   },
   {
    "id": "aifs",
@@ -3109,7 +3186,8 @@
      "reason": "AIFS refuses intern and trainee positions in home or residential offices and is likely to apply the same to scholars.",
      "overrides": "j.site"
     }
-   ]
+   ],
+   "short": "AIFS"
   },
   {
    "id": "iaa",
@@ -3208,6 +3286,7 @@
    "participants": [
     {
      "id": "iaa.selfFunded",
+     "label": "Self-funded participants",
      "lose": [],
      "basis": "sponsor",
      "sources": [
@@ -3220,6 +3299,7 @@
     },
     {
      "id": "iaa.degree",
+     "label": "No degree",
      "lose": [
       {
        "share": "degree",
@@ -3239,7 +3319,8 @@
      ],
      "quote": "Scholars = at least a degree from outside the U.S."
     }
-   ]
+   ],
+   "short": "IA&A"
   },
   {
    "id": "gravity",
@@ -3328,7 +3409,8 @@
      "reason": "Gravity requires a professional office setting and excludes home-based businesses.",
      "overrides": "j.site"
     }
-   ]
+   ],
+   "short": "Gravity"
   }
  ]
 }

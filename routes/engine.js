@@ -190,7 +190,7 @@ function scoreVariant(model, variant, ans) {
     }));
     if (expected !== 1 || allowed.length) factors.push({ premise: pid, answered, factor: expected, blockRisk, rules: [...active, ...allowed] });
     if (answered && blockRisk >= 1 - EPS) {
-      for (const r of active.filter((x) => x.kind === 'hard')) blockedBy.push({ premise: pid, rule: r.id, reason: r.reason, sources: r.sources, quote: r.quote });
+      for (const r of active.filter((x) => x.kind === 'hard')) blockedBy.push({ premise: pid, rule: r.id, reason: r.reason, basis: r.basis, sources: r.sources, quote: r.quote });
     }
     if (answered && typeof a === 'string' && v.type === 'threshold') {
       const b = v.bands.find((x) => x.id === a);
@@ -218,9 +218,9 @@ function scoreVariant(model, variant, ans) {
     }
     const answered = ids.length > 0 && ids.every((id) => ans.has(id));
     participantShare *= value;
-    terms.push({ id: t.id, value, premises: ids, answered, allow: Boolean(t.allow), reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
+    terms.push({ id: t.id, label: t.label, value, premises: ids, answered, allow: Boolean(t.allow), reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
     if (value <= EPS && answered) {
-      for (const pid of ids) blockedBy.push({ premise: pid, rule: t.id, reason: t.reason, sources: t.sources || [], quote: t.quote });
+      for (const pid of ids) blockedBy.push({ premise: pid, rule: t.id, reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
     }
   }
 

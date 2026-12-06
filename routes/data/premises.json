@@ -43,23 +43,28 @@
    "values": [
     {
      "id": "forProfit",
-     "label": "For-profit company"
+     "label": "For-profit company",
+     "short": "For-profit"
     },
     {
      "id": "nonprofitDetermined",
-     "label": "Nonprofit with an IRS determination letter"
+     "label": "Nonprofit with an IRS determination letter",
+     "short": "Nonprofit with IRS letter"
     },
     {
      "id": "nonprofitPending",
-     "label": "Nonprofit, IRS determination pending or not applied for"
+     "label": "Nonprofit, IRS determination pending or not applied for",
+     "short": "Nonprofit, IRS pending"
     },
     {
      "id": "academicOrGov",
-     "label": "Accredited college or university, or a government body"
+     "label": "Accredited college or university, or a government body",
+     "short": "University or government"
     },
     {
      "id": "none",
-     "label": "No US legal entity"
+     "label": "No US legal entity",
+     "short": "No US entity"
     }
    ],
    "baseRate": {
@@ -72,7 +77,8 @@
     },
     "basis": "judgment",
     "reason": "No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits and companies are most common and one host in ten has no US entity yet."
-   }
+   },
+   "short": "Legal form"
   },
   {
    "id": "hostResearch",
@@ -103,7 +109,8 @@
     },
     "basis": "judgment",
     "reason": "Organisations bringing researchers and fellows mostly do research, but residencies, accelerators and convening organisations often do not."
-   }
+   },
+   "short": "Host does research"
   },
   {
    "id": "hostStaff",
@@ -130,7 +137,8 @@
      "id": "zero",
      "label": "None",
      "lo": 0,
-     "hi": 1
+     "hi": 1,
+     "short": "None"
     },
     {
      "id": "1to4",
@@ -160,7 +168,8 @@
     },
     "basis": "judgment",
     "reason": "No data. Assumes most hosts outside universities are small, and about one in seven has no payroll staff."
-   }
+   },
+   "short": "Staff at the site"
   },
   {
    "id": "hostYears",
@@ -208,7 +217,8 @@
     },
     "basis": "judgment",
     "reason": "No data. Assumes most hosts are established and about three in ten are under two years old."
-   }
+   },
+   "short": "Years operating"
   },
   {
    "id": "hostWorkplace",
@@ -228,19 +238,23 @@
    "values": [
     {
      "id": "dedicated",
-     "label": "Office, lab, campus or studio the host controls and uses for work"
+     "label": "Office, lab, campus or studio the host controls and uses for work",
+     "short": "Own workplace"
     },
     {
      "id": "shared",
-     "label": "Co-working space or space inside another organisation"
+     "label": "Co-working space or space inside another organisation",
+     "short": "Shared space"
     },
     {
      "id": "residential",
-     "label": "A house or residential building where participants also live"
+     "label": "A house or residential building where participants also live",
+     "short": "Residential"
     },
     {
      "id": "none",
-     "label": "No US site: participants work from their own homes or remotely"
+     "label": "No US site: participants work from their own homes or remotely",
+     "short": "No US site"
     }
    ],
    "baseRate": {
@@ -252,7 +266,8 @@
     },
     "basis": "judgment",
     "reason": "No data. Assumes most hosts have their own premises and residential programmes are a small minority."
-   }
+   },
+   "short": "Site"
   },
   {
    "id": "hostSupervisor",
@@ -284,7 +299,8 @@
     },
     "basis": "judgment",
     "reason": "Most hosts can name someone; the exceptions are peer-run residencies with nobody senior on site."
-   }
+   },
+   "short": "On-site supervisor"
   },
   {
    "id": "hostPay",
@@ -310,13 +326,15 @@
      "id": "zero",
      "label": "Nothing (expenses at most)",
      "lo": 0,
-     "hi": 1
+     "hi": 1,
+     "short": "Nothing"
     },
     {
      "id": "under60k",
      "label": "A stipend or salary under $60,000",
      "lo": 1,
-     "hi": 60000
+     "hi": 60000,
+     "short": "Under $60,000"
     },
     {
      "id": "60to100k",
@@ -340,7 +358,8 @@
     },
     "basis": "judgment",
     "reason": "No data. Assumes about a third of programmes pay nothing, a third pay a stipend below a professional salary and a third pay a salary."
-   }
+   },
+   "short": "Host pay"
   },
   {
    "id": "feeBudget",
@@ -403,14 +422,15 @@
     },
     "basis": "judgment",
     "reason": "No data. J-1 fees are about one month of living costs in a US city, so few programmes that fund or recruit for a multi-month stay cannot bear them; about a third cannot bear a lawyer-led petition."
-   }
+   },
+   "short": "Fee budget"
   },
   {
    "id": "nationality",
    "group": "participants",
    "type": "multi",
    "question": "What share of participants are citizens of each of these groups of countries?",
-   "detail": "Give a share from 0 to 1 for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the shares need not add to 1. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days' notice.",
+   "detail": "Give a percentage for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the percentages need not add to 100. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days' notice.",
    "detailSources": [
     "ban-full-list",
     "ban-partial-list",
@@ -431,7 +451,8 @@
       "mean": 0.02,
       "basis": "judgment",
       "reason": "Iran is the only large sender of researchers on the list; the rest send few."
-     }
+     },
+     "short": "Full-ban countries"
     },
     {
      "id": "banPartial",
@@ -446,7 +467,8 @@
       "mean": 0.03,
       "basis": "judgment",
       "reason": "Nigeria is the main sender of researchers on the list."
-     }
+     },
+     "short": "Partial-ban countries"
     },
     {
      "id": "bondOnly",
@@ -462,7 +484,8 @@
       "mean": 0.04,
       "basis": "judgment",
       "reason": "The list is mostly low-volume senders of researchers."
-     }
+     },
+     "short": "B-visa bond countries"
     },
     {
      "id": "vwp",
@@ -480,7 +503,8 @@
       "sources": [
        "data-open-doors-origin"
       ]
-     }
+     },
+     "short": "Visa Waiver countries"
     },
     {
      "id": "tn",
@@ -494,7 +518,8 @@
       "mean": 0.06,
       "basis": "judgment",
       "reason": "Canada and Mexico are mid-sized senders of researchers."
-     }
+     },
+     "short": "Canada or Mexico"
     },
     {
      "id": "e3",
@@ -507,7 +532,8 @@
       "mean": 0.02,
       "basis": "judgment",
       "reason": "Australia is a small sender of researchers by headcount."
-     }
+     },
+     "short": "Australia"
     },
     {
      "id": "h1b1",
@@ -520,7 +546,8 @@
       "mean": 0.01,
       "basis": "judgment",
       "reason": "Chile and Singapore are small senders of researchers."
-     }
+     },
+     "short": "Chile or Singapore"
     },
     {
      "id": "skillsList",
@@ -536,9 +563,11 @@
       "mean": 0.1,
       "basis": "judgment",
       "reason": "The largest senders were removed in 2024; what remains is mostly lower-volume countries."
-     }
+     },
+     "short": "Skills List countries"
     }
-   ]
+   ],
+   "short": "Nationalities"
   },
   {
    "id": "degree",
@@ -557,7 +586,8 @@
     "mean": 0.9,
     "basis": "judgment",
     "reason": "Researchers and fellows nearly all hold a degree; the exceptions are self-taught practitioners and current undergraduates."
-   }
+   },
+   "short": "Degree holders"
   },
   {
    "id": "earlyCareer",
@@ -573,7 +603,8 @@
     "mean": 0.2,
     "basis": "judgment",
     "reason": "Fellowships skew to people past their studies; a fifth being students or new graduates is a mid estimate."
-   }
+   },
+   "short": "Students and new graduates"
   },
   {
    "id": "priorJ",
@@ -589,7 +620,8 @@
     "mean": 0.05,
     "basis": "judgment",
     "reason": "Recent J-1 stays are uncommon among people applying from abroad."
-   }
+   },
+   "short": "Recent J-1 stay"
   },
   {
    "id": "govFunded",
@@ -604,7 +636,8 @@
     "mean": 0.1,
     "basis": "judgment",
     "reason": "Most visitors to non-university hosts are funded privately; some hold government scholarships."
-   }
+   },
+   "short": "Government-funded"
   },
   {
    "id": "stayIntent",
@@ -623,7 +656,8 @@
     "mean": 0.3,
     "basis": "judgment",
     "reason": "A substantial minority of visiting researchers hope to stay; no data for non-university hosts."
-   }
+   },
+   "short": "Intend to stay"
   },
   {
    "id": "extraordinary",
@@ -640,7 +674,8 @@
     "mean": 0.1,
     "basis": "judgment",
     "reason": "Few early- and mid-career researchers meet three criteria with documents in hand."
-   }
+   },
+   "short": "Extraordinary ability"
   },
   {
    "id": "outsideFunding",
@@ -657,7 +692,8 @@
     "mean": 0.5,
     "basis": "judgment",
     "reason": "No data. Assumes half of the participants in unpaid programmes bring a grant, fellowship or employer salary and half pay their own way."
-   }
+   },
+   "short": "Outside funding"
   },
   {
    "id": "stayMonths",
@@ -715,7 +751,8 @@
     "sources": [
      "data-open-doors-length"
     ]
-   }
+   },
+   "short": "Length of stay"
   },
   {
    "id": "workForHost",
@@ -734,15 +771,18 @@
    "values": [
     {
      "id": "none",
-     "label": "No: they pursue their own activity and anything the host provides is unconditional"
+     "label": "No: they pursue their own activity and anything the host provides is unconditional",
+     "short": "None"
     },
     {
      "id": "field",
-     "label": "Yes, only skilled work in their field that is the purpose of the stay"
+     "label": "Yes, only skilled work in their field that is the purpose of the stay",
+     "short": "Skilled work in their field"
     },
     {
      "id": "general",
-     "label": "Yes, including general help: operations, events, admin or chores"
+     "label": "Yes, including general help: operations, events, admin or chores",
+     "short": "Includes general help"
     }
    ],
    "baseRate": {
@@ -753,7 +793,8 @@
     },
     "basis": "judgment",
     "reason": "No data. Assumes fellowships and residencies split between self-directed stays and stays that contribute to the host, with a quarter asking for general help."
-   }
+   },
+   "short": "Work for the host"
   },
   {
    "id": "activity",
@@ -771,19 +812,23 @@
    "values": [
     {
      "id": "research",
-     "label": "Research or writing on a defined project"
+     "label": "Research or writing on a defined project",
+     "short": "Research"
     },
     {
      "id": "expertise",
-     "label": "Sharing expertise: lecturing, consulting, demonstrating, collaborating with the host's people"
+     "label": "Sharing expertise: lecturing, consulting, demonstrating, collaborating with the host's people",
+     "short": "Sharing expertise"
     },
     {
      "id": "training",
-     "label": "A training or internship plan the host designs and supervises"
+     "label": "A training or internship plan the host designs and supervises",
+     "short": "Training"
     },
     {
      "id": "otherWork",
-     "label": "Other professional work that is neither research nor training"
+     "label": "Other professional work that is neither research nor training",
+     "short": "Other professional work"
     }
    ],
    "baseRate": {
@@ -798,7 +843,8 @@
     "sources": [
      "data-open-doors"
     ]
-   }
+   },
+   "short": "Main activity"
   },
   {
    "id": "field",
@@ -815,19 +861,23 @@
    "values": [
     {
      "id": "stem",
-     "label": "Science, technology, engineering or mathematics (including AI)"
+     "label": "Science, technology, engineering or mathematics (including AI)",
+     "short": "STEM"
     },
     {
      "id": "social",
-     "label": "Social sciences, policy, law or humanities"
+     "label": "Social sciences, policy, law or humanities",
+     "short": "Social sciences, policy, humanities"
     },
     {
      "id": "arts",
-     "label": "Arts, culture or design"
+     "label": "Arts, culture or design",
+     "short": "Arts"
     },
     {
      "id": "business",
-     "label": "Business, management or finance"
+     "label": "Business, management or finance",
+     "short": "Business"
     }
    ],
    "baseRate": {
@@ -842,7 +892,8 @@
     "sources": [
      "data-open-doors"
     ]
-   }
+   },
+   "short": "Field"
   },
   {
    "id": "inPerson",
@@ -880,7 +931,8 @@
     },
     "basis": "judgment",
     "reason": "Programmes that bring people to the US are mostly in person."
-   }
+   },
+   "short": "Time on site"
   }
  ]
 }

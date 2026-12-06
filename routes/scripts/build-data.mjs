@@ -248,7 +248,7 @@ const premises = [
   {
     id: 'nationality', group: 'participants', type: 'multi',
     question: 'What share of participants are citizens of each of these groups of countries?',
-    detail: 'Give a share from 0 to 1 for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the shares need not add to 1. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days\' notice.',
+    detail: 'Give a percentage for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the percentages need not add to 100. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days\' notice.',
     detailSources: src('ban-full-list', 'ban-partial-list', 'ban-partial-classes', 'V42', 'V07'),
     parts: [
       {
@@ -439,7 +439,18 @@ const allow = (id, premise, overrides, quoteFrom, reason, extra = {}) => ({
   id, premise, kind: 'allow', overrides, basis: 'sponsor', sources: src(quoteFrom), quote: quoteOf(quoteFrom), reason, ...extra,
 });
 // Participant-share terms.
-const term = (id, body, basis, sources, reason, extra = {}) => ({ id, ...body, basis, sources: src(...sources), reason, ...extra });
+// Each term is named in the interface by the label of its id (the part after the last dot).
+const TERM_LABELS = {
+  vwp: 'Visa Waiver citizens only', citizens: 'Eligible citizens only', extraordinary: 'Extraordinary ability only',
+  eligible: 'Intern or Trainee eligible only', issuance: 'Visas issued', ban: 'Travel-ban citizens', bond: 'Bond-country citizens',
+  intent: 'People who intend to stay', '212e': 'Two-year home rule', selfFunded: 'Self-funded participants',
+  priorJ: 'Recent J-1 stay', degree: 'No degree', specialist: 'Specialist experience',
+};
+const term = (id, body, basis, sources, reason, extra = {}) => {
+  const label = TERM_LABELS[id.split('.').pop()];
+  if (!label) throw new Error(`Term ${id} has no label`);
+  return { id, label, ...body, basis, sources: src(...sources), reason, ...extra };
+};
 const lose = (share, weight, complement) => ({ share, weight, ...(complement ? { complement: true } : {}) });
 // A term with `given` applies only when that premise has one of the listed values.
 const HOST_PAYS_NOTHING = { premise: 'hostPay', levels: ['zero'] };
@@ -910,13 +921,53 @@ const routes = [
 
 // ---------------------------------------------------------------- assemble and check
 
+// `action` is the next step shown in the interface.
 const effortLevels = {
-  self: { label: 'Nothing to ask: the host or participant can act alone', weight: 1 },
-  form: { label: 'Published form for hosts', weight: 1.5 },
-  email: { label: 'Named email or phone contact', weight: 2 },
-  lawyer: { label: 'Needs a lawyer\'s assessment', weight: 3 },
-  search: { label: 'No known contact: find one first', weight: 4 },
+  self: { label: 'Nothing to ask: the host or participant can act alone', action: 'Act alone', weight: 1 },
+  form: { label: 'Published form for hosts', action: 'Send the host form', weight: 1.5 },
+  email: { label: 'Named email or phone contact', action: 'Email or call', weight: 2 },
+  lawyer: { label: 'Needs a lawyer\'s assessment', action: 'Ask a lawyer', weight: 3 },
+  search: { label: 'No known contact: find one first', action: 'Find a sponsor first', weight: 4 },
 };
+
+// Short names for the interface: premises and their answers in one or two words, routes without their qualifiers.
+const SHORT = {
+  hostForm: ['Legal form', { forProfit: 'For-profit', nonprofitDetermined: 'Nonprofit with IRS letter', nonprofitPending: 'Nonprofit, IRS pending', academicOrGov: 'University or government', none: 'No US entity' }],
+  hostResearch: ['Host does research'],
+  hostStaff: ['Staff at the site', { zero: 'None' }],
+  hostYears: ['Years operating'],
+  hostWorkplace: ['Site', { dedicated: 'Own workplace', shared: 'Shared space', residential: 'Residential', none: 'No US site' }],
+  hostSupervisor: ['On-site supervisor'],
+  hostPay: ['Host pay', { zero: 'Nothing', under60k: 'Under $60,000' }],
+  feeBudget: ['Fee budget'],
+  nationality: ['Nationalities', { banFull: 'Full-ban countries', banPartial: 'Partial-ban countries', bondOnly: 'B-visa bond countries', vwp: 'Visa Waiver countries', tn: 'Canada or Mexico', e3: 'Australia', h1b1: 'Chile or Singapore', skillsList: 'Skills List countries' }],
+  degree: ['Degree holders'],
+  earlyCareer: ['Students and new graduates'],
+  priorJ: ['Recent J-1 stay'],
+  govFunded: ['Government-funded'],
+  stayIntent: ['Intend to stay'],
+  extraordinary: ['Extraordinary ability'],
+  outsideFunding: ['Outside funding'],
+  stayMonths: ['Length of stay'],
+  workForHost: ['Work for the host', { none: 'None', field: 'Skilled work in their field', general: 'Includes general help' }],
+  activity: ['Main activity', { research: 'Research', expertise: 'Sharing expertise', training: 'Training', otherWork: 'Other professional work' }],
+  field: ['Field', { stem: 'STEM', social: 'Social sciences, policy, humanities', arts: 'Arts', business: 'Business' }],
+  inPerson: ['Time on site'],
+};
+for (const p of premises) {
+  const [short, values = {}] = SHORT[p.id] || fail(`Premise ${p.id} has no short name`);
+  p.short = short;
+  for (const x of p.values || p.bands || p.parts || []) {
+    if (values[x.id]) x.short = values[x.id];
+    else if (p.parts) fail(`Part ${p.id}.${x.id} has no short name`);
+  }
+}
+const ROUTE_SHORT = {
+  esta: 'ESTA', b1b2: 'B-1/B-2', jResearchScholarOther: 'Research Scholar, other sponsor', jShortTermScholarOther: 'Short-term Scholar, other sponsor',
+  jSpecialistOther: 'Specialist, other sponsor', jInternTrainee: 'Intern / Trainee', o1a: 'O-1A', h1bCapExempt: 'H-1B cap-exempt', tn: 'TN', e3: 'E-3', h1b1: 'H-1B1',
+  cenet: 'Cenet', iie: 'IIE', aic: 'AIC', aifs: 'AIFS', iaa: 'IA&A', gravity: 'Gravity', intrax: 'Intrax', panAtlantic: 'Pan Atlantic',
+};
+for (const r of routes) r.short = ROUTE_SHORT[r.id] || r.label;
 
 const groups = [
   { id: 'visitor', label: 'Visitor' },
