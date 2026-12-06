@@ -21,6 +21,7 @@ Every view and transition was walked through in a browser at 1440, 1280, 1000, 7
 - **On a phone the header took 144 px**: three lines of tabs and strip. It is two lines, 80 px.
 - **The quote's footnote number could wrap onto a line of its own.** It stays with the last word.
 - **The board's reorder animation ignored `prefers-reduced-motion`.** It no longer runs then.
+- **The applicant form's "Apply" button looked like plain text.** It is drawn as a button and its fields match the page's other fields (style only).
 
 - **`DESIGN.md` said the board and the header strip keep fixed positions.** Both have been sorted best first since the board was changed to rank its rows; the text now says so.
 
