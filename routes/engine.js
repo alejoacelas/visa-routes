@@ -1,0 +1,390 @@
+// Scoring engine for the routes decision tool. Plain ES module, no dependencies.
+// Runs in the browser and in node. Formulas are documented in MODEL.md.
+//
+//   const model = loadModel(premisesJson, routesJson);
+//   const { routes, questions, blockers, total } = analyse(model, answers);
+//
+// Answers: { premiseId: value }. Leave a premise out, or give null or "unknown", when unknown.
+//   binary / categorical : a value id, e.g. "yes", "residential"
+//   threshold            : a band id (e.g. "1to4") or an exact number (e.g. 3)
+//   fraction             : a number from 0 to 1
+//   multi                : { partId: fraction }, parts left out are unknown
+
+const EPS = 1e-12;
+
+// ---------- model ----------
+
+export function loadModel(premisesJson, routesJson) {
+  const vars = {}; // every variable an answer can set; multi premises contribute one per part
+  const premises = premisesJson.premises;
+  for (const p of premises) {
+    if (p.type === 'multi') {
+      for (const part of p.parts) {
+        const id = `${p.id}.${part.id}`;
+        vars[id] = { id, type: 'fraction', parent: p.id, part: part.id, label: part.label, mean: part.baseRate.mean };
+      }
+    } else if (p.type === 'fraction') {
+      vars[p.id] = { id: p.id, type: 'fraction', label: p.question, mean: p.baseRate.mean };
+    } else if (p.type === 'threshold') {
+      vars[p.id] = { id: p.id, type: 'threshold', label: p.question, bands: p.bands, dist: p.baseRate.dist };
+    } else {
+      vars[p.id] = { id: p.id, type: p.type, label: p.question, values: p.values, dist: p.baseRate.dist };
+    }
+  }
+
+  const { categories, ruleSets, effortLevels, meta } = routesJson;
+  const routes = routesJson.routes.map((route) => ({
+    ...route,
+    variants: route.categories.map((catId) => resolveVariant(route, catId, categories, ruleSets, meta)),
+  }));
+  return { vars, premises, routes, categories, effortLevels, meta };
+}
+
+// One variant = one visa category the route can use. A sponsor that offers three J-1
+// categories has three variants; the route is scored on its best one.
+function resolveVariant(route, catId, categories, ruleSets, meta) {
+  const cat = categories[catId];
+  const inherited = (cat.inherits || []).map((id) => ruleSets[id]);
+  const applies = (x) => !x.appliesTo || x.appliesTo.includes(catId);
+  const merge = (key) => {
+    const base = [...inherited.flatMap((s) => s[key] || []), ...(cat[key] || [])];
+    const own = (route[key] || []).filter(applies);
+    const overridden = new Set(own.flatMap((x) => (x.overrides ? [].concat(x.overrides) : [])));
+    return [...base.filter((x) => !overridden.has(x.id)), ...own];
+  };
+  const cost = route.perVisaCost
+    ? (route.perVisaCost.byCategory && route.perVisaCost.byCategory[catId]) || route.perVisaCost.usd
+    : cat.perVisaCost.usd;
+  const rules = merge('rules');
+  rules.push({
+    id: 'cost', premise: meta.costPremise, kind: 'hard', when: { lt: cost }, factor: 0,
+    reason: `Fees of about $${cost.toLocaleString('en-US')} per participant are above the stated budget.`,
+    basis: 'decision', sources: [],
+  });
+  return {
+    category: catId, categoryLabel: cat.label, base: route.base.p, cost,
+    maxStayMonths: cat.maxStayMonths.value, rules, terms: merge('participants'),
+    stayPremise: meta.stayPremise,
+  };
+}
+
+// ---------- answers ----------
+
+function normalise(model, answers = {}) {
+  const out = new Map();
+  const known = (a) => a !== undefined && a !== null && a !== 'unknown';
+  for (const p of model.premises) {
+    if (p.type === 'multi') {
+      const obj = known(answers[p.id]) ? answers[p.id] : {};
+      for (const part of p.parts) {
+        const id = `${p.id}.${part.id}`;
+        const a = known(obj[part.id]) ? obj[part.id] : answers[id];
+        if (known(a)) out.set(id, checkAnswer(model.vars[id], a));
+      }
+    } else if (known(answers[p.id])) {
+      out.set(p.id, checkAnswer(model.vars[p.id], answers[p.id]));
+    }
+  }
+  return out;
+}
+
+function checkAnswer(v, a) {
+  const bad = () => { throw new Error(`Invalid answer for ${v.id}: ${JSON.stringify(a)}`); };
+  if (v.type === 'fraction') { if (typeof a !== 'number' || a < 0 || a > 1) bad(); }
+  else if (v.type === 'threshold') {
+    if (typeof a === 'number') { if (!bandOf(v, a)) bad(); }
+    else if (!v.bands.some((b) => b.id === a)) bad();
+  } else if (!v.values.some((x) => x.id === a)) bad();
+  return a;
+}
+
+const bandOf = (v, x) => v.bands.find((b) => x >= b.lo && x < b.hi);
+
+// The possible values of a variable given its answer, as weighted points.
+// Unknown categorical: the base rates. Threshold given as a band (or unknown): the number is
+// taken as equally likely anywhere in the band, and the band is split at `cuts` so every
+// rule threshold falls on a boundary. Fraction: its answer, or its base-rate mean.
+function atoms(v, a, cuts = []) {
+  if (v.type === 'fraction') return [{ x: a === undefined ? v.mean : a, p: 1 }];
+  if (v.type !== 'threshold') {
+    if (a !== undefined) return [{ x: a, p: 1 }];
+    return Object.entries(v.dist).map(([x, p]) => ({ x, p }));
+  }
+  if (typeof a === 'number') return [{ x: a, band: bandOf(v, a).id, p: 1 }];
+  const bands = a !== undefined ? [[v.bands.find((b) => b.id === a), 1]] : v.bands.map((b) => [b, v.dist[b.id]]);
+  const out = [];
+  for (const [b, pb] of bands) {
+    const edges = [b.lo, ...cuts.filter((c) => c > b.lo && c < b.hi).sort((x, y) => x - y), b.hi];
+    for (let i = 0; i < edges.length - 1; i++) {
+      out.push({ x: (edges[i] + edges[i + 1]) / 2, band: b.id, p: (pb * (edges[i + 1] - edges[i])) / (b.hi - b.lo) });
+    }
+  }
+  return out;
+}
+
+// ---------- scoring one variant ----------
+
+function ruleFactor(rule, v, atom) {
+  if (rule.kind === 'allow') return 1;
+  if (rule.levels) {
+    const key = v.type === 'threshold' ? atom.band : atom.x;
+    return key in rule.levels ? rule.levels[key] : 1;
+  }
+  const { lt, gte } = rule.when;
+  const hit = (lt === undefined || atom.x < lt) && (gte === undefined || atom.x >= gte);
+  return hit ? rule.factor : 1;
+}
+
+function termValue(term, frac) {
+  if (term.scale !== undefined) return term.scale;
+  if (term.only) return frac(term.only);
+  if (term.onlyAnyOf) return 1 - term.onlyAnyOf.reduce((acc, id) => acc * (1 - frac(id)), 1);
+  let lost = 0;
+  for (const part of term.lose || []) {
+    const ids = [].concat(part.share);
+    let joint = ids.reduce((acc, id) => acc * frac(id), 1);
+    if (part.complement) joint = 1 - joint;
+    lost += part.weight * joint;
+  }
+  return Math.min(1, Math.max(0, 1 - lost));
+}
+
+const termVars = (term) => (term.only ? [term.only] : term.onlyAnyOf ? [...term.onlyAnyOf] : (term.lose || []).flatMap((p) => [].concat(p.share)));
+
+function scoreVariant(model, variant, ans) {
+  const { vars } = model;
+  const byPremise = new Map();
+  for (const r of variant.rules) {
+    if (!byPremise.has(r.premise)) byPremise.set(r.premise, []);
+    byPremise.get(r.premise).push(r);
+  }
+
+  let probability = variant.base;
+  const factors = [];
+  const blockedBy = [];
+  const needsExact = [];
+  for (const [pid, rules] of byPremise) {
+    const v = vars[pid];
+    const a = ans.get(pid);
+    const cuts = rules.flatMap((r) => (r.when ? [r.when.lt, r.when.gte].filter((c) => c !== undefined) : []));
+    let expected = 0;
+    let blockRisk = 0;
+    const hits = new Map();
+    for (const atom of atoms(v, a, cuts)) {
+      let f = 1;
+      for (const r of rules) {
+        const fr = ruleFactor(r, v, atom);
+        if (fr !== 1) hits.set(r, (hits.get(r) || 0) + atom.p);
+        f *= fr;
+      }
+      expected += atom.p * f;
+      if (f === 0) blockRisk += atom.p;
+    }
+    probability *= expected;
+    const answered = a !== undefined;
+    const active = [...hits].map(([r, p]) => ({
+      id: r.id, kind: r.kind, p, reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote,
+    }));
+    const allowed = rules.filter((r) => r.kind === 'allow').map((r) => ({
+      id: r.id, kind: 'allow', reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote,
+    }));
+    if (expected !== 1 || allowed.length) factors.push({ premise: pid, answered, factor: expected, blockRisk, rules: [...active, ...allowed] });
+    if (answered && blockRisk >= 1 - EPS) {
+      for (const r of active.filter((x) => x.kind === 'hard')) blockedBy.push({ premise: pid, rule: r.id, reason: r.reason, sources: r.sources, quote: r.quote });
+    }
+    if (answered && typeof a === 'string' && v.type === 'threshold') {
+      const b = v.bands.find((x) => x.id === a);
+      if (cuts.some((c) => c > b.lo && c < b.hi)) needsExact.push(pid);
+    }
+  }
+
+  const stayVar = vars[variant.stayPremise];
+  const stayCoverage = atoms(stayVar, ans.get(variant.stayPremise), [variant.maxStayMonths])
+    .reduce((acc, at) => acc + at.p * Math.min(1, variant.maxStayMonths / at.x), 0);
+
+  const frac = (id) => (ans.has(id) ? ans.get(id) : vars[id].mean);
+  let participantShare = 1;
+  const terms = [];
+  for (const t of variant.terms) {
+    let value = termValue(t, frac);
+    const ids = termVars(t);
+    if (t.given) {
+      // The term applies only when `given.premise` has one of `given.levels`.
+      const g = vars[t.given.premise];
+      const pApplies = atoms(g, ans.get(g.id))
+        .reduce((acc, at) => acc + (t.given.levels.includes(g.type === 'threshold' ? at.band : at.x) ? at.p : 0), 0);
+      value = pApplies * value + (1 - pApplies);
+      ids.unshift(g.id);
+    }
+    const answered = ids.length > 0 && ids.every((id) => ans.has(id));
+    participantShare *= value;
+    terms.push({ id: t.id, value, premises: ids, answered, allow: Boolean(t.allow), reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
+    if (value <= EPS && answered) {
+      for (const pid of ids) blockedBy.push({ premise: pid, rule: t.id, reason: t.reason, sources: t.sources || [], quote: t.quote });
+    }
+  }
+
+  const blocked = blockedBy.length > 0;
+  const value = stayCoverage * participantShare;
+  return {
+    category: variant.category, categoryLabel: variant.categoryLabel, blocked, blockedBy,
+    probability: blocked ? 0 : probability, value, stayCoverage, participantShare,
+    expectedValue: blocked ? 0 : probability * value,
+    perVisaCostUsd: variant.cost, maxStayMonths: variant.maxStayMonths, base: variant.base,
+    factors, terms, needsExact,
+    openRisks: factors.filter((f) => !f.answered && f.blockRisk > EPS).map((f) => ({ premise: f.premise, blockRisk: f.blockRisk })),
+  };
+}
+
+function scoreRoute(model, route, ans) {
+  const variants = route.variants.map((v) => scoreVariant(model, v, ans));
+  const best = variants.reduce((a, b) => (b.expectedValue > a.expectedValue + EPS ? b : a));
+  const blocked = variants.every((v) => v.blocked);
+  const seen = new Set();
+  const blockedBy = [];
+  if (blocked) {
+    for (const v of variants) for (const b of v.blockedBy) {
+      const key = `${b.premise}|${b.rule}`;
+      if (!seen.has(key)) { seen.add(key); blockedBy.push({ ...b, category: v.category }); }
+    }
+  }
+  const level = model.effortLevels[route.effort.channel];
+  return {
+    id: route.id, label: route.label, kind: route.kind, group: route.group, categories: route.categories,
+    blocked, blockedBy, ...best, blocked, blockedBy,
+    effort: { ...route.effort, weight: level.weight, label: level.label },
+    priority: best.expectedValue / level.weight,
+    variants: variants.map((v) => ({ category: v.category, blocked: v.blocked, probability: v.probability, value: v.value, expectedValue: v.expectedValue })),
+  };
+}
+
+function scoreAll(model, ans) {
+  return model.routes.map((r) => scoreRoute(model, r, ans));
+}
+
+// ---------- public API ----------
+
+// Per route: blocked, blockedBy, probability, value, expectedValue, effort, priority, and the
+// factors and terms behind them. Sorted by priority (expected value / effort weight).
+export function evaluate(model, answers) {
+  const routes = scoreAll(model, normalise(model, answers));
+  routes.sort((a, b) => b.priority - a.priority || a.label.localeCompare(b.label));
+  return {
+    routes,
+    total: routes.reduce((s, r) => s + r.expectedValue, 0),
+    needsExact: [...new Set(routes.filter((r) => !r.blocked).flatMap((r) => r.needsExact))],
+  };
+}
+
+// The answers a variable could take, with probabilities, used to rank open questions.
+function answerDistribution(v) {
+  if (v.type === 'fraction') {
+    const m = v.mean;
+    return [{ answer: 0, p: (1 - m) / 2 }, { answer: m, p: 0.5 }, { answer: 1, p: m / 2 }];
+  }
+  if (v.type === 'threshold') return v.bands.map((b) => ({ answer: b.id, p: v.dist[b.id] }));
+  return v.values.map((x) => ({ answer: x.id, p: v.dist[x.id] }));
+}
+
+function answerLabel(v, answer) {
+  if (v.type === 'fraction') return `${Math.round(answer * 100)}%`;
+  const list = v.type === 'threshold' ? v.bands : v.values;
+  return list.find((x) => x.id === answer).label;
+}
+
+// For each unanswered premise: score = sum over possible answers of
+//   P(answer) x sum over routes of |EV(route | answer) - EV(route now)|.
+export function rankQuestions(model, answers) {
+  const ans = normalise(model, answers);
+  const now = scoreAll(model, ans);
+  const perVar = [];
+  for (const v of Object.values(model.vars)) {
+    if (ans.has(v.id)) continue;
+    let score = 0;
+    const affected = new Set();
+    const couldBlock = new Set();
+    const byAnswer = [];
+    for (const { answer, p } of answerDistribution(v)) {
+      const then = scoreAll(model, new Map(ans).set(v.id, answer));
+      let abs = 0;
+      let net = 0;
+      then.forEach((r, i) => {
+        const d = r.expectedValue - now[i].expectedValue;
+        if (Math.abs(d) > EPS) affected.add(r.id);
+        if (r.blocked && !now[i].blocked) couldBlock.add(r.id);
+        abs += Math.abs(d);
+        net += d;
+      });
+      score += p * abs;
+      byAnswer.push({ answer, label: answerLabel(v, answer), p, totalChange: net, absChange: abs });
+    }
+    perVar.push({ variable: v.id, premise: v.parent || v.id, part: v.part, label: v.label, score, routesAffected: affected.size, couldBlock: [...couldBlock], byAnswer });
+  }
+  // A multi premise is one question: its score is the sum of its parts' scores.
+  const grouped = new Map();
+  for (const q of perVar) {
+    if (!grouped.has(q.premise)) grouped.set(q.premise, { premise: q.premise, score: 0, routesAffected: 0, couldBlock: new Set(), parts: [] });
+    const g = grouped.get(q.premise);
+    g.score += q.score;
+    g.routesAffected = Math.max(g.routesAffected, q.routesAffected);
+    q.couldBlock.forEach((id) => g.couldBlock.add(id));
+    g.parts.push(q);
+  }
+  const out = [...grouped.values()].map((g) => {
+    const single = g.parts.length === 1 && !g.parts[0].part;
+    return {
+      premise: g.premise, score: g.score, routesAffected: g.routesAffected, couldBlock: [...g.couldBlock],
+      ...(single ? { byAnswer: g.parts[0].byAnswer } : { parts: g.parts.sort((a, b) => b.score - a.score) }),
+    };
+  });
+  return out.sort((a, b) => b.score - a.score);
+}
+
+// For each answered premise: regain = sum over routes of
+//   max(0, best EV the route reaches under any other answer to this premise - EV now).
+// Each route is judged against the answer most favourable to it, because one answer can
+// open some routes and close others. `bestSingleAnswer` gives the one alternative answer
+// that raises total expected value most, and by how much.
+export function rankBlockers(model, answers) {
+  const ans = normalise(model, answers);
+  const now = scoreAll(model, ans);
+  const totalNow = now.reduce((s, r) => s + r.expectedValue, 0);
+  const out = [];
+  for (const [id, current] of ans) {
+    const v = model.vars[id];
+    const candidates = v.type === 'fraction' ? [0, 1]
+      : v.type === 'threshold' ? v.bands.map((b) => b.id)
+      : v.values.map((x) => x.id);
+    const best = now.map((r) => ({ ev: r.expectedValue, answer: null }));
+    let bestSingle = null;
+    for (const c of candidates) {
+      if (c === current || (typeof current === 'number' && v.type === 'threshold' && bandOf(v, current).id === c)) continue;
+      const then = scoreAll(model, new Map(ans).set(id, c));
+      const total = then.reduce((s, r) => s + r.expectedValue, 0);
+      if (!bestSingle || total > bestSingle.total) bestSingle = { answer: c, label: answerLabel(v, c), total };
+      then.forEach((r, i) => { if (r.expectedValue > best[i].ev + EPS) best[i] = { ev: r.expectedValue, answer: c }; });
+    }
+    const routes = [];
+    let regain = 0;
+    best.forEach((b, i) => {
+      const gain = b.ev - now[i].expectedValue;
+      if (gain > EPS) {
+        regain += gain;
+        routes.push({ id: now[i].id, label: now[i].label, gain, answer: b.answer, answerLabel: answerLabel(v, b.answer), unblocked: now[i].blocked });
+      }
+    });
+    out.push({
+      variable: id, premise: v.parent || id, part: v.part, label: v.label,
+      current, currentLabel: typeof current === 'number' && v.type === 'threshold' ? String(current) : answerLabel(v, current),
+      regain,
+      blocks: now.filter((r) => r.blockedBy.some((b) => b.premise === id)).map((r) => r.id),
+      routes: routes.sort((a, b) => b.gain - a.gain),
+      bestSingleAnswer: bestSingle && { answer: bestSingle.answer, label: bestSingle.label, netChange: bestSingle.total - totalNow },
+    });
+  }
+  return out.sort((a, b) => b.regain - a.regain || b.blocks.length - a.blocks.length);
+}
+
+export function analyse(model, answers) {
+  return { ...evaluate(model, answers), questions: rankQuestions(model, answers), blockers: rankBlockers(model, answers) };
+}
