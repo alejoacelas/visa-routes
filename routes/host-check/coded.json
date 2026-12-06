@@ -1,0 +1,82 @@
+[
+  {
+    "site": "Asia Society",
+    "year": 2022,
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus"
+    },
+    "reason": "The 2022/23 financial statements describe a New York nonprofit founded in 1956 and recognize US tax exemption under 501(c)(3). Multiple sites and subject areas make the participant worksite and field uncertain.",
+    "sources": [
+      "https://asiasociety.org/sites/default/files/inline-files/F_528899C-1A_TheAsiaSociety_FS.pdf"
+    ]
+  },
+  {
+    "site": "Biotherapeutics, Inc.",
+    "year": 2022,
+    "answers": {
+      "hostForm": "forProfit",
+      "hostYears": "2plus",
+      "hostResearch": "yes"
+    },
+    "reason": "Exact company name matches the Virginia Tech commercial spin-off created in 2008. Virginia reports its commercial biomedical research project active in FY2020. Assumes the exact name refers to this company; the blind file contains no location for disambiguation.",
+    "sources": [
+      "https://nimml.org/news/detail/biotherapeutics-inc.-new-nutraceuticals-business-launched-at-virginia-tech",
+      "https://rga.lis.virginia.gov/Published/2020/RD526/PDF#page=29"
+    ]
+  },
+  {
+    "site": "Museum of Fine Arts, Houston",
+    "year": 2022,
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus"
+    },
+    "reason": "The museum opened in 1924 and reported 501(c)(3) status in its 2017 return. No proof of the worksite or activity of this particular visitor.",
+    "sources": [
+      "https://www.mfah.org/about/history/",
+      "https://test.mfah.org/static/documents/mfah-990-public-disclosure-copy-fye-6-30-2017.14584995086593533023.pdf"
+    ]
+  },
+  {
+    "site": "NTT Research, Inc",
+    "year": 2022,
+    "answers": {
+      "hostForm": "forProfit",
+      "hostYears": "2plus",
+      "hostResearch": "yes"
+    },
+    "reason": "The company launched in California in 2019 as a subsidiary of publicly traded NTT and reported three active research labs in 2022. Its 64 total employees do not establish paid full-time headcount at the visitor’s worksite.",
+    "sources": [
+      "https://ntt-research.com/world-class-research-center-opens-in-palo-alto/",
+      "https://ntt-research.com/three-year-anniversary-a-look-at-how-were-upgrading-reality/"
+    ]
+  },
+  {
+    "site": "The Fab Foundation",
+    "year": 2022,
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus"
+    },
+    "reason": "The 2022 audited financial statements identify 2009 California organization and 501(c)(3) tax status. Providing fabrication laboratories does not establish which site the visitor used or whether the host itself conducted research.",
+    "sources": [
+      "https://fabfoundation.org/resource-folder/financial-reports/financial-statements/FabFoundation12-31-2022FinancialStatements.pdf"
+    ]
+  },
+  {
+    "site": "The Simons Foundation",
+    "year": 2022,
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus",
+      "hostResearch": "yes"
+    },
+    "reason": "The 2022 annual report dates founding to 1994. The foundation timeline records IRS certification and its internal Flatiron Institute began conducting scientific research in 2016.",
+    "sources": [
+      "https://annualreports.simonsfoundation.org/2022/",
+      "https://www.simonsfoundation.org/news/simons-foundation-timeline/",
+      "https://www.simonsfoundation.org/flatiron/about/"
+    ]
+  }
+]

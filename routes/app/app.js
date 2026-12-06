@@ -1,7 +1,7 @@
 // Interface for the routes decision tool. What each element is for is in ../DESIGN.md.
 // Saved page text is shown as text only, never as markup.
 
-import { loadModel, evaluate, analyse, mixShares } from '../engine.js';
+import { bandOf, loadModel, evaluate, analyse, mixShares } from '../engine.js';
 import { example, exampleTitle } from '../example.js';
 import { locate } from './locate.js';
 import { refusalRates, applicantScenario, applyApplicantScenario } from '../b-applicants.js';
@@ -31,15 +31,18 @@ const tip = (text, ...kids) => h('span', { class: 'tip', tabindex: '0', 'data-ti
 
 // ---------- model ----------
 
-const [premisesJson, routesJson, sourcesJson] = await Promise.all(
-  ['premises', 'routes', 'sources'].map((n) => fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json())),
+const [premisesJson, routesJson, sourcesJson, historicalPlacements] = await Promise.all(
+  ['../data/premises.json', '../data/routes.json', '../data/sources.json', '../sevis/sponsor-evidence.json']
+    .map(path => fetch(new URL(path, import.meta.url)).then(response => response.json())),
 );
 const rates = refusalRates(await fetch(new URL('../data/fy2025-b-refusals.csv', import.meta.url)).then(r => r.text()));
 let applicantText = '';
 let bondPercent = '';
-function setApplicants(text, bond) {
+let specialistProgram = '';
+function setApplicants(text, bond, program = specialistProgram) {
   const scenario = applicantScenario(text, bond, rates);
-  model = loadModel(premisesJson, routesJson);
+  model = loadModel(premisesJson, routesJson, { specialistProgram: program });
+  specialistProgram = program;
   applyApplicantScenario(model, scenario);
   applicantText = text;
   bondPercent = bond;
@@ -99,7 +102,7 @@ function recompute() {
 const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue, blocked: r.blocked }]));
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current, applicantText, bondPercent })); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current, applicantText, bondPercent, specialistProgram })); } catch { /* storage unavailable */ }
 }
 // Answers saved under the first version of the questions, converted to the current ones. What changed:
 // staff and host pay became choices of a range; "no US site" and "less than 60% of time on site" became
@@ -151,7 +154,7 @@ function load() {
   for (const [id, value] of Object.entries((saved && saved.answers) || {})) {
     try { if (!P[id]) throw new Error('unknown premise'); evaluate(model, { [id]: value }); answers[id] = value; } catch { dropped++; }
   }
-  try { setApplicants(saved?.applicantText || '', saved?.bondPercent || ''); } catch { dropped++; }
+  try { setApplicants(saved?.applicantText || '', saved?.bondPercent || '', saved?.specialistProgram || ''); } catch { dropped++; }
   state.answers = answers;
   state.order = ((saved && saved.order) || []).filter((id) => answers[id] !== undefined);
   for (const id of Object.keys(answers)) if (!state.order.includes(id)) state.order.push(id);
@@ -177,7 +180,7 @@ const UNIT = {
   months: (n) => plural(n, 'month'),
   'percent of programme time': (n) => `${n}%`,
 };
-const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
+
 
 // The answer to a premise in a few words. `a` defaults to the stored answer.
 function answerText(p, a = state.answers[p.id]) {
@@ -504,6 +507,22 @@ function applicantForm() {
   return form;
 }
 
+function placementHistory(r) {
+  const categories = historicalPlacements.sponsors[r.id];
+  if (!categories) return null;
+  const counts = Object.entries(categories).map(([category, data]) =>
+    h('div', null, model.categories[category].label, ' · ', plural(data.records, 'placement'),
+      ' at ', plural(data.sites, 'recorded site')));
+  return h('div', { class: 'chain' },
+    h('h4', null, `Observed placements in FY${historicalPlacements.fiscalYear}`),
+    ...(counts.length ? counts : [h('div', null, 'No matching placement in this extract.')]),
+    r.id === 'iaa' && h('p', null, 'One recorded Research Scholar site was Cub Creek Foundation, a nonprofit ceramics residency with dedicated studios and on-site housing. ',
+      h('a', { href: 'https://www.hood.edu/news/cub-creek-foundation-ceramics-exhibit', target: '_blank', rel: 'noopener' }, 'Host description')),
+    r.id === 'iie' && h('p', null, 'Two Research Scholar records name Genentech as the primary site.'),
+    h('p', { class: 'mute' }, 'Historical Research Scholar and Specialist records with a recorded visa, entry and site. The extract omits unsuccessful enquiries and applications. ',
+      h('a', { href: 'https://github.com/Institute-for-Progress/OPT-observatory', target: '_blank', rel: 'noopener' }, 'SEVIS data and documentation')));
+}
+
 function routeDetail(r, fresh = true) {
   if (fresh) newNotes();
   const def = DEF[r.id];
@@ -511,6 +530,7 @@ function routeDetail(r, fresh = true) {
   const cost = def.perVisaCost || cat.perVisaCost;
   const out = h('div', { class: 'det' });
 
+  const history = placementHistory(r);
   if (r.blocked) {
     const rules = new Map();
     for (const b of r.blockedBy) {
@@ -527,6 +547,7 @@ function routeDetail(r, fresh = true) {
           [b.premises.map((id) => premiseLink(id)), tag(b.basis || (isCost ? 'decision' : 'law'), true), def.categories.length > 1 && h('span', { class: 'mute' }, `as ${model.categories[b.category].label}`)],
           isCost ? costWhy(b, c) : cited(b, 'reason'), b);
       })));
+    if (history) out.append(history);
     if (r.id === 'b1b2') out.append(applicantForm());
     return out;
   }
@@ -541,7 +562,7 @@ function routeDetail(r, fresh = true) {
   const answered = r.factors.filter((f) => f.answered).sort((a, b) => a.factor - b.factor);
   const unanswered = r.factors.filter((f) => !f.answered).sort((a, b) => a.factor - b.factor);
   const chance = h('div', { class: 'chain' },
-    h('h4', null, 'Chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
+    h('h4', null, 'Estimated chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
     step(pct0(r.base), ['Starting point', tag(def.base.basis)], cited(def.base, 'reason')),
     answered.map((f) => {
       const rules = f.rules.filter((x) => x.kind !== 'allow' || f.factor === 1);
@@ -562,7 +583,7 @@ function routeDetail(r, fresh = true) {
   const terms = r.terms.filter((t) => t.allow || t.value < 0.9995);
   const covers = h('div', { class: 'chain' },
     h('h4', null, 'Covers', h('span', { class: 'v' }, pct1(r.value)), h('span', { class: 'of' }, 'of the participants and their stay, if it works')),
-    step(times(r.stayCoverage), [lone(cat.maxStayMonths, `Longest stay ${months(r.maxStayMonths)}`), premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cited(cat.maxStayMonths, 'note')),
+    step(times(r.stayCoverage), [lone(r.specialistProgram ? { sources: ['fam-japanese-specialists'] } : cat.maxStayMonths, `Longest stay ${months(r.maxStayMonths)}`), premiseLink(stayP.id), tag(r.specialistProgram ? 'guidance' : cat.maxStayMonths.basis)], r.specialistProgram ? 'Confirmed Japanese language Specialist placement under ' + r.specialistProgram + '.' : cited(cat.maxStayMonths, 'note')),
     terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], cited(t, 'reason'), t)),
   );
 
@@ -570,6 +591,7 @@ function routeDetail(r, fresh = true) {
     h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, `a person · ${r.costLabel}`)),
     step('', [lone(cost, cited(cost, 'parts')), tag(cost.basis)], cited(cost, 'reason')));
 
+  if (history) out.append(history);
   out.append(chance, covers, fees);
   if (r.id === 'b1b2') out.append(applicantForm());
   return out;
@@ -706,7 +728,7 @@ const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
 // stretched over the routes this question moves, so the difference between answers is plain.
 let shownMemo = { key: null };
 function shownOf(p) {
-  const key = `${p.id}|${JSON.stringify(state.answers)}|${applicantText}|${bondPercent}`;
+  const key = `${p.id}|${JSON.stringify(state.answers)}|${applicantText}|${bondPercent}|${specialistProgram}`;
   if (shownMemo.key === key) return shownMemo;
   const rest = { ...state.answers };
   delete rest[p.id];
@@ -777,7 +799,7 @@ function exactHint(p, typed) {
 const isStated = (a) => a !== undefined && a !== 'unknown';
 // Keeps what the answers are now, so that the change about to be made can be undone.
 function remember() {
-  const was = { label: '', answers: structuredClone(state.answers), order: [...state.order], current: state.current, applicantText, bondPercent };
+  const was = { label: '', answers: structuredClone(state.answers), order: [...state.order], current: state.current, applicantText, bondPercent, specialistProgram };
   state.undos.push(was);
   if (state.undos.length > 50) state.undos.shift();
   return was;
@@ -787,7 +809,7 @@ function undo() {
   const was = state.undos.pop();
   if (!was) return;
   const before = snapshot();
-  if (was.applicantText !== applicantText || was.bondPercent !== bondPercent) setApplicants(was.applicantText, was.bondPercent);
+  if (was.applicantText !== applicantText || was.bondPercent !== bondPercent || was.specialistProgram !== specialistProgram) setApplicants(was.applicantText, was.bondPercent, was.specialistProgram);
   state.answers = was.answers;
   state.order = was.order;
   recompute();
@@ -849,8 +871,7 @@ function parseExact(p, s) {
   const t = s.trim().replace(/[$,%\s]/g, '');
   if (t === '') return undefined;
   const n = Number(t);
-  const top = p.bands[p.bands.length - 1];
-  return Number.isFinite(n) && n >= p.bands[0].lo && n < top.hi && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
+  return bandOf(p, n) && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
 }
 // The exact-number field in use: the focused one, or the highlighted row's.
 function exactField() {
@@ -968,7 +989,7 @@ function optionsControl(p, a) {
   // one is already held). It shows on the highlighted row; picking the range without it answers at once.
   const exact = (o, i, settles) => {
     const held = typeof a === 'number' && stored === o.id ? String(a) : '';
-    if (!settles.length && !held) return null;
+    if (!settles.length && !held && !o.openEnded) return null;
     return h('input', { class: `xn${held ? ' has' : ''}`, inputmode: 'decimal', autocomplete: 'off', placeholder: 'exact number', 'aria-label': `${p.exact.prompt}, optional`, value: held, 'data-stored': held,
       onclick: (e) => e.stopPropagation(),
       onfocus: () => { if (state.hi !== i) setHi(i, true); else { state.hiKeys = true; renderKeys(); } },
@@ -1000,6 +1021,21 @@ function optionsControl(p, a) {
   const out = [h('div', { class: 'cols' }, tip('One cell per route if that answer is given, best route first. A hollow cell is a route the answer removes. The shading is stretched across these answers so their differences show; the board shows the true values.', 'routes if so'),
     h('span', { class: 'rel-h' }, tip('Points lost against the best answer. A point is one percentage point of one route’s expected value, summed over all routes.', 'vs best'))), list];
   if (shown.exact || typeof a === 'number') { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
+  if (p.id === 'stayMonths') {
+    const select = h('select', {
+      'aria-label': 'Confirmed Japanese language Specialist program',
+      onkeydown: e => e.stopPropagation(),
+      onchange: e => {
+        setApplicants(applicantText, bondPercent, e.target.value);
+        state.preview = null;
+        recompute(); render();
+      },
+    }, h('option', { value: '' }, 'None confirmed'),
+    model.meta.specialistPrograms.map(program => h('option', { value: program.number }, program.sponsor + ' · ' + program.number)));
+    select.value = specialistProgram;
+    out.push(h('label', null, 'Confirmed Japanese language Specialist program ', select),
+      h('p', { class: 'mhint' }, 'Select a program only if the sponsor has confirmed this placement under that number. The Specialist limit for that program is three years.', lone({ sources: ['fam-japanese-specialists'] })));
+  }
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
       h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return p.type === 'fraction' ? o.label : o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
@@ -1104,10 +1140,10 @@ function renderLists() {
     state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared') }, 'Clear all answers') : null);
   return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
 }
-function replaceAnswers(answers, order, label, text = '', bond = '') {
+function replaceAnswers(answers, order, label, text = '', bond = '', program = '') {
   const before = snapshot();
   remember().label = label;
-  setApplicants(text, bond);
+  setApplicants(text, bond, program);
   state.answers = answers;
   state.order = [...order];
   recompute();
@@ -1152,7 +1188,7 @@ function planDetail(r) {
   const raise = { self: 'Weak points', lawyer: 'Put to the lawyer', search: 'Weak points' }[r.effort.channel] || 'Raise with them';
   return h('div', { class: 'pd' },
     h('h3', null, def.label, def.kind === 'sponsor' && h('span', { class: 'via' }, `as ${r.categoryLabel}`)),
-    h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The chance that the route works out and leads to visas, given your answers so far.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
+    h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The model estimates this chance from your answers and judgment calls. Its percentages have not been calibrated against applications and refusals.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
     h('div', { class: 'next' },
       h('div', { class: 'k' }, 'Next step'),
       h('div', { class: `act${notes ? '' : ' st'}` }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
@@ -1190,7 +1226,7 @@ function renderPlan() {
   return h('div', { class: 'plan' },
     h('div', { class: 'plist' },
       h('div', { class: 'lede' }, h('h2', null, `${plural(openN, 'route')} to approach`),
-        h('span', { class: 'sub' }, 'Approach all of them, in this order: expected value divided by the effort of finding out.')),
+        h('span', { class: 'sub' }, 'Use this order to plan enquiries. Small differences between sponsors depend on judgment about acceptance and effort.')),
       list.slice(0, openN).map(row),
       list.length > openN ? h('div', { class: 'sect' }, h('h3', null, `Removed · ${list.length - openN}`), h('span', { class: 'sub' }, 'by the answer shown')) : null,
       list.slice(openN).map((r, i) => row(r, openN + i))),

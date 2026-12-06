@@ -65,10 +65,11 @@
    "group": "host",
    "type": "categorical",
    "question": "What kind of US legal entity is the host?",
-   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor's host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. Why it matters: a cap-exempt H-1B needs a nonprofit with an IRS determination, a college or university, or a government research body. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
+   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor's host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. A separate question asks which cap exemption applies to the job. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
    "detailSources": [
     "h1b-irs-determination",
     "h1b-cap-exempt-statute",
+    "h1b-exempt-work",
     "state-stem",
     "cfr62.22ein",
     "scan-ciee-ein"
@@ -115,25 +116,20 @@
       ]
      ],
      [
-      439,
+      425,
       [
-       "h1b-irs-determination"
+       "h1b-cap-exempt-statute",
+       "h1b-exempt-work"
       ]
      ],
      [
-      495,
-      [
-       "h1b-cap-exempt-statute"
-      ]
-     ],
-     [
-      544,
+      474,
       [
        "state-stem"
       ]
      ],
      [
-      578,
+      508,
       [
        "cfr62.22ein",
        "scan-ciee-ein"
@@ -147,12 +143,11 @@
    "group": "host",
    "type": "binary",
    "question": "Does the host itself do research?",
-   "detail": "Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; three sponsors require a research-active host; a cap-exempt H-1B needs a nonprofit or governmental research organisation.",
+   "detail": "Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; three sponsors require a research-active host.",
    "detailSources": [
     "h1b-fundamental-activity",
     "cfr62.4f",
-    "scan-shrm-rd",
-    "h1b-cap-exempt-statute"
+    "scan-shrm-rd"
    ],
    "values": [
     {
@@ -182,21 +177,91 @@
       ]
      ],
      [
-      441,
+      401,
       [
        "cfr62.4f"
       ]
      ],
      [
-      488,
+      448,
       [
        "scan-shrm-rd"
       ]
-     ],
+     ]
+    ]
+   }
+  },
+  {
+   "id": "capExemption",
+   "group": "host",
+   "type": "categorical",
+   "question": "Which H-1B cap exemption applies to this job?",
+   "detail": "Choose the first description that fits. A qualifying institution of higher education need not conduct research. A related nonprofit can qualify through shared ownership or control, operation by the institution, attachment as a member, branch, cooperative or subsidiary, or a formal agreement establishing active collaboration where a fundamental nonprofit activity directly contributes to the education or research mission. For a nonprofit research organisation, conducting basic or applied research must be a fundamental activity; a government research organisation can also qualify by promoting that research. For another employer, at least half the job must directly advance higher education, nonprofit research or government research at a qualifying institution; qualifying US telework counts. Leave the question unanswered if you have not established which applies.",
+   "detailSources": [
+    "h1b-cap-exempt-statute",
+    "h1b-exempt-affiliation",
+    "h1b-fundamental-activity",
+    "h1b-exempt-work"
+   ],
+   "values": [
+    {
+     "id": "university",
+     "label": "The employer is a qualifying institution of higher education"
+    },
+    {
+     "id": "affiliate",
+     "label": "The employer is a qualifying university-related nonprofit"
+    },
+    {
+     "id": "researchOrg",
+     "label": "The employer is a qualifying nonprofit or government research organisation"
+    },
+    {
+     "id": "qualifyingWork",
+     "label": "At least half the job advances a qualifying institution’s mission under the employment rule"
+    },
+    {
+     "id": "none",
+     "label": "None of these exemptions applies"
+    }
+   ],
+   "baseRate": {
+    "dist": {
+     "university": 0.05,
+     "affiliate": 0.05,
+     "researchOrg": 0.15,
+     "qualifyingWork": 0.05,
+     "none": 0.7
+    },
+    "basis": "judgment",
+    "reason": "No frequency data for these hosts. The former model gave an unknown host a 30% chance to clear its legal-form and research gates together (0.5 × 0.6). Preserve that total until the job is described. The split across the four qualifying options is a judgment and has no effect on route priority."
+   },
+   "short": "H-1B cap exemption",
+   "cites": {
+    "detail": [
      [
-      563,
+      111,
       [
        "h1b-cap-exempt-statute"
+      ]
+     ],
+     [
+      423,
+      [
+       "h1b-exempt-affiliation",
+       "h1b-cap-exempt-statute"
+      ]
+     ],
+     [
+      611,
+      [
+       "h1b-fundamental-activity"
+      ]
+     ],
+     [
+      797,
+      [
+       "h1b-exempt-work"
       ]
      ]
     ]
@@ -1076,10 +1141,10 @@
       "banFull"
      ],
      "effect": "limits",
-     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.",
+     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. For individual exceptions, check the person’s location and visa on the applicable effective date and any unrestricted second passport.",
      "detailSources": [
       "ban-full-list",
-      "ban-valid-visa-exempt"
+      "visitor-entry-exceptions"
      ],
      "weight": {
       "value": 0.02,
@@ -1102,9 +1167,9 @@
         ]
        ],
        [
-        355,
+        431,
         [
-         "ban-valid-visa-exempt"
+         "visitor-entry-exceptions"
         ]
        ]
       ]
@@ -1127,6 +1192,61 @@
       481,
       [
        "?"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "visitorReady",
+   "group": "participants",
+   "type": "fraction",
+   "question": "How many could seek B visitor admission for this trip without applying for a new visa?",
+   "detail": "Count each participant once if they have a usable B visa covering the purpose, valid at entry with an entry remaining, or qualify for visa-exempt B admission, as many Canadian and Bermudian citizens do. Check entry restrictions individually: the proclamation considers location and visa validity on the applicable effective date and exempts certain dual nationals travelling on an unrestricted passport. Count only people who clear these document and restriction checks. ESTA alone belongs to the separate 90-day route. The officer still decides admission and duration.",
+   "detailSources": [
+    "visitor-existing",
+    "visitor-passport",
+    "visitor-entry-exceptions",
+    "V02",
+    "V21"
+   ],
+   "baseRate": {
+    "mean": 0.15,
+    "basis": "judgment",
+    "reason": "No cohort data on existing visas or exempt passports. Use the questionnaire’s “a few” level until the organiser supplies the actual share."
+   },
+   "short": "B admission without a new visa",
+   "cites": {
+    "detail": [
+     [
+      118,
+      [
+       "visitor-existing"
+      ]
+     ],
+     [
+      202,
+      [
+       "visitor-passport"
+      ]
+     ],
+     [
+      403,
+      [
+       "visitor-entry-exceptions"
+      ]
+     ],
+     [
+      519,
+      [
+       "V02"
+      ]
+     ],
+     [
+      569,
+      [
+       "V21",
+       "visitor-existing"
       ]
      ]
     ]
@@ -1393,13 +1513,14 @@
    "type": "threshold",
    "unit": "months",
    "question": "How long will each participant stay?",
-   "detail": "The intended stay in the US for one participant. A route that allows a shorter stay is worth the share of the intended stay it covers. Maximums: 90 days on the Visa Waiver Program, usually six months on a B visa, six months as a Short-term Scholar, twelve as a Specialist or Intern.",
+   "detail": "The intended stay in the US for one participant. A route that allows a shorter stay is worth the share of the intended stay it covers. Maximums: 90 days on the Visa Waiver Program, usually six months on a B visa, six months as a Short-term Scholar, normally twelve as a Specialist or Intern. Confirmed Japanese language Specialist placements under the Laurasian or IIE program numbers below can run up to three years.",
    "detailSources": [
     "V02",
     "V22",
     "cfr62.21g",
     "cfr62.26i",
-    "cfr62.22k"
+    "cfr62.22k",
+    "fam-japanese-specialists"
    ],
    "exact": {
     "prompt": "Exact length in months",
@@ -1428,7 +1549,8 @@
      "id": "over12",
      "label": "Over 12 months",
      "lo": 12.5,
-     "hi": 24
+     "hi": 24,
+     "openEnded": true
     }
    ],
    "baseRate": {
@@ -1476,10 +1598,16 @@
       ]
      ],
      [
-      282,
+      291,
       [
        "cfr62.26i",
        "cfr62.22k"
+      ]
+     ],
+     [
+      417,
+      [
+       "fam-japanese-specialists"
       ]
      ]
     ]

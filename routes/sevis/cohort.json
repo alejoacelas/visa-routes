@@ -1,0 +1,504 @@
+[
+  {
+    "answers": {
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 3,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "stayMonths": "upTo3"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "business",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "upTo3"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 3,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 7,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 3,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": true,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "7to12"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "upTo3"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "arts",
+      "stayMonths": "7to12"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "arts",
+      "stayMonths": "upTo3"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 1,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "business"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 18,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "business",
+      "stayMonths": "7to12"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 2,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 2,
+    "n": 3,
+    "previousSite": false,
+    "route": "ciee",
+    "siteHistoryRank": 2
+  },
+  {
+    "answers": {
+      "stayMonths": "upTo3"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 9,
+    "n": 1,
+    "previousSite": false,
+    "route": "culturalVistas",
+    "siteHistoryRank": 9
+  },
+  {
+    "answers": {
+      "field": "arts",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 4,
+    "n": 1,
+    "previousSite": false,
+    "route": "iaa",
+    "siteHistoryRank": 4
+  },
+  {
+    "answers": {
+      "field": "arts",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 4,
+    "n": 2,
+    "previousSite": false,
+    "route": "iaa",
+    "siteHistoryRank": 4
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 1,
+    "previousSite": false,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "4to6"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 2,
+    "previousSite": true,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 1,
+    "previousSite": false,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 3,
+    "previousSite": true,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 1,
+    "previousSite": false,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 3,
+    "previousSite": false,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 1,
+    "n": 7,
+    "previousSite": true,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "stayMonths": "upTo3"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 1,
+    "n": 1,
+    "previousSite": false,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "social",
+      "stayMonths": "over12"
+    },
+    "category": "jSpecialist",
+    "globalHistoryRank": 1,
+    "n": 4,
+    "previousSite": true,
+    "route": "iie",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 1,
+    "previousSite": false,
+    "route": "irex",
+    "siteHistoryRank": 3
+  },
+  {
+    "answers": {
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 1,
+    "previousSite": true,
+    "route": "irex",
+    "siteHistoryRank": 1
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 7,
+    "previousSite": false,
+    "route": "irex",
+    "siteHistoryRank": 3
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "7to12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 1,
+    "previousSite": true,
+    "route": "irex",
+    "siteHistoryRank": 3
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 5,
+    "previousSite": false,
+    "route": "irex",
+    "siteHistoryRank": 3
+  },
+  {
+    "answers": {
+      "field": "stem",
+      "stayMonths": "over12"
+    },
+    "category": "jResearchScholar",
+    "globalHistoryRank": 3,
+    "n": 1,
+    "previousSite": true,
+    "route": "irex",
+    "siteHistoryRank": 1
+  }
+]

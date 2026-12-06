@@ -145,7 +145,7 @@ check('example: no pay blocks the work visas, while zero payroll leaves Intern/T
     assert.ok(r.blocked, `${id} should be blocked`);
     assert.ok(r.blockedBy.some((x) => x.premise === 'hostPay'), `${id} should name hostPay`);
   }
-  assert.ok(route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
+  assert.ok(!route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
   assert.ok(!route(b, 'jInternTrainee').blocked);
   // The self-funding question now asks for the share living on personal money (was: the share with outside funding).
   assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'selfFunded'));
@@ -174,10 +174,22 @@ check('example: no staff and no pay are the constraints that remove the most', (
   assert.equal(mostBlocks.variable, 'hostPay');
 });
 
+check('paid H-1B jobs can qualify through each statutory employer or employment pathway', () => {
+  const facts = { hostPay: '100kplus', workForHost: 'field', hostResearch: 'no' };
+  const h1b = (answers) => route(evaluate(model, { ...facts, ...answers }), 'h1bCapExempt');
+  for (const [hostForm, capExemption] of [
+    ['nonprofitDetermined', 'university'], ['nonprofitDetermined', 'affiliate'],
+    ['nonprofitDetermined', 'researchOrg'], ['forProfit', 'qualifyingWork'],
+  ]) assert.ok(h1b({ hostForm, capExemption }).expectedValue > 0, capExemption);
+  assert.ok(h1b({ capExemption: 'none' }).blockedBy.some(b => b.premise === 'capExemption'));
+  assert.ok(h1b({ capExemption: 'university', hostPay: 'zero' }).blocked);
+  assert.ok(h1b({}).probability > 0 && h1b({}).probability < h1b({ capExemption: 'university' }).probability);
+});
+
 check('a host that meets every premise gets each sponsor\'s base probability', () => {
   // Staff and pay are now choices of a range, shares are levels, and nationality is the set of groups expected.
   const ideal = {
-    hostForm: 'nonprofitDetermined', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
+    hostForm: 'nonprofitDetermined', capExemption: 'researchOrg', visitorReady: 'none', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
     hostSupervisor: 'yes', hostPay: 'under60k', feeBudget: 10000, stayMonths: 6, workForHost: 'field', activity: 'research',
     field: 'stem', degree: 'all', priorJ: 'none', homeRule: 'none', stayIntent: 'none', extraordinary: 'none',
     selfFunded: 'none', nationality: { vwpOther: true },
@@ -225,8 +237,8 @@ check('relaxing a blocker restores the route', () => {
   const pay = b.blockers.find((x) => x.variable === 'hostPay');
   assert.ok(pay.blocks.includes('tn'));
   assert.ok(pay.routes.some((r) => r.id === 'tn' && r.unblocked && r.gain > 0));
-  // H-1B is blocked by two premises, so relaxing either one alone regains nothing for it.
-  assert.ok(!pay.routes.some((r) => r.id === 'h1bCapExempt'));
+  // With the cap exemption unanswered, offering pay reopens the route for investigation.
+  assert.ok(pay.routes.some((r) => r.id === 'h1bCapExempt' && r.unblocked));
 });
 
 check('example: each alternative to a stated answer shows what it gains and what it costs', () => {
@@ -320,8 +332,8 @@ check('nationality: a stated share is kept and the other ticked groups split the
 
 check('nationality answers drive the routes', () => {
   const res = (nat) => evaluate(model, { nationality: nat });
-  // Everyone from full-ban countries: every route is blocked.
-  assert.equal(res({ banFull: true }).routes.filter((r) => !r.blocked).length, 0);
+  // A restricted nationality alone cannot settle exceptions for admission on existing documents.
+  assert.deepEqual(res({ banFull: true }).routes.filter((r) => !r.blocked).map(r => r.id), ['bAdmission']);
   // Nobody from a Visa Waiver country: ESTA is blocked; nobody from Canada or Mexico: TN is blocked.
   const other = res({ other: true });
   for (const id of ['esta', 'tn', 'e3', 'h1b1']) assert.ok(route(other, id).blocked, id);
@@ -350,7 +362,7 @@ check('a mostly remote programme removes every J-1 route and no other', () => {
 check('questions that no longer exist are not asked and their old answers are rejected', () => {
   const ids = premisesJson.premises.map((p) => p.id);
   for (const id of ['earlyCareer', 'inPerson', 'govFunded', 'outsideFunding']) assert.ok(!ids.includes(id), id);
-  assert.equal(ids.length, 19);
+  assert.equal(ids.length, 21);
   assert.throws(() => evaluate(model, { hostStaff: 3 }));           // staff is a choice of range now
   assert.throws(() => evaluate(model, { hostPay: 40000 }));         // so is host pay
   assert.throws(() => evaluate(model, { hostWorkplace: 'none' }));  // merged into "remote"
@@ -465,6 +477,26 @@ check('Cultural Vistas prices each covered stay before applying the budget', () 
   assert.equal(cv(2, 1875).blocked, false);
 });
 
+check('B visitor admission skips only the new application for personally eligible travelers', () => {
+  const facts = { activity: 'research', workForHost: 'none', hostPay: 'zero', stayIntent: 'none', stayMonths: 6 };
+  const score = (id, more) => route(evaluate(model, { ...facts, ...more }), id);
+  for (const nationality of [{tn:true}, {other:true}, {banFull:true}]) {
+    const answers = { nationality, visitorReady:'all', feeBudget:100 };
+    const admitted = score('bAdmission', answers);
+    assert.ok(!admitted.blocked && admitted.probability < 1);
+    near(admitted.value, 1);
+    assert.ok(score('b1b2', {...answers, feeBudget:1000}).blocked);
+    assert.ok(score('bAdmission', {...answers, workForHost:'field'}).blocked);
+    assert.ok(score('bAdmission', {...answers, hostPay:'under60k'}).blocked);
+  }
+  const mixed = { nationality:{other:true}, visitorReady:'half', feeBudget:1000 };
+  near(score('bAdmission',mixed).value, 0.5);
+  near(score('b1b2',mixed).value, 0.5 * 0.72);
+  near(score('bAdmission',{...mixed, stayMonths:12}).value, 0.25);
+  assert.ok(score('bAdmission',{...mixed, visitorReady:'none'}).blocked);
+  assert.ok(score('b1b2',{...mixed, feeBudget:100}).blocked);
+});
+
 check('B applicant rates use the remaining applicant mix and bond losses occur only within bond-only participants', () => {
   const rates = refusalRates(fs.readFileSync(new URL('./data/fy2025-b-refusals.csv', import.meta.url), 'utf8'));
   assert.equal(rates.size, 199);
@@ -481,5 +513,31 @@ check('B applicant rates use the remaining applicant mix and bond losses occur o
   near(terms(original).find(t => t.id === 'issuance').value, 0.72);
   assert.throws(() => applicantScenario('1 MONACO', '', rates), /no adjudications/);
   assert.throws(() => applicantScenario('3 Missing', '', rates), /Unknown reporting/);
+});
+check('long exact stays and the two confirmed Japanese language Specialist programs', () => {
+  const stay = premisesJson.premises.find(p => p.id === 'stayMonths');
+  const before = structuredClone(premisesJson);
+  delete before.premises.find(p => p.id === 'stayMonths').bands.at(-1).openEnded;
+  const oldModel = loadModel(before, routesJson);
+  for (const stayMonths of [undefined, 'over12']) {
+    assert.equal(evaluate(model, {stayMonths}).total, evaluate(oldModel, {stayMonths}).total);
+  }
+  assert.equal(stay.bands.at(-1).hi, 24);
+  assert.doesNotThrow(() => analyse(model, {stayMonths: 48}));
+  assert.throws(() => evaluate(model, {stayMonths: Infinity}));
+  for (const program of routesJson.meta.specialistPrograms) {
+    const scoped = loadModel(premisesJson, routesJson, {specialistProgram: program.number});
+    const specialist = r => r.variants.find(v => v.category === 'jSpecialist');
+    for (const route of scoped.routes.filter(specialist)) {
+      assert.equal(specialist(route).maxStayMonths, route.id === program.route ? 36 : 12);
+    }
+    const ans = {stayMonths: 24, activity: 'expertise', field: 'business'};
+    const confirmed = route(evaluate(scoped, ans), program.route);
+    assert.equal(confirmed.specialistProgram, program.number);
+    assert.equal(confirmed.stayCoverage, 1);
+    assert.equal(route(evaluate(scoped, {...ans, stayMonths: 48}), 'jSpecialistOther').stayCoverage,
+      program.route === 'jSpecialistOther' ? 0.75 : 0.25);
+  }
+  assert.equal(route(evaluate(model, {stayMonths: 24}), 'jSpecialistOther').stayCoverage, 0.5);
 });
 console.log(`\n${checks.length} checks passed`);

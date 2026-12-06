@@ -1,0 +1,86 @@
+{
+  "2019": {
+    "flow": {
+      "active or inactive": 15811,
+      "all rows": 166995,
+      "complete linkage rows": 15810,
+      "distinct linkage keys": 15809,
+      "entry and visa date by FY end": 15842,
+      "matched catalog sponsor": 75,
+      "program started in file FY": 34809,
+      "target category": 93794
+    },
+    "rawCategoryRows": {
+      "INTERN": 43992,
+      "RESEARCH SCHOLAR": 91549,
+      "SPECIALIST": 2245,
+      "STUDENT BACHELORS": 5744,
+      "STUDENT DOCTORATE": 9198,
+      "STUDENT INTERN": 7185,
+      "STUDENT MASTERS": 7082
+    }
+  },
+  "2020": {
+    "flow": {
+      "active or inactive": 8549,
+      "all rows": 122599,
+      "complete linkage rows": 8549,
+      "distinct linkage keys": 8549,
+      "entry and visa date by FY end": 8573,
+      "matched catalog sponsor": 61,
+      "program started in file FY": 16896,
+      "target category": 75447
+    },
+    "rawCategoryRows": {
+      "INTERN": 26964,
+      "RESEARCH SCHOLAR": 74065,
+      "SPECIALIST": 1382,
+      "STUDENT BACHELORS": 4055,
+      "STUDENT DOCTORATE": 7947,
+      "STUDENT INTERN": 3194,
+      "STUDENT MASTERS": 4992
+    }
+  },
+  "2021": {
+    "flow": {
+      "active or inactive": 5159,
+      "all rows": 83295,
+      "complete linkage rows": 5158,
+      "distinct linkage keys": 5157,
+      "entry and visa date by FY end": 5172,
+      "matched catalog sponsor": 66,
+      "program started in file FY": 14848,
+      "target category": 57876
+    },
+    "rawCategoryRows": {
+      "INTERN": 8037,
+      "RESEARCH SCHOLAR": 56864,
+      "SPECIALIST": 1012,
+      "STUDENT BACHELORS": 3129,
+      "STUDENT DOCTORATE": 7881,
+      "STUDENT INTERN": 948,
+      "STUDENT MASTERS": 5424
+    }
+  },
+  "2022": {
+    "flow": {
+      "active or inactive": 10755,
+      "all rows": 102508,
+      "complete linkage rows": 10754,
+      "distinct linkage keys": 10752,
+      "entry and visa date by FY end": 10792,
+      "matched catalog sponsor": 105,
+      "program started in file FY": 25562,
+      "target category": 62809
+    },
+    "rawCategoryRows": {
+      "INTERN": 19373,
+      "RESEARCH SCHOLAR": 60408,
+      "SPECIALIST": 2401,
+      "STUDENT BACHELORS": 3777,
+      "STUDENT DOCTORATE": 7504,
+      "STUDENT INTERN": 2987,
+      "STUDENT MASTERS": 6058
+    }
+  }
+}

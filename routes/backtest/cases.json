@@ -1,0 +1,107 @@
+[
+  {
+    "id": "ny-school-2025",
+    "host": "Japanese School of New York (Greenwich, Connecticut)",
+    "visitor": "Keisaku Morimoto",
+    "start": "2025-04",
+    "sponsor": "Institute of International Education",
+    "route": "iie",
+    "category": "jSpecialist",
+    "match": "named",
+    "outcomeEvidence": [
+      "mext-dispatch.txt",
+      "ny-principal.txt",
+      "mext-sponsor.pdf",
+      "fam-specialist.txt"
+    ],
+    "outcomeBasis": "The ministry commissioned Morimoto to this school in April. His May school newsletter confirms he took up the principalship. Ministry procurement row 2 describes IIE as the exclusive designated sponsor and Specialist as the category for U.S. dispatched teachers, explicitly including school principals. The Foreign Affairs Manual independently identifies the IIE program. Matched by mandatory program, without inspecting a personal visa.",
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus",
+      "hostWorkplace": "dedicated"
+    },
+    "answerEvidence": {
+      "hostForm": "ny-irs.json",
+      "hostYears": "ny-institute.txt",
+      "hostWorkplace": "ny-institute.txt"
+    },
+    "coding": "The operator identified its all-day school in Greenwich in November 2024 and dates its operations to 1975. Its IRS recognition dates to 1975. The principal's workplace is inferred from the all-day school assignment. The three-year program authorization is a maximum, so individual intended duration remains unknown."
+  },
+  {
+    "id": "kansas-2022",
+    "host": "University of Kansas Center for East Asian Studies",
+    "visitor": "Yoshie Hisatomi",
+    "start": "2022-2023 academic year",
+    "sponsor": "Laurasian Institution",
+    "route": "jSpecialistOther",
+    "category": "jSpecialist",
+    "match": "generic",
+    "outcomeEvidence": [
+      "kansas-visit.txt",
+      "kansas-grant.txt",
+      "federal-p40.pdf",
+      "fam-specialist.txt"
+    ],
+    "outcomeBasis": "The host documents the Japan Outreach Initiative award and Hisatomi's activities. The sponsor's FAQ requires a J-1 for these two-year placements. The federal investigation and Foreign Affairs Manual identify the Laurasian Japanese Specialist program. Program-level linkage, without inspecting a personal visa.",
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus",
+      "hostResearch": "yes",
+      "stayMonths": "over12"
+    },
+    "answerEvidence": {
+      "hostForm": "kansas-prior-facts.pdf",
+      "hostYears": "kansas-prior-facts.pdf",
+      "hostResearch": "kansas-prior-facts.pdf",
+      "stayMonths": "laurasian-faq.txt"
+    },
+    "coding": "The Kansas Board of Regents 2020 data book reports university research spending since FY2014. The historical sponsor FAQ gives the intended two-year term, corroborated by the host grant report. The sponsor's general prerequisites cannot establish individual supervision, housing or duty arrangements. The frozen engine rejects exactly 24 (upper endpoint excluded), so both runs use the truthful over-12 band.",
+    "documentedMonths": 24
+  },
+  {
+    "id": "galloway-2017",
+    "host": "The Galloway School, Atlanta",
+    "visitor": "Soroth San",
+    "start": "before 2018-02-15",
+    "sponsor": "CIEE",
+    "route": "jInternTrainee",
+    "category": "jInternTrainee",
+    "match": "generic",
+    "outcomeEvidence": [
+      "galloway-interview.txt"
+    ],
+    "outcomeBasis": "CIEE and the head of school identify San as a CIEE Internship USA J-1 intern who spent a semester at the school.",
+    "answers": {
+      "hostForm": "nonprofitDetermined",
+      "hostYears": "2plus"
+    },
+    "answerEvidence": {
+      "hostForm": "galloway-irs.json",
+      "hostYears": "galloway-profile.pdf"
+    },
+    "coding": "Atlanta school's IRS recognition dates to 1969. Its 2015–16 profile describes continuous operation since 1969. A semester observed in retrospect does not establish a precise planned duration."
+  },
+  {
+    "id": "siemens-2018",
+    "host": "Siemens Healthineers, Princeton",
+    "visitor": "First-person participant in sponsor interview",
+    "start": "2018-08",
+    "sponsor": "Cultural Vistas",
+    "route": "jInternTrainee",
+    "category": "jInternTrainee",
+    "match": "generic",
+    "outcomeEvidence": [
+      "siemens-interview.txt"
+    ],
+    "outcomeBasis": "The visitor describes beginning the J-1 internship in August 2018. The sponsor explicitly identifies its Siemens Healthineers internship relationship.",
+    "answers": {
+      "hostForm": "forProfit",
+      "hostResearch": "yes"
+    },
+    "answerEvidence": {
+      "hostForm": "siemens-lab.txt",
+      "hostResearch": "siemens-lab.txt"
+    },
+    "coding": "The 2017 abstract of the Princeton lab's researcher identifies Siemens Medical Solutions USA, Inc. and the company's medical imaging R&D laboratory. The staff count is not explicitly full time, so it remains unknown. Neither the sponsor label nor participant recollections supply model inputs."
+  }
+]
