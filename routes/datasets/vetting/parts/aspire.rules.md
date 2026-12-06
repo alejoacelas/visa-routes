@@ -1,0 +1,8 @@
+# ASSE Aspire — host rules (intern; trainee)
+
+- **Extra review for social-services settings:** "If YES to any of the below Part 2 questions, please explain on an attached sheet, so we can assess whether ASSE ASPIRE can sponsor interns and trainees assigned to your company" — Part 2 includes "Do you have any full-time or part-time employees involved with clients in a medical, psychological or social services setting?" and childcare/teaching questions. — ASSE Aspire, Host Company Agreement / Host Company Verification, 01/01/2024, https://www.architect-us.com/public/Host%20Company%20Agreement
+- **Supervision / space:** "I shall provide adequate space, equipment, plant, and on-site supervision dedicated to the trainee/intern." — same, clause 4.
+- **Workers' comp:** verification form asks "Do you carry a valid Worker’s Compensation Policy?" and "will the coverage be maintained for any and all trainee/intern’s program duration?" with "Please attach a copy of the Policy Summary" — same.
+- **Host-provided housing allowed (asked):** "Housing ☐trainee/intern search on own ☐Host Company" and "Estimated monthly cost of Host Company Housing" — same.
+- **All fields mandatory:** "Part 1 (please fill out the information – all fields are mandatory)" — same.
+- **Staff size / site visit (partner Architect-US, already in marketing scan):** 4 full-time payroll employees (3 in exceptional cases) and "If the company has less than 25 employees, then a 'Site Visit' will be necessary" — Architect-US, https://www.architect-us.com/blog/2019/04/eligibility-requirements-for-an-american-company-to-host-j1-participant/ (see visa-options/sponsors/scans for the verbatim lines).

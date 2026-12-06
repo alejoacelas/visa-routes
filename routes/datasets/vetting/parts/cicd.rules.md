@@ -1,0 +1,4 @@
+# CICD — host rules (intern; trainee)
+
+- **Site visit tied to size/revenue; fee charged to host:** "A site visit is required if your Host Organization has less then 25 employees or less than $3 million in annual revenue, and has not previously hosted a J-1 trainee/intern. If required, a CICD representative will visit the site of activity to verify the location and that the Host Organization has the facilities and resources to host a trainee/ intern. The cost for this visit is $150 (usually charged to the Host Organization, unless otherwise agreed)." — CICD, J-1 Visa Sponsorship: Program Information, 2017, https://ti.cicdgo.com/assets/pdf/J-1ProgramInformation.pdf
+- **Hours:** "The Host Organization must provide you with a full-time (minimum 32 hours per week) structured" training/internship — same document.
