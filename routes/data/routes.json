@@ -1,0 +1,3334 @@
+{
+ "meta": {
+  "checked": "2026-12-05",
+  "generatedBy": "routes/scripts/build-data.mjs",
+  "note": "A route uses one or more categories; it is scored on the category that gives the highest expected value. Category rules and shared rule sets apply to every route that uses the category; a route rule or term with `overrides` replaces the named one. Source ids resolve in sources.json.",
+  "costPremise": "feeBudget",
+  "stayPremise": "stayMonths",
+  "ruleKinds": {
+   "hard": "A stated premise contradicts a sourced rule: the route (or that category of it) is blocked. Carries the quoted rule.",
+   "soft": "A judgment: the probability is multiplied by the factor for the given answer. Sources say what the judgment leans on.",
+   "allow": "A sourced statement that removes a default cut for this route."
+  },
+  "termKinds": {
+   "only": "Share of participants = the named fraction.",
+   "onlyAnyOf": "Share = 1 minus the product of (1 - each fraction): people in at least one group, treating groups as independent.",
+   "lose": "Share = 1 minus the sum of weight x fraction (a list of fractions is multiplied; complement means 1 - fraction).",
+   "scale": "Share is multiplied by a constant, such as a visa issuance rate.",
+   "given": "Optional on any term: it applies only when the named premise has one of the listed values; otherwise it leaves the share unchanged. When that premise is unknown the term is weighted by the chance of those values."
+  }
+ },
+ "groups": [
+  {
+   "id": "visitor",
+   "label": "Visitor"
+  },
+  {
+   "id": "exchange",
+   "label": "Exchange (J-1)"
+  },
+  {
+   "id": "petition",
+   "label": "Petition-based work"
+  },
+  {
+   "id": "nationality",
+   "label": "Nationality-limited work"
+  }
+ ],
+ "effortLevels": {
+  "self": {
+   "label": "Nothing to ask: the host or participant can act alone",
+   "weight": 1
+  },
+  "form": {
+   "label": "Published form for hosts",
+   "weight": 1.5
+  },
+  "email": {
+   "label": "Named email or phone contact",
+   "weight": 2
+  },
+  "lawyer": {
+   "label": "Needs a lawyer's assessment",
+   "weight": 3
+  },
+  "search": {
+   "label": "No known contact: find one first",
+   "weight": 4
+  }
+ },
+ "ruleSets": {
+  "jScholar": {
+   "label": "Rules shared by J-1 Research Scholar, Short-term Scholar and Specialist",
+   "rules": [
+    {
+     "id": "j.entity",
+     "premise": "hostForm",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-ciee-ein",
+      "cfr62.22ein"
+     ],
+     "quote": "Hold an Employer Identification Number or Federal Tax Identification Number",
+     "reason": "A host with no US legal entity has no EIN and cannot sign a sponsor's host agreement. The regulation states the EIN check only for Intern and Trainee hosts; sponsors apply it to all."
+    },
+    {
+     "id": "j.site.none",
+     "premise": "hostWorkplace",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.26h",
+      "cfr62.20f",
+      "scan-cv-host"
+     ],
+     "quote": "The specialist shall participate in an exchange visitor program at the location(s) listed on his or her Form DS-2019.",
+     "reason": "The visitor must take part at a site listed on the DS-2019; a host with no US site has none to list."
+    },
+    {
+     "id": "j.remote",
+     "premise": "inPerson",
+     "kind": "hard",
+     "when": {
+      "lt": 60
+     },
+     "factor": 0,
+     "basis": "guidance",
+     "sources": [
+      "gd2023-01"
+     ],
+     "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
+     "reason": "State accepts at most 40% remote participation."
+    },
+    {
+     "id": "j.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.5,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cv-host",
+      "scan-ciee-homeoffice",
+      "scan-sg-homeoffice"
+     ],
+     "reason": "Sponsors ask for a physical workplace and several exclude home offices; none says whether a house where participants live and work is acceptable, so it is an even bet. Shared space is a small doubt."
+    },
+    {
+     "id": "j.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.5,
+      "1to4": 0.85
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cenet-staff",
+      "third-party-agreements-scope",
+      "aic-sitevisit"
+     ],
+     "reason": "No headcount rule exists for these categories, but sponsors ask for resources and staff to support the visitor and visit hosts under 25 staff. With no employees the request rests on volunteers."
+    },
+    {
+     "id": "j.years",
+     "premise": "hostYears",
+     "kind": "soft",
+     "levels": {
+      "under1": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-intrax-assess"
+     ],
+     "reason": "Scholar and specialist sponsors state no minimum age for the host, but a new organisation has less to show in vetting."
+    },
+    {
+     "id": "j.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "soft",
+     "levels": {
+      "no": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cv-supervisor",
+      "scan-ciee-supervision",
+      "cfr62.9staff"
+     ],
+     "reason": "Sponsors that publish host terms ask for a supervisor at the site; the regulation only requires that people the sponsor relies on be qualified."
+    },
+    {
+     "id": "j.work",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "general": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.16",
+      "read-househelp-j"
+     ],
+     "reason": "Pay in money or in kind is lawful only for activities in the approved programme. Event organising might be written in; chores are unlikely to be. Untested with any sponsor."
+    }
+   ],
+   "participants": [
+    {
+     "id": "ban",
+     "lose": [
+      {
+       "share": "nationality.banFull",
+       "weight": 1
+      },
+      {
+       "share": "nationality.banPartial",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "ban-partial-classes",
+      "ban-full-list",
+      "ban-partial-list"
+     ],
+     "reason": "Proclamation 10998 suspends this visa for citizens of the full-ban and partial-ban countries."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.89,
+     "basis": "guidance",
+     "sources": [
+      "niv-fy2024-j1"
+     ],
+     "reason": "State refused 11% of J-1 visa applications in FY2024 (all categories and nationalities)."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    },
+    {
+     "id": "212e",
+     "lose": [
+      {
+       "share": [
+        "stayIntent",
+        "govFunded"
+       ],
+       "weight": 0.5
+      },
+      {
+       "share": [
+        "stayIntent",
+        "nationality.skillsList"
+       ],
+       "weight": 0.5
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "usc1182e",
+      "skills2024",
+      "data-212e-waivers"
+     ],
+     "reason": "People who want to stay and would owe two years at home (government funding or a Skills List field) lose half the value of a J-1 stay. Half, because waivers by no-objection statement are routine."
+    },
+    {
+     "id": "selfFunded",
+     "lose": [
+      {
+       "share": "outsideFunding",
+       "weight": 0.2,
+       "complement": true
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "iie-selffund",
+      "cenet-funds",
+      "cfr62.10funds"
+     ],
+     "reason": "When the host pays nothing, participants without outside funding live on personal money. Among sponsors that state a position, about one in five refuses such visitors.",
+     "given": {
+      "premise": "hostPay",
+      "levels": [
+       "zero"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "categories": {
+  "esta": {
+   "label": "Visa Waiver Program (ESTA)",
+   "group": "visitor",
+   "maxStayMonths": {
+    "value": 3,
+    "basis": "law",
+    "sources": [
+     "V02"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 41,
+    "parts": "ESTA fee $40.62.",
+    "basis": "law",
+    "sources": [
+     "esta-fee-fy2027"
+    ]
+   },
+   "rules": [
+    {
+     "id": "esta.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "field": 0,
+      "general": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "V54",
+      "V28",
+      "V06"
+     ],
+     "quote": "\"Individuals who travel to the U.S. under the Visa Waiver Program are not allowed to work for any type of compensation. That includes work in exchange for room and board.\"",
+     "reason": "Visitors may not work for the host. Help given in exchange for room or board counts as work."
+    },
+    {
+     "id": "esta.pay",
+     "premise": "hostPay",
+     "kind": "hard",
+     "when": {
+      "gte": 1
+     },
+     "factor": 0,
+     "basis": "guidance",
+     "sources": [
+      "V32",
+      "V27"
+     ],
+     "quote": "A U.S. source, however, may provide the applicant with an expense allowance or reimbursement for expenses incidental to the temporary stay.",
+     "reason": "A US source may give a visitor only an allowance or reimbursement for expenses. A stipend or salary is pay for employment. The narrow academic honorarium exception is not modelled."
+    },
+    {
+     "id": "esta.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "expertise": 0.8,
+      "training": 0.4,
+      "otherWork": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "V26",
+      "V27"
+     ],
+     "reason": "Independent research and conferences are listed visitor activities. Lecturing and consulting fit if unpaid. Hands-on training and other professional work are close to employment."
+    }
+   ],
+   "participants": [
+    {
+     "id": "vwp",
+     "only": "nationality.vwp",
+     "basis": "guidance",
+     "sources": [
+      "V07",
+      "V13"
+     ],
+     "reason": "Only citizens of the 42 Visa Waiver countries can use it."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.97,
+     "basis": "judgment",
+     "sources": [
+      "data-esta-denial",
+      "V17"
+     ],
+     "reason": "About 1% of ESTA applications were denied in the last published year; the rest allows for refusal at the border on a stay close to 90 days."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    }
+   ]
+  },
+  "b1b2": {
+   "label": "B-1/B-2 visitor visa",
+   "group": "visitor",
+   "maxStayMonths": {
+    "value": 6,
+    "basis": "law",
+    "sources": [
+     "V22",
+     "V21"
+    ],
+    "note": "Six months is the minimum B-2 admission. Independent research is a B-1 activity, where the officer may give less; the rule allows up to one year."
+   },
+   "perVisaCost": {
+    "usd": 435,
+    "parts": "Visa fee $185 plus the $250 visa integrity fee (law; collection reports conflict).",
+    "basis": "guidance",
+    "sources": [
+     "V39",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "b.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "field": 0,
+      "general": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "V28",
+      "V54",
+      "V27"
+     ],
+     "quote": "An individual on a visitor visa (B1/B2) is not permitted to accept employment or work in the United States.",
+     "reason": "Visitors may not work for the host. Help given in exchange for room or board counts as work."
+    },
+    {
+     "id": "b.pay",
+     "premise": "hostPay",
+     "kind": "hard",
+     "when": {
+      "gte": 1
+     },
+     "factor": 0,
+     "basis": "guidance",
+     "sources": [
+      "V32",
+      "V27"
+     ],
+     "quote": "A U.S. source, however, may provide the applicant with an expense allowance or reimbursement for expenses incidental to the temporary stay.",
+     "reason": "A US source may give a visitor only an allowance or reimbursement for expenses. A stipend or salary is pay for employment. The narrow academic honorarium exception is not modelled."
+    },
+    {
+     "id": "b.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "expertise": 0.8,
+      "training": 0.4,
+      "otherWork": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "V26",
+      "V27"
+     ],
+     "reason": "Independent research and conferences are listed visitor activities. Lecturing and consulting fit if unpaid. Hands-on training and other professional work are close to employment."
+    }
+   ],
+   "participants": [
+    {
+     "id": "ban",
+     "lose": [
+      {
+       "share": "nationality.banFull",
+       "weight": 1
+      },
+      {
+       "share": "nationality.banPartial",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "ban-partial-classes",
+      "ban-full-list",
+      "ban-partial-list"
+     ],
+     "reason": "Proclamation 10998 suspends this visa for citizens of the full-ban and partial-ban countries."
+    },
+    {
+     "id": "bond",
+     "lose": [
+      {
+       "share": "nationality.bondOnly",
+       "weight": 0.83
+      }
+     ],
+     "basis": "practitioner",
+     "sources": [
+      "V53",
+      "V42"
+     ],
+     "reason": "B visa issuance fell 83% in bond-list countries after the $10,000 to $20,000 bond began."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.72,
+     "basis": "guidance",
+     "sources": [
+      "data-b-refusal",
+      "V51"
+     ],
+     "reason": "State refused 27.8% of B visa applications worldwide in FY2024; by nationality the rate runs from under 10% to over 60%."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    }
+   ]
+  },
+  "jResearchScholar": {
+   "label": "J-1 Research Scholar",
+   "group": "exchange",
+   "inherits": [
+    "jScholar"
+   ],
+   "maxStayMonths": {
+    "value": 60,
+    "basis": "law",
+    "sources": [
+     "cfr62.20i1"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 3000,
+    "parts": "Six months: sponsor fee about $1,400 to $2,950, visa and SEVIS fees $405, insurance $360 to $720, integrity fee $250.",
+    "basis": "judgment",
+    "reason": "Mid-point of published sponsor fees; several sponsors publish none.",
+    "sources": [
+     "cv-fees",
+     "shrm-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "cv-ins",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "rs.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "expertise": 0.7,
+      "training": 0.3,
+      "otherWork": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.4f"
+     ],
+     "reason": "The category is for research, or observing and consulting in connection with a research project."
+    },
+    {
+     "id": "rs.host",
+     "premise": "hostResearch",
+     "kind": "soft",
+     "levels": {
+      "no": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.4f",
+      "state-stem"
+     ],
+     "reason": "Hosts are research institutions or similar. State says a host needs no research division for STEM research, so a non-research host is an even bet."
+    }
+   ],
+   "participants": [
+    {
+     "id": "priorJ",
+     "lose": [
+      {
+       "share": "priorJ",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "cfr62.20d",
+      "cfr62.20i2"
+     ],
+     "reason": "People inside the 12-month or 24-month bar cannot start as Research Scholars."
+    },
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.7,
+       "complement": true
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "cv-rs",
+      "scan-iie-degree",
+      "scan-cenet-degree"
+     ],
+     "reason": "The rule sets no degree, but most sponsors ask scholars for at least a bachelor's."
+    }
+   ]
+  },
+  "jShortTermScholar": {
+   "label": "J-1 Short-term Scholar",
+   "group": "exchange",
+   "inherits": [
+    "jScholar"
+   ],
+   "maxStayMonths": {
+    "value": 6,
+    "basis": "law",
+    "sources": [
+     "cfr62.21g"
+    ],
+    "note": "No extension. The section's introduction still says four months."
+   },
+   "perVisaCost": {
+    "usd": 3000,
+    "parts": "As for Research Scholar.",
+    "basis": "judgment",
+    "reason": "Mid-point of published sponsor fees.",
+    "sources": [
+     "cv-fees",
+     "shrm-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "cv-ins",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "sts.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "research": 0.6,
+      "training": 0.5,
+      "otherWork": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.4b",
+      "cfr62.21a"
+     ],
+     "reason": "The category is for short visits to lecture, observe, consult, train or demonstrate skills; a months-long solo project stretches it."
+    },
+    {
+     "id": "sts.host",
+     "premise": "hostResearch",
+     "kind": "soft",
+     "levels": {
+      "no": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.4b"
+     ],
+     "reason": "Short-term Scholars are professors and researchers visiting institutions; a host that does no research is a weaker fit."
+    }
+   ],
+   "participants": [
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.7,
+       "complement": true
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "cv-rs",
+      "scan-iie-degree"
+     ],
+     "reason": "The rule asks for a professor, researcher or person with similar education or accomplishments; most sponsors ask for a bachelor's."
+    }
+   ]
+  },
+  "jSpecialist": {
+   "label": "J-1 Specialist",
+   "group": "exchange",
+   "inherits": [
+    "jScholar"
+   ],
+   "maxStayMonths": {
+    "value": 12,
+    "basis": "law",
+    "sources": [
+     "cfr62.26i"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 3000,
+    "parts": "As for Research Scholar.",
+    "basis": "judgment",
+    "reason": "Mid-point of published sponsor fees.",
+    "sources": [
+     "cv-fees",
+     "shrm-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "cv-ins",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "sp.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "research": 0.7,
+      "training": 0.4,
+      "otherWork": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.26d",
+      "cfr62.26b"
+     ],
+     "reason": "The category is for experts who observe, consult and demonstrate their skills with US colleagues. A self-directed project needs to be framed as that exchange."
+    }
+   ],
+   "participants": [
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.3,
+       "complement": true
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "cfr62.26d",
+      "shrm-specialist"
+     ],
+     "reason": "The rule asks only for an expert; some sponsors want a degree plus five years, or ten years of experience."
+    }
+   ]
+  },
+  "jInternTrainee": {
+   "label": "J-1 Intern / Trainee",
+   "group": "exchange",
+   "maxStayMonths": {
+    "value": 12,
+    "basis": "law",
+    "sources": [
+     "cfr62.22k"
+    ],
+    "note": "Twelve months for Interns; Trainees may stay eighteen."
+   },
+   "perVisaCost": {
+    "usd": 2500,
+    "parts": "Six months: sponsor fee about $1,125 to $2,600, visa and SEVIS fees $405, insurance $360 to $600, integrity fee $250.",
+    "basis": "judgment",
+    "reason": "Mid-point of published sponsor fees.",
+    "sources": [
+     "cv-it-fees",
+     "aic-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "it.entity",
+     "premise": "hostForm",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22ein"
+     ],
+     "quote": "Sponsors must adequately screen all potential host organizations at which a trainee or intern will be placed by obtaining the following information: (i) Employer Identification Number (EIN) used for tax purposes;",
+     "reason": "The sponsor must record the host's EIN."
+    },
+    {
+     "id": "it.staff0",
+     "premise": "hostStaff",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22f-resources",
+      "cfr62.22f-supervision"
+     ],
+     "quote": "Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;",
+     "reason": "The host must have trained personnel to deliver the training; a host with no staff has none."
+    },
+    {
+     "id": "it.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "when": {
+      "lt": 5
+     },
+     "factor": 0.3,
+     "basis": "judgment",
+     "sources": [
+      "aic-host-it",
+      "scan-cv-it",
+      "scan-aifs-it",
+      "scan-intrax-it"
+     ],
+     "reason": "Sponsors set minimums of four to six full-time staff at the site; one considers exceptions."
+    },
+    {
+     "id": "it.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22f-supervision"
+     ],
+     "quote": "Provide continuous on-site supervision and mentoring of trainees and interns by experienced and knowledgeable staff;",
+     "reason": "The host must supervise trainees and interns on site at all times."
+    },
+    {
+     "id": "it.site.none",
+     "premise": "hostWorkplace",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22f-resources"
+     ],
+     "quote": "Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;",
+     "reason": "The host must have the plant and equipment for the training; a host with no site has none."
+    },
+    {
+     "id": "it.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.2,
+      "shared": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-aifs-residential",
+      "scan-ciee-homeoffice"
+     ],
+     "reason": "Sponsors exclude home and residential offices for these categories."
+    },
+    {
+     "id": "it.remote",
+     "premise": "inPerson",
+     "kind": "hard",
+     "when": {
+      "lt": 60
+     },
+     "factor": 0,
+     "basis": "guidance",
+     "sources": [
+      "gd2023-01"
+     ],
+     "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
+     "reason": "State accepts at most 40% remote participation."
+    },
+    {
+     "id": "it.years",
+     "premise": "hostYears",
+     "kind": "soft",
+     "levels": {
+      "under1": 0.3,
+      "1to2": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cv-it",
+      "scan-aifs-it",
+      "aic-host-it"
+     ],
+     "reason": "Sponsors ask hosts for one year in operation, some for two."
+    },
+    {
+     "id": "it.work.general",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "general": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22unskilled",
+      "cfr62.22displace"
+     ],
+     "quote": "Place trainees or interns in unskilled or casual labor positions, in positions that require or involve child care or elder care",
+     "reason": "Trainees and interns may not be placed in unskilled or casual labour or fill a labour need."
+    },
+    {
+     "id": "it.work.none",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "none": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.22b-purpose",
+      "cfr62.22m"
+     ],
+     "reason": "The category is work-based training guided by the host; a stay where participants only pursue their own activity is hard to write as a training plan."
+    },
+    {
+     "id": "it.activity.work",
+     "premise": "activity",
+     "kind": "hard",
+     "levels": {
+      "otherWork": 0
+     },
+     "basis": "law",
+     "sources": [
+      "cfr62.22b"
+     ],
+     "quote": "Exchange Visitor Program training and internship programs must not be used as substitutes for ordinary employment or work purposes; nor may they be used under any circumstances to displace American workers.",
+     "reason": "Training and internships may not substitute for ordinary employment."
+    },
+    {
+     "id": "it.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "research": 0.4,
+      "expertise": 0.2
+     },
+     "basis": "judgment",
+     "sources": [
+      "cfr62.22b-purpose",
+      "cfr62.22m"
+     ],
+     "reason": "The stay must follow a structured training plan. Research can be written as training; an expert sharing knowledge is not a trainee."
+    },
+    {
+     "id": "it.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-ciee-paid",
+      "cenet-funds"
+     ],
+     "reason": "Several sponsors require the host to pay interns and trainees; others allow unpaid placements if the participant shows funds."
+    }
+   ],
+   "participants": [
+    {
+     "id": "eligible",
+     "onlyAnyOf": [
+      "earlyCareer",
+      "degree"
+     ],
+     "basis": "law",
+     "sources": [
+      "cfr62.22d3",
+      "cfr62.22d2"
+     ],
+     "reason": "Interns must be students or recent graduates; Trainees need a degree and a year of work abroad, or five years of work. Degree holders are counted as Trainee-eligible."
+    },
+    {
+     "id": "ban",
+     "lose": [
+      {
+       "share": "nationality.banFull",
+       "weight": 1
+      },
+      {
+       "share": "nationality.banPartial",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "ban-partial-classes",
+      "ban-full-list",
+      "ban-partial-list"
+     ],
+     "reason": "Proclamation 10998 suspends this visa for citizens of the full-ban and partial-ban countries."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.89,
+     "basis": "guidance",
+     "sources": [
+      "niv-fy2024-j1"
+     ],
+     "reason": "State refused 11% of J-1 visa applications in FY2024 (all categories and nationalities)."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    },
+    {
+     "id": "212e",
+     "lose": [
+      {
+       "share": [
+        "stayIntent",
+        "govFunded"
+       ],
+       "weight": 0.5
+      },
+      {
+       "share": [
+        "stayIntent",
+        "nationality.skillsList"
+       ],
+       "weight": 0.5
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "usc1182e",
+      "skills2024",
+      "data-212e-waivers"
+     ],
+     "reason": "People who want to stay and would owe two years at home lose half the value of a J-1 stay."
+    }
+   ]
+  },
+  "o1a": {
+   "label": "O-1A extraordinary ability",
+   "group": "petition",
+   "maxStayMonths": {
+    "value": 36,
+    "basis": "law",
+    "sources": [
+     "o1-validity"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 6300,
+    "parts": "I-129 $530 and asylum fee $300 (small employer), visa fee $205, integrity fee $250, legal fees from $5,000. Premium processing ($2,965) not included.",
+    "basis": "practitioner",
+    "sources": [
+     "o1-fee-reduced",
+     "fee-asylum",
+     "fee-mrv-205",
+     "vif-statute",
+     "o1-attorney-fees"
+    ]
+   },
+   "rules": [
+    {
+     "id": "o1.entity",
+     "premise": "hostForm",
+     "kind": "soft",
+     "levels": {
+      "none": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "o1-petitioner",
+      "o1-agent"
+     ],
+     "reason": "Only a US employer or US agent can petition; a host with no US entity must find an agent."
+    },
+    {
+     "id": "o1.work",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "none": 0.5,
+      "general": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "o1-unpaid-unverified",
+      "o1-agent",
+      "o1-employer-only"
+     ],
+     "reason": "USCIS expects a contract showing an actual position with the petitioner. A stay with no work for the host must go through an agent and is untested. General help falls outside the petitioned work and must be dropped."
+    },
+    {
+     "id": "o1.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "o1-no-prevailing-wage",
+      "o1-unpaid-unverified"
+     ],
+     "reason": "O-1 has no prevailing-wage rule, but no source confirms an unpaid, self-funded O-1A."
+    },
+    {
+     "id": "o1.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "training": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "o1-standard"
+     ],
+     "reason": "O-1 is for work in the field of extraordinary ability, not for training."
+    },
+    {
+     "id": "o1.field",
+     "premise": "field",
+     "kind": "soft",
+     "levels": {
+      "arts": 0.5
+     },
+     "basis": "judgment",
+     "sources": [
+      "o1-standard"
+     ],
+     "reason": "O-1A does not cover the arts; artists use O-1B, which has a different standard and was not researched."
+    }
+   ],
+   "participants": [
+    {
+     "id": "extraordinary",
+     "only": "extraordinary",
+     "basis": "law",
+     "sources": [
+      "o1-standard",
+      "o1-three-of-eight"
+     ],
+     "reason": "Only people who meet the extraordinary-ability standard qualify."
+    },
+    {
+     "id": "ban",
+     "lose": [
+      {
+       "share": "nationality.banFull",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "ban-full-covers-work-visas",
+      "ban-partial-not-h-o"
+     ],
+     "reason": "The full ban covers every visa class; the partial ban does not cover this one."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.88,
+     "basis": "practitioner",
+     "sources": [
+      "o1-approval-fy2025",
+      "niv-fy2024-o1"
+     ],
+     "reason": "93.9% of O-1 petitions were approved in FY2025 and State then refused about 6% of O-1 visa applications: 0.939 x 0.941."
+    }
+   ]
+  },
+  "h1bCapExempt": {
+   "label": "H-1B cap-exempt",
+   "group": "petition",
+   "maxStayMonths": {
+    "value": 36,
+    "basis": "law",
+    "sources": [
+     "h1b-six-years"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 1415,
+    "parts": "I-129 $460, fraud fee $500, visa fee $205, integrity fee $250. Legal fees were not researched and are left out; the $100,000 payment is blocked by courts.",
+    "basis": "guidance",
+    "sources": [
+     "h1b-fee-i129",
+     "h1b-fraud-fee",
+     "fee-mrv-205",
+     "vif-statute",
+     "h1b-100k-vacated"
+    ]
+   },
+   "rules": [
+    {
+     "id": "h1b.form",
+     "premise": "hostForm",
+     "kind": "hard",
+     "levels": {
+      "forProfit": 0,
+      "nonprofitPending": 0,
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "h1b-irs-determination",
+      "h1b-cap-exempt-statute"
+     ],
+     "quote": "a nonprofit organization or entity must be determined by the Internal Revenue Service to be a tax exempt organization under the Internal Revenue Code of 1986, section 501(c)(3), (c)(4), or (c)(6)",
+     "reason": "The cap exemption is for universities, their affiliates and nonprofit or governmental research organisations, and a nonprofit needs an IRS determination."
+    },
+    {
+     "id": "h1b.research",
+     "premise": "hostResearch",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "law",
+     "sources": [
+      "h1b-cap-exempt-statute",
+      "h1b-fundamental-activity"
+     ],
+     "quote": "is employed (or has received an offer of employment) at a nonprofit research organization or a governmental research organization; or",
+     "reason": "A nonprofit or government body is exempt only if research is a fundamental activity. Colleges answer yes to that question."
+    },
+    {
+     "id": "h1b.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "h1b-employer-only"
+     ],
+     "quote": "An alien in this status may be employed only by the petitioner through whom the status was obtained.",
+     "reason": "H-1B status exists only for employment by the petitioner."
+    },
+    {
+     "id": "h1b.workGeneral",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "general": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "h1b-cash-wage",
+      "h1b-employer-only"
+     ],
+     "reason": "Help outside the petitioned job, or for a room in place of wages, must be dropped."
+    },
+    {
+     "id": "h1b.pay0",
+     "premise": "hostPay",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "law",
+     "sources": [
+      "h1b-cash-wage",
+      "h1b-lca-wage"
+     ],
+     "quote": "The required wage must be paid to the employee, cash in hand, free and clear, when due",
+     "reason": "The employer must pay the required wage in cash."
+    },
+    {
+     "id": "h1b.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "under60k": 0.15,
+      "60to100k": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "lca-04",
+      "h1b-lca-wage"
+     ],
+     "reason": "The wage must reach the prevailing wage for the job and area: about $100,000 for an entry-level computer research scientist in San Francisco, lower elsewhere. Under $60,000 rarely meets it for a degree-level job."
+    },
+    {
+     "id": "h1b.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "training": 0.3,
+      "expertise": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "h1b-specialty-occupation"
+     ],
+     "reason": "The stay must be a specialty-occupation job, not training."
+    }
+   ],
+   "participants": [
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "h1b-specialty-occupation"
+     ],
+     "reason": "The job must need a bachelor's degree in a related field and the person must hold it."
+    },
+    {
+     "id": "ban",
+     "lose": [
+      {
+       "share": "nationality.banFull",
+       "weight": 1
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "ban-full-covers-work-visas",
+      "ban-partial-not-h-o"
+     ],
+     "reason": "The full ban covers every visa class; the partial ban does not cover this one."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.94,
+     "basis": "practitioner",
+     "sources": [
+      "h1b-denial-fy2025",
+      "niv-fy2024-h1b"
+     ],
+     "reason": "2.8% of initial H-1B petitions were denied in FY2025 and State refused about 3% of H-1B visa applications: 0.972 x 0.972."
+    }
+   ]
+  },
+  "tn": {
+   "label": "TN (Canada, Mexico)",
+   "group": "nationality",
+   "maxStayMonths": {
+    "value": 36,
+    "basis": "law",
+    "sources": [
+     "tn-19"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 435,
+    "parts": "Mexicans: visa fee $185 plus integrity fee $250. Canadians pay $50 plus $30 at the border.",
+    "basis": "guidance",
+    "sources": [
+     "tn-18",
+     "tn-16",
+     "i94-land-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "tn.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "law",
+     "sources": [
+      "tn-07"
+     ],
+     "quote": "the performance of prearranged business activities for a United States entity, including an individual. It does not authorize the establishment of a business or practice in the United States in which the professional will be, in substance, self-employed.",
+     "reason": "TN status rests on prearranged professional work for a US entity."
+    },
+    {
+     "id": "tn.workGeneral",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "general": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "tn-07"
+     ],
+     "reason": "Help outside the professional job must be dropped."
+    },
+    {
+     "id": "tn.pay0",
+     "premise": "hostPay",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "tn-10"
+     ],
+     "quote": "Unlike H-1B visas, there is no prevailing wage requirement for TN visas. You should, however, verify that the salary proposed is indicative of professional-level employment in the United States.",
+     "reason": "The officer checks that the salary shows professional-level employment; an unpaid offer shows none."
+    },
+    {
+     "id": "tn.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "under60k": 0.4
+     },
+     "basis": "judgment",
+     "sources": [
+      "tn-10"
+     ],
+     "reason": "There is no wage floor, but pay well below a professional salary invites refusal."
+    },
+    {
+     "id": "tn.field",
+     "premise": "field",
+     "kind": "soft",
+     "levels": {
+      "social": 0.6,
+      "arts": 0.3,
+      "business": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "tn-01",
+      "tn-02",
+      "tn-03"
+     ],
+     "reason": "TN covers a fixed list of professions, mostly scientific and technical. Economists and management consultants are listed; research assistants only at universities; few arts professions."
+    },
+    {
+     "id": "tn.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "training": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "tn-07"
+     ],
+     "reason": "The stay must be a professional job, not training."
+    }
+   ],
+   "participants": [
+    {
+     "id": "citizens",
+     "only": "nationality.tn",
+     "basis": "law",
+     "sources": [
+      "tn-13",
+      "tn-14"
+     ],
+     "reason": "Only Canadian and Mexican citizens qualify."
+    },
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.9,
+       "complement": true
+      }
+     ],
+     "basis": "law",
+     "sources": [
+      "tn-01"
+     ],
+     "reason": "Nearly every listed profession needs a bachelor's degree."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.7,
+     "basis": "judgment",
+     "sources": [
+      "niv-fy2024-tn"
+     ],
+     "reason": "State refused 43% of TN visa applications in FY2024, nearly all Mexican; Canadian border decisions are not published. 0.7 assumes Canadians fare better."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    }
+   ]
+  },
+  "e3": {
+   "label": "E-3 (Australia)",
+   "group": "nationality",
+   "maxStayMonths": {
+    "value": 24,
+    "basis": "guidance",
+    "sources": [
+     "e3-05"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 565,
+    "parts": "Visa fee $315 plus integrity fee $250.",
+    "basis": "guidance",
+    "sources": [
+     "e3-08",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "e3.entity",
+     "premise": "hostForm",
+     "kind": "soft",
+     "levels": {
+      "none": 0.2
+     },
+     "basis": "judgment",
+     "sources": [],
+     "reason": "The labour condition application is filed by a US employer; a host with no US entity would need one. No source quoted."
+    },
+    {
+     "id": "e3.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "e3-02",
+      "e3-04"
+     ],
+     "quote": "(1) (U) Present a Labor Condition Application (LCA) certified by DOL;",
+     "reason": "E-3 needs a job offer from a US employer backed by a certified labour condition application."
+    },
+    {
+     "id": "e3.workGeneral",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "general": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "lca-02"
+     ],
+     "reason": "Help outside the job, or for a room in place of wages, must be dropped."
+    },
+    {
+     "id": "e3.pay0",
+     "premise": "hostPay",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "law",
+     "sources": [
+      "lca-02",
+      "lca-01",
+      "e3-04"
+     ],
+     "quote": "The required wage must be paid to the employee, cash in hand, free and clear, when due",
+     "reason": "The employer must pay the required wage in cash."
+    },
+    {
+     "id": "e3.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "under60k": 0.15,
+      "60to100k": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "lca-04",
+      "e3-04"
+     ],
+     "reason": "The wage must reach the prevailing wage for the job and area: about $100,000 for an entry-level computer research scientist in San Francisco, lower elsewhere."
+    },
+    {
+     "id": "e3.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "training": 0.3,
+      "expertise": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "e3-01"
+     ],
+     "reason": "The stay must be a specialty-occupation job, not training."
+    }
+   ],
+   "participants": [
+    {
+     "id": "citizens",
+     "only": "nationality.e3",
+     "basis": "guidance",
+     "sources": [
+      "e3-01"
+     ],
+     "reason": "Only Australian citizens qualify."
+    },
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "guidance",
+     "sources": [
+      "e3-01"
+     ],
+     "reason": "The job must need a bachelor's degree in the field and the person must hold it."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.976,
+     "basis": "guidance",
+     "sources": [
+      "niv-fy2024-e3-h1b1"
+     ],
+     "reason": "State refused 96 E-3 applications against 3,933 issued in FY2024."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    }
+   ]
+  },
+  "h1b1": {
+   "label": "H-1B1 (Chile, Singapore)",
+   "group": "nationality",
+   "maxStayMonths": {
+    "value": 12,
+    "basis": "guidance",
+    "sources": [
+     "h1b1-03"
+    ],
+    "note": "Renewable a year at a time."
+   },
+   "perVisaCost": {
+    "usd": 455,
+    "parts": "Visa fee $205 plus integrity fee $250.",
+    "basis": "guidance",
+    "sources": [
+     "h1b1-06",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "h1b1.entity",
+     "premise": "hostForm",
+     "kind": "soft",
+     "levels": {
+      "none": 0.2
+     },
+     "basis": "judgment",
+     "sources": [],
+     "reason": "The labour condition application is filed by a US employer; a host with no US entity would need one. No source quoted."
+    },
+    {
+     "id": "h1b1.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "none": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "h1b1-02"
+     ],
+     "quote": "An employer of an H-1B1 professional is not required to file a petition with USCIS. Instead, an employee will present evidence for classification directly to you with the visa application.",
+     "reason": "H-1B1 needs a job offer from a US employer backed by a certified labour condition application."
+    },
+    {
+     "id": "h1b1.workGeneral",
+     "premise": "workForHost",
+     "kind": "soft",
+     "levels": {
+      "general": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "lca-02"
+     ],
+     "reason": "Help outside the job, or for a room in place of wages, must be dropped."
+    },
+    {
+     "id": "h1b1.pay0",
+     "premise": "hostPay",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "law",
+     "sources": [
+      "lca-02",
+      "lca-01"
+     ],
+     "quote": "The required wage must be paid to the employee, cash in hand, free and clear, when due",
+     "reason": "The employer must pay the required wage in cash."
+    },
+    {
+     "id": "h1b1.pay",
+     "premise": "hostPay",
+     "kind": "soft",
+     "levels": {
+      "under60k": 0.15,
+      "60to100k": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "lca-04",
+      "lca-01"
+     ],
+     "reason": "The wage must reach the prevailing wage for the job and area: about $100,000 for an entry-level computer research scientist in San Francisco, lower elsewhere."
+    },
+    {
+     "id": "h1b1.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "training": 0.3,
+      "expertise": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "h1b1-01"
+     ],
+     "reason": "The stay must be a specialty-occupation job, not training."
+    }
+   ],
+   "participants": [
+    {
+     "id": "citizens",
+     "only": "nationality.h1b1",
+     "basis": "guidance",
+     "sources": [
+      "h1b1-01"
+     ],
+     "reason": "Only Chilean and Singaporean citizens qualify."
+    },
+    {
+     "id": "degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "guidance",
+     "sources": [
+      "h1b1-01"
+     ],
+     "reason": "The job must need a bachelor's degree in the field and the person must hold it."
+    },
+    {
+     "id": "issuance",
+     "scale": 0.934,
+     "basis": "guidance",
+     "sources": [
+      "niv-fy2024-e3-h1b1"
+     ],
+     "reason": "State refused 218 H-1B1 applications against 3,070 issued in FY2024."
+    },
+    {
+     "id": "intent",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate."
+    }
+   ]
+  }
+ },
+ "routes": [
+  {
+   "id": "esta",
+   "label": "Visa Waiver Program (ESTA)",
+   "kind": "category",
+   "group": "visitor",
+   "categories": [
+    "esta"
+   ],
+   "base": {
+    "p": 0.9,
+    "basis": "judgment",
+    "reason": "Nobody has to agree: an eligible person applies online. The remaining risk is a border officer treating a stay close to 90 days as living in the US.",
+    "sources": [
+     "V17",
+     "V15"
+    ]
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://esta.cbp.dhs.gov/",
+      "note": "Each participant applies for themselves."
+     }
+    ]
+   }
+  },
+  {
+   "id": "b1b2",
+   "label": "B-1/B-2 visitor visa",
+   "kind": "category",
+   "group": "visitor",
+   "categories": [
+    "b1b2"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "Nobody has to agree and independent research is a listed activity. The remaining risk is that officers do not accept a months-long residency as a visit, or admit for less than the planned stay.",
+    "sources": [
+     "V26",
+     "V22",
+     "tsg-214b"
+    ]
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+      "note": "Each participant applies at a consulate."
+     }
+    ]
+   }
+  },
+  {
+   "id": "jResearchScholarOther",
+   "label": "J-1 Research Scholar through a sponsor not listed here",
+   "kind": "category",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar"
+   ],
+   "base": {
+    "p": 0.2,
+    "basis": "judgment",
+    "reason": "886 sponsors are designated for the category, but nearly all are universities that sponsor only their own visitors. About 30 are umbrella or unclassified sponsors, and the open ones have their own routes. What is left is a university partner or a sponsor we did not scan.",
+    "sources": [
+     "list-counts",
+     "list-umbrella-counts",
+     "stem-initiative-list"
+    ]
+   },
+   "effort": {
+    "channel": "search",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://j1visa.state.gov/participants/how-to-apply/sponsor-search/",
+      "note": "State's sponsor search; the site was down on 5 Dec 2026."
+     }
+    ],
+    "note": "No known contact: find a sponsor first."
+   }
+  },
+  {
+   "id": "jShortTermScholarOther",
+   "label": "J-1 Short-term Scholar through a sponsor not listed here",
+   "kind": "category",
+   "group": "exchange",
+   "categories": [
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.15,
+    "basis": "judgment",
+    "reason": "851 sponsors are designated, nearly all universities hosting their own visitors; the open umbrella sponsors have their own routes.",
+    "sources": [
+     "list-counts",
+     "list-umbrella-counts"
+    ]
+   },
+   "effort": {
+    "channel": "search",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://j1visa.state.gov/participants/how-to-apply/sponsor-search/",
+      "note": "State's sponsor search; the site was down on 5 Dec 2026."
+     }
+    ],
+    "note": "No known contact: find a sponsor first."
+   }
+  },
+  {
+   "id": "jSpecialistOther",
+   "label": "J-1 Specialist through a sponsor not listed here",
+   "kind": "category",
+   "group": "exchange",
+   "categories": [
+    "jSpecialist"
+   ],
+   "base": {
+    "p": 0.15,
+    "basis": "judgment",
+    "reason": "443 sponsors are designated but only about 1,150 Specialists start a year, mostly through organisations hosting their own visitors; the open umbrella sponsors have their own routes.",
+    "sources": [
+     "list-counts",
+     "j1-flyer-2025-specialist"
+    ]
+   },
+   "effort": {
+    "channel": "search",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://j1visa.state.gov/participants/how-to-apply/sponsor-search/",
+      "note": "State's sponsor search; the site was down on 5 Dec 2026."
+     }
+    ],
+    "note": "No known contact: find a sponsor first."
+   }
+  },
+  {
+   "id": "jInternTrainee",
+   "label": "J-1 Intern / Trainee through any umbrella sponsor",
+   "kind": "category",
+   "group": "exchange",
+   "categories": [
+    "jInternTrainee"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "About 78 umbrella sponsors take outside hosts through published forms under near-identical rules, so a host that meets the staff, site and training-plan rules is routinely accepted. Not split by sponsor because the outcome turns on the host, not on which sponsor is asked.",
+    "sources": [
+     "list-umbrella-counts",
+     "j1-flyer-2025-intern"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://hostcompanies.culturalvistas.org/",
+      "note": "Cultural Vistas host portal"
+     },
+     {
+      "type": "form",
+      "value": "https://www.ciee.org/partner/employers/host-interns-and-trainees/contact-us",
+      "note": "CIEE"
+     },
+     {
+      "type": "form",
+      "value": "https://www.globalinternships.com/partners/request-info",
+      "note": "Intrax Global Internships"
+     },
+     {
+      "type": "form",
+      "value": "https://www.aifsprofessionalpathways.com/company-form/",
+      "note": "AIFS Professional Pathways"
+     }
+    ],
+    "sources": [
+     "scan-cv-contact",
+     "scan-intrax-contact",
+     "scan-aifs-contact"
+    ]
+   }
+  },
+  {
+   "id": "o1a",
+   "label": "O-1A petition by the host or an agent",
+   "kind": "category",
+   "group": "petition",
+   "categories": [
+    "o1a"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "No outside sponsor is needed: the host or a US agent files with a lawyer, and about 94% of filed petitions are approved. The doubt is whether the arrangement can be written as a real engagement.",
+    "sources": [
+     "o1-approval-fy2025",
+     "o1-petitioner"
+    ]
+   },
+   "effort": {
+    "channel": "lawyer",
+    "contacts": [],
+    "note": "Needs an immigration lawyer's view on each person's evidence."
+   }
+  },
+  {
+   "id": "h1bCapExempt",
+   "label": "H-1B cap-exempt petition by the host",
+   "kind": "category",
+   "group": "petition",
+   "categories": [
+    "h1bCapExempt"
+   ],
+   "base": {
+    "p": 0.75,
+    "basis": "judgment",
+    "reason": "A standard route for a host that qualifies as a nonprofit research organisation and pays the wage; small research nonprofits do file. The doubt is USCIS accepting the exemption claim.",
+    "sources": [
+     "h1b-denial-fy2025",
+     "h1b-fundamental-activity"
+    ]
+   },
+   "effort": {
+    "channel": "lawyer",
+    "contacts": [],
+    "note": "Needs an immigration lawyer to confirm the host qualifies for the exemption."
+   }
+  },
+  {
+   "id": "tn",
+   "label": "TN for Canadians and Mexicans",
+   "kind": "category",
+   "group": "nationality",
+   "categories": [
+    "tn"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "No petition or sponsor: the host writes a job letter and the person applies at the border or a consulate. The doubt is fitting the role to a listed profession.",
+    "sources": [
+     "tn-07",
+     "tn-13"
+    ]
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/tn-usmca-professionals",
+      "note": "Check the profession list; a lawyer is optional."
+     }
+    ]
+   }
+  },
+  {
+   "id": "e3",
+   "label": "E-3 for Australians",
+   "kind": "category",
+   "group": "nationality",
+   "categories": [
+    "e3"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "No petition: the host files a labour condition application, certified in about seven working days, and the person applies at a consulate. Under 4,000 of 10,500 visas are used.",
+    "sources": [
+     "lca-05",
+     "e3-03"
+    ]
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/e-3-specialty-occupation-workers-from-australia",
+      "note": "Check the wage level for the role; a lawyer is optional."
+     }
+    ]
+   }
+  },
+  {
+   "id": "h1b1",
+   "label": "H-1B1 for Chileans and Singaporeans",
+   "kind": "category",
+   "group": "nationality",
+   "categories": [
+    "h1b1"
+   ],
+   "base": {
+    "p": 0.75,
+    "basis": "judgment",
+    "reason": "Same steps as E-3. Chileans received more visas in FY2025 than their 1,400 limit, and whether the limit binds is unresolved.",
+    "sources": [
+     "h1b1-02",
+     "h1b1-chile-fy2025",
+     "h1b1-04"
+    ]
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://fam.state.gov/fam/09FAM/09FAM040210.html",
+      "note": "Check the wage level for the role; a lawyer is optional."
+     }
+    ]
+   }
+  },
+  {
+   "id": "cenet",
+   "label": "Cenet (Cultural Exchange Network)",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "Markets these categories to startups, accelerators, companies and nonprofits, has placed AI-safety researchers, and has an inquiry form and named contacts. One programme page still lists \"accredited post-secondary institution\" as a host requirement, against the rest of the site.",
+    "sources": [
+     "scan-cenet-types",
+     "scan-cenet-private",
+     "data-sponsor-volumes"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.cenet.org/j1-visa-sponsor"
+     },
+     {
+      "type": "email",
+      "value": "research@cenet.org"
+     },
+     {
+      "type": "email",
+      "value": "professionalexchanges@cenet.org"
+     }
+    ],
+    "sources": [
+     "scan-cenet-contact"
+    ]
+   },
+   "rules": [
+    {
+     "id": "cenet.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.4,
+      "1to4": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cenet-staff"
+     ],
+     "reason": "Cenet asks hosts for \"sufficient resources and staff to support the program's goals\"; with no employees that is hard to show.",
+     "overrides": "j.staff"
+    }
+   ],
+   "participants": [
+    {
+     "id": "cenet.selfFunded",
+     "lose": [],
+     "basis": "sponsor",
+     "sources": [
+      "cenet-funds"
+     ],
+     "reason": "Positions need not be paid if the visitor shows $1,500 a month.",
+     "overrides": "selfFunded",
+     "allow": true,
+     "quote": "not all positions within Research Scholar, Short-Term Scholar, Professor, and Specialist are required to be paid ... Cenet requires proof of available funds amounting to $1,500/month for the duration of the program."
+    },
+    {
+     "id": "cenet.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.3,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-cenet-degree"
+     ],
+     "reason": "A degree is recommended, not required.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "quote": "A degree is not required, though it is recommended."
+    }
+   ]
+  },
+  {
+   "id": "culturalVistas",
+   "label": "Cultural Vistas",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "The broadest umbrella sponsor scanned: publishes fees and host terms for scholars and specialists at companies and research institutions with a physical US location, and has a host portal.",
+    "sources": [
+     "scan-cv-host",
+     "cv-rs-host",
+     "data-sponsor-volumes"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://hostcompanies.culturalvistas.org/"
+     },
+     {
+      "type": "email",
+      "value": "bd@culturalvistas.org"
+     }
+    ],
+    "sources": [
+     "scan-cv-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 2415,
+    "parts": "Six months: programme fee $1,400, visa and SEVIS fees $405, insurance $60 a month, integrity fee $250.",
+    "basis": "sponsor",
+    "sources": [
+     "cv-fees",
+     "cv-ins",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "cv.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-cv-supervisor"
+     ],
+     "quote": "identify supervisor of participant that is located at the participant's site of activity",
+     "reason": "Cultural Vistas requires a supervisor located at the participant's site.",
+     "overrides": "j.supervisor"
+    },
+    {
+     "id": "cv.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.3,
+      "1to4": 0.8
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cv-five",
+      "scan-cv-supervisor"
+     ],
+     "reason": "No stated minimum for scholar hosts, but it recommends five full-time employees and needs a supervisor on site.",
+     "overrides": "j.staff"
+    }
+   ],
+   "participants": [
+    {
+     "id": "cv.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "cv-rs"
+     ],
+     "reason": "Scholars need at least a bachelor's degree.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "quote": "J-1 Research Scholars and Short-Term Scholars are foreign nationals with at least a bachelor's degree from a recognized university and demonstrated expertise."
+    }
+   ]
+  },
+  {
+   "id": "ciee",
+   "label": "CIEE",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "The largest J-1 sponsor. Sponsors scholars and specialists for any host that pre-arranges the visitor, names startups, labs, libraries and museums, and has a contact form for scholar hosts.",
+    "sources": [
+     "scan-ciee-types",
+     "ciee-hosts"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists/contact-us"
+     },
+     {
+      "type": "email",
+      "value": "contact@ciee.org"
+     }
+    ],
+    "sources": [
+     "scan-ciee-contact"
+    ]
+   },
+   "rules": [
+    {
+     "id": "ciee.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-ciee-supervision"
+     ],
+     "quote": "Offer ongoing supervision and evaluation",
+     "reason": "CIEE requires hosts to offer ongoing supervision and evaluation.",
+     "overrides": "j.supervisor"
+    },
+    {
+     "id": "ciee.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.35,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-ciee-homeoffice"
+     ],
+     "reason": "CIEE says home offices are generally prohibited from hosting; a residential programme site is close to that.",
+     "overrides": "j.site"
+    }
+   ]
+  },
+  {
+   "id": "iie",
+   "label": "IIE (Institute of International Education)",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "Sells sponsorship in these categories to a broad list of host types, with the host starting the application by email. Its wording leans to established organisations.",
+    "sources": [
+     "scan-iie-hosts",
+     "scan-iie-contact"
+    ]
+   },
+   "effort": {
+    "channel": "email",
+    "contacts": [
+     {
+      "type": "email",
+      "value": "jvisasponsorship@iie.org"
+     },
+     {
+      "type": "phone",
+      "value": "212-984-5313"
+     }
+    ],
+    "sources": [
+     "scan-iie-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 2605,
+    "parts": "Six months: programme fee $1,500 (billed to the host), visa and SEVIS fees $405, insurance from $75 a month, integrity fee $250.",
+    "basis": "sponsor",
+    "sources": [
+     "scan-iie-fees",
+     "scan-iie-insurance",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "participants": [
+    {
+     "id": "iie.selfFunded",
+     "lose": [
+      {
+       "share": "outsideFunding",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "iie-selffund"
+     ],
+     "reason": "IIE does not accept scholars or specialists funded only by themselves, which is everyone without outside funding when the host pays nothing.",
+     "overrides": "selfFunded",
+     "given": {
+      "premise": "hostPay",
+      "levels": [
+       "zero"
+      ]
+     },
+     "quote": "IIE recommends that scholars have a minimum of $2500 per month available for expenses. Scholars cannot be “self-funded” and must show some type of third-party financial support"
+    },
+    {
+     "id": "iie.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-iie-degree"
+     ],
+     "reason": "Scholars need at least a bachelor's degree.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "quote": "The minimum academic qualification for applicants to these programs is a bachelors' level degree and appropriate experience in the field of research"
+    }
+   ]
+  },
+  {
+   "id": "irex",
+   "label": "IREX",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jShortTermScholar",
+    "jSpecialist"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "Explicitly invites nonprofits and companies that are neither universities nor sponsors to host scholars, with an online request form. It lost grants and staff in 2025, and Specialist appears only on its 2026 hub page.",
+    "sources": [
+     "scan-irex-types",
+     "scan-irex-hosts",
+     "scan-irex-news"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.irex.org/us-j-1-visa-sponsorship"
+     },
+     {
+      "type": "email",
+      "value": "jvisaexchange@irex.org"
+     }
+    ],
+    "sources": [
+     "scan-irex-contact"
+    ]
+   },
+   "rules": [
+    {
+     "id": "irex.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-irex-supervise"
+     ],
+     "quote": "IREX's partner organizations are responsible to physically host and supervise the research",
+     "reason": "IREX holds the host responsible for supervising the research.",
+     "overrides": "j.supervisor"
+    },
+    {
+     "id": "irex.host",
+     "premise": "hostResearch",
+     "kind": "soft",
+     "levels": {
+      "no": 0.4
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-irex-hosts",
+      "irex-host"
+     ],
+     "reason": "IREX frames hosts as organisations involved in research that can show the infrastructure to support scholars.",
+     "overrides": [
+      "rs.host",
+      "sts.host"
+     ]
+    }
+   ],
+   "participants": [
+    {
+     "id": "irex.selfFunded",
+     "lose": [],
+     "basis": "sponsor",
+     "sources": [
+      "scan-irex-funding"
+     ],
+     "reason": "The application form lists personal funding as a source of support.",
+     "overrides": "selfFunded",
+     "allow": true,
+     "quote": "Personal Funding U.S.$ per (month/year)"
+    }
+   ]
+  },
+  {
+   "id": "aic",
+   "label": "American Immigration Council",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "Sponsors research scholars and specialists at research institutes, STEM companies and nonprofits, publishes fees and has an application form. Hosts must document the research programme and its funding.",
+    "sources": [
+     "aic-host-scholar",
+     "scan-aic-docs"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.americanimmigrationcouncil.org/application/"
+     },
+     {
+      "type": "form",
+      "value": "https://www.americanimmigrationcouncil.org/cultural-exchange/contact/"
+     }
+    ],
+    "sources": [
+     "scan-aic-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 3505,
+    "parts": "Six months: programme fee $1,550, review fee $550, export screening $150, visa and SEVIS fees $405, insurance $100 a month, integrity fee $250.",
+    "basis": "sponsor",
+    "sources": [
+     "aic-fees",
+     "aic-ins",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "participants": [
+    {
+     "id": "aic.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-aic-degree"
+     ],
+     "reason": "Research scholars need a bachelor's degree or higher.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar"
+     ],
+     "quote": "Applicants must hold a Bachelor's, Master's, or PhD degree and possess a background as a research scholar, professor, scientist, or with similar expertise"
+    },
+    {
+     "id": "aic.specialist",
+     "lose": [],
+     "basis": "sponsor",
+     "sources": [
+      "scan-aic-specialist"
+     ],
+     "reason": "Specialists can have any education level.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jSpecialist"
+     ],
+     "allow": true,
+     "quote": "Specialist: subject-matter expert, any education level"
+    }
+   ]
+  },
+  {
+   "id": "shrm",
+   "label": "SHRM",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "Lists nonprofits among the organisations it serves, publishes fees and a 15-day timeline and takes consultation requests. It has held these three categories only since April 2025.",
+    "sources": [
+     "scan-shrm-orgs",
+     "scan-shrm-new",
+     "shrm-fees"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship"
+     },
+     {
+      "type": "email",
+      "value": "EVP@shrm.org"
+     }
+    ],
+    "sources": [
+     "scan-shrm-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 3365,
+    "parts": "Six months: sponsorship fee $2,110, visa and SEVIS fees $405, insurance about $100 a month (SHRM's price is not published), integrity fee $250.",
+    "basis": "judgment",
+    "reason": "Insurance price assumed; the rest is published.",
+    "sources": [
+     "shrm-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "shrm.rd",
+     "premise": "hostResearch",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-shrm-rd"
+     ],
+     "quote": "Must be engaged in research and development initiatives",
+     "reason": "SHRM requires Research Scholar and Short-term Scholar hosts to be engaged in research and development. Its Specialist page has no such line.",
+     "overrides": [
+      "rs.host",
+      "sts.host"
+     ],
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ]
+    },
+    {
+     "id": "shrm.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-shrm-supervision"
+     ],
+     "quote": "Must provide cultural exchange opportunities, supervision and program evaluations",
+     "reason": "SHRM requires hosts to provide supervision and programme evaluations.",
+     "overrides": "j.supervisor"
+    }
+   ],
+   "participants": [
+    {
+     "id": "shrm.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-shrm-degree"
+     ],
+     "reason": "Scholars need at least a bachelor's degree.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "quote": "previous publications and/or several years in the specific field along with at least a Bachelor's degree"
+    },
+    {
+     "id": "shrm.specialist",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.5,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "shrm-specialist"
+     ],
+     "reason": "Specialists need a degree plus five years of experience, or ten years; people without a degree qualify only on the longer record.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jSpecialist"
+     ],
+     "quote": "Must have either a post-secondary degree plus at least 5 years of relevant professional experience or ten or more years of relevant professional experience that proves expertise."
+    }
+   ]
+  },
+  {
+   "id": "intrax",
+   "label": "Intrax Global Internships",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "Names nonprofits, startups and research institutions as hosts, is used to small hosts, and has a request form. Research Scholar only, designated since December 2023.",
+    "sources": [
+     "scan-intrax-types"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.globalinternships.com/partners/request-info"
+     },
+     {
+      "type": "email",
+      "value": "info@globalinternships.com"
+     }
+    ],
+    "sources": [
+     "scan-intrax-contact"
+    ]
+   },
+   "rules": [
+    {
+     "id": "intrax.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.4,
+      "1to4": 0.85
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-intrax-assess"
+     ],
+     "reason": "Intrax assesses the host's human and physical resources; no minimum is stated for scholar hosts.",
+     "overrides": "j.staff"
+    },
+    {
+     "id": "intrax.years",
+     "premise": "hostYears",
+     "kind": "soft",
+     "levels": {
+      "under1": 0.6
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-intrax-assess"
+     ],
+     "reason": "Intrax weighs \"host organization history\".",
+     "overrides": "j.years"
+    }
+   ],
+   "participants": [
+    {
+     "id": "intrax.selfFunded",
+     "lose": [],
+     "basis": "sponsor",
+     "sources": [
+      "scan-intrax-funding"
+     ],
+     "reason": "Scholars may support themselves if they show the funds.",
+     "overrides": "selfFunded",
+     "allow": true,
+     "quote": "Applicants must demonstrate that they can financially support themselves for the duration of their J-1 research scholar program."
+    },
+    {
+     "id": "intrax.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-intrax-degree"
+     ],
+     "reason": "Scholars need at least a bachelor's degree plus three years in the field.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar"
+     ],
+     "quote": "minimally the equivalent of a four-year bachelor's/undergraduate degree plus at least three years of professional experience in the proposed research field"
+    }
+   ]
+  },
+  {
+   "id": "stageGlobal",
+   "label": "Stage-Global",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.6,
+    "basis": "judgment",
+    "reason": "Says it sponsors all three categories for hosts including nonprofits and startups, with light host rules and an application form. Its designation could not be confirmed against State's list.",
+    "sources": [
+     "scan-sg-types",
+     "scan-sg-designation"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.stage-global.com/partner/employers/applications/"
+     },
+     {
+      "type": "email",
+      "value": "info@stage-global.com"
+     }
+    ],
+    "sources": [
+     "scan-sg-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 4139,
+    "byCategory": {
+     "jShortTermScholar": 3689
+    },
+    "parts": "Six months: fee $2,950 (Short-term Scholar $2,500), visa and SEVIS fees $405, insurance $89 a month, integrity fee $250.",
+    "basis": "sponsor",
+    "sources": [
+     "scan-sg-fees",
+     "scan-sg-fees-sts",
+     "scan-sg-insurance",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "sg.staff",
+     "premise": "hostStaff",
+     "kind": "hard",
+     "levels": {
+      "zero": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-sg-staff"
+     ],
+     "quote": "Organization needs at least one full-time employee on location.",
+     "reason": "Stage-Global requires at least one full-time employee on location for research scholar hosts.",
+     "overrides": "j.staff",
+     "appliesTo": [
+      "jResearchScholar"
+     ]
+    },
+    {
+     "id": "sg.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.3,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-sg-homeoffice"
+     ],
+     "reason": "Stage-Global does not allow a home office for research scholars; a residential programme site is close to that.",
+     "overrides": "j.site",
+     "appliesTo": [
+      "jResearchScholar"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "panAtlantic",
+   "label": "Pan Atlantic Exchanges",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.6,
+    "basis": "judgment",
+    "reason": "Offers both scholar categories to applicants who bring their own US host and has a host form, but publishes no host criteria, fees or funding rules for them.",
+    "sources": [
+     "scan-pa-scholars"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.panatlanticexchanges.org/host-companies.html"
+     },
+     {
+      "type": "phone",
+      "value": "207-871-8622"
+     }
+    ],
+    "sources": [
+     "scan-pa-contact"
+    ]
+   }
+  },
+  {
+   "id": "aifs",
+   "label": "AIFS Professional Pathways",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jSpecialist",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.4,
+    "basis": "judgment",
+    "reason": "Approved for these categories in October 2026, starting January 2027 with limited capacity and a waitlist. Host rules, fees and funding rules are not yet published.",
+    "sources": [
+     "scan-aifs-capacity",
+     "scan-aifs-new"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "https://www.aifsprofessionalpathways.com/company-form/"
+     },
+     {
+      "type": "email",
+      "value": "ProfessionalPathways@aifs.com"
+     }
+    ],
+    "sources": [
+     "scan-aifs-contact"
+    ]
+   },
+   "rules": [
+    {
+     "id": "aifs.host",
+     "premise": "hostResearch",
+     "kind": "soft",
+     "levels": {
+      "no": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-aifs-new"
+     ],
+     "reason": "AIFS says non-academic hosts qualify \"so long as they are actively conducting research activities\".",
+     "overrides": [
+      "rs.host",
+      "sts.host"
+     ],
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ]
+    },
+    {
+     "id": "aifs.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.2,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-aifs-residential"
+     ],
+     "reason": "AIFS refuses intern and trainee positions in home or residential offices and is likely to apply the same to scholars.",
+     "overrides": "j.site"
+    }
+   ]
+  },
+  {
+   "id": "iaa",
+   "label": "International Arts & Artists",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jResearchScholar",
+    "jShortTermScholar"
+   ],
+   "base": {
+    "p": 0.8,
+    "basis": "judgment",
+    "reason": "The one sponsor dedicated to arts, culture and design hosts, including artist residencies. Publishes host terms and fees; contact is by email.",
+    "sources": [
+     "scan-iaa-dedicated"
+    ]
+   },
+   "effort": {
+    "channel": "email",
+    "contacts": [
+     {
+      "type": "email",
+      "value": "info@artsandartists.org"
+     },
+     {
+      "type": "phone",
+      "value": "202-338-0680"
+     }
+    ],
+    "sources": [
+     "scan-iaa-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 2331,
+    "parts": "Six months: programme fee $1,250, visa and SEVIS fees $405, insurance from $71 a month, integrity fee $250.",
+    "basis": "sponsor",
+    "sources": [
+     "scan-iaa-fees",
+     "scan-iaa-insurance",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "iaa.field",
+     "premise": "field",
+     "kind": "hard",
+     "levels": {
+      "stem": 0,
+      "social": 0,
+      "business": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-iaa-dedicated"
+     ],
+     "quote": "making it the only sponsor dedicated to American arts institutions, cultural organizations, and design firms",
+     "reason": "IA&A sponsors only for arts, culture and design hosts."
+    },
+    {
+     "id": "iaa.years",
+     "premise": "hostYears",
+     "kind": "hard",
+     "when": {
+      "lt": 2
+     },
+     "factor": 0,
+     "basis": "sponsor",
+     "sources": [
+      "scan-iaa-host"
+     ],
+     "quote": "Be a well-established business or organization that has an Employer Identification Number (EIN) and have been operating in the United States for at least two years.",
+     "reason": "IA&A requires two years of operation in the US.",
+     "overrides": "j.years"
+    },
+    {
+     "id": "iaa.supervisor",
+     "premise": "hostSupervisor",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "scan-iaa-supervision"
+     ],
+     "quote": "Provide qualified on-site supervision for the exchange visitor at all times during the program hours.",
+     "reason": "IA&A requires qualified on-site supervision during programme hours.",
+     "overrides": "j.supervisor"
+    }
+   ],
+   "participants": [
+    {
+     "id": "iaa.selfFunded",
+     "lose": [],
+     "basis": "sponsor",
+     "sources": [
+      "scan-iaa-unpaid"
+     ],
+     "reason": "Unpaid programmes are accepted if a guarantor abroad shows $3,000 a month.",
+     "overrides": "selfFunded",
+     "allow": true,
+     "quote": "if your program is unpaid or has a stipend that is less than the cost of living requires, the required amount will be $3000 USD per month."
+    },
+    {
+     "id": "iaa.degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "scan-iaa-degree"
+     ],
+     "reason": "Scholars need a degree from outside the US.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "quote": "Scholars = at least a degree from outside the U.S."
+    }
+   ]
+  },
+  {
+   "id": "gravity",
+   "label": "Gravity International Programs",
+   "kind": "sponsor",
+   "group": "exchange",
+   "categories": [
+    "jSpecialist"
+   ],
+   "base": {
+    "p": 0.65,
+    "basis": "judgment",
+    "reason": "Recently designated for Specialist, publishes fees and has a host registration form. Its host terms are written for businesses and do not mention nonprofits.",
+    "sources": [
+     "scan-gravity-host"
+    ]
+   },
+   "effort": {
+    "channel": "form",
+    "contacts": [
+     {
+      "type": "form",
+      "value": "http://www.gravityintprog.com/register?host"
+     }
+    ],
+    "sources": [
+     "scan-gravity-contact"
+    ]
+   },
+   "perVisaCost": {
+    "usd": 3705,
+    "parts": "Six months: Specialist fee $2,600, visa and SEVIS fees $405, insurance about $75 a month (not published), integrity fee $250.",
+    "basis": "judgment",
+    "reason": "Insurance price assumed; the rest is published.",
+    "sources": [
+     "scan-gravity-fees",
+     "mrv-fees",
+     "sevis-fee",
+     "vif-statute"
+    ]
+   },
+   "rules": [
+    {
+     "id": "gravity.form",
+     "premise": "hostForm",
+     "kind": "soft",
+     "levels": {
+      "nonprofitDetermined": 0.7,
+      "nonprofitPending": 0.7,
+      "academicOrGov": 0.7
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-gravity-host"
+     ],
+     "reason": "Gravity asks for a \"legally registered U.S. business\"; nonprofits are not mentioned."
+    },
+    {
+     "id": "gravity.years",
+     "premise": "hostYears",
+     "kind": "hard",
+     "when": {
+      "lt": 0.5
+     },
+     "factor": 0,
+     "basis": "sponsor",
+     "sources": [
+      "scan-gravity-host"
+     ],
+     "quote": "Legally registered U.S. business, operational for at least 6 months; Professional office setting (no home-based businesses)",
+     "reason": "Gravity requires six months of operation.",
+     "overrides": "j.years"
+    },
+    {
+     "id": "gravity.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.2,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-gravity-host"
+     ],
+     "reason": "Gravity requires a professional office setting and excludes home-based businesses.",
+     "overrides": "j.site"
+    }
+   ]
+  }
+ ]
+}
