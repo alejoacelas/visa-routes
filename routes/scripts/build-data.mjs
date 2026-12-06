@@ -38,6 +38,9 @@ const F = {
   iaa: 'international-arts-and-artists-inc', gravity: 'gravity-international-programs-inc',
 };
 const own = {
+  'visitor-entry-exceptions': { kind: 'law', title: 'Proclamation 10998, section 6: scope and exceptions', url: 'https://www.whitehouse.gov/presidential-actions/2025/12/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states/', quote: 'traveling on a passport issued by a country not so designated', file: 'routes/challenges/eligibility/entry.txt', checked: '2026-12-06' },
+  'visitor-existing': { kind: 'guidance', title: 'State Department: using a valid visa with entries remaining', url: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-expiration-date.html', quote: 'Multiple uses of a visa must be for the same purpose of travel allowable on the type of visa you have.', file: 'sources/law/visitor-existing.md', checked: '2026-12-06' },
+  'visitor-passport': { kind: 'guidance', title: 'State Department: visa-exempt business visitors', url: 'https://travel.state.gov/content/travel/en/us-visas/business.html', quote: 'citizens of Canada and Bermuda generally do not need visas to conduct temporary business', file: 'sources/law/visitor-passport.md', checked: '2026-12-06' },
   // law, from sources/law
   'ciee-scholar-host': { kind: 'sponsor', title: 'CIEE: Research Scholar and Short-Term Scholar host requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'Needs to be an organization with a clear focus on research.', file: 'sources/sponsors/ciee-program-comparison.md' },
   'ciee-research-degree': { kind: 'sponsor', title: 'CIEE: Research Scholar participant requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'at least a bachelor’s degree in their field of research and experience as a researcher in their field', file: 'sources/sponsors/ciee-program-comparison.md' },
@@ -354,11 +357,18 @@ const premises = [
       },
       {
         id: 'banFull', label: 'Full travel-ban countries', examples: 'such as Iran, Syria, Afghanistan, Sudan', parts: ['banFull'], effect: 'limits',
-        detail: 'Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents{ban-full-list}. Proclamation 10998 suspends every visa class for them{ban-full-list}. People who held a valid visa on 1 January 2026 are exempt{ban-valid-visa-exempt}.',
-        detailSources: src('ban-full-list', 'ban-valid-visa-exempt'),
+        detail: 'Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents{ban-full-list}. Proclamation 10998 suspends every visa class for them{ban-full-list}. For individual exceptions, check the person’s location and visa on the applicable effective date and any unrestricted second passport{visitor-entry-exceptions}.',
+        detailSources: src('ban-full-list', 'visitor-entry-exceptions'),
         weight: { value: 0.02, ...judged('Iran is the only large sender of researchers on the list; the rest send few.') },
       },
     ],
+  },
+  {
+    id: 'visitorReady', group: 'participants', type: 'fraction',
+    question: 'How many could seek B visitor admission for this trip without applying for a new visa?',
+    detail: 'Count each participant once if they have a usable B visa covering the purpose, valid at entry with an entry remaining{visitor-existing}, or qualify for visa-exempt B admission, as many Canadian and Bermudian citizens do{visitor-passport}. Check entry restrictions individually: the proclamation considers location and visa validity on the applicable effective date and exempts certain dual nationals travelling on an unrestricted passport{visitor-entry-exceptions}. Count only people who clear these document and restriction checks{ours}. ESTA alone belongs to the separate 90-day route{V02}. The officer still decides admission and duration{V21,visitor-existing}.',
+    detailSources: src('visitor-existing', 'visitor-passport', 'visitor-entry-exceptions', 'V02', 'V21'),
+    baseRate: { mean: 0.15, ...judged('No cohort data on existing visas or exempt passports. Use the questionnaire’s “a few” level until the organiser supplies the actual share.') },
   },
   {
     id: 'degree', group: 'participants', type: 'fraction',
@@ -481,7 +491,7 @@ const allow = (id, premise, overrides, quoteFrom, reason, extra = {}) => ({
 // Participant-share terms.
 // Each term is named in the interface by the label of its id (the part after the last dot).
 const TERM_LABELS = {
-  vwp: 'Visa Waiver citizens only', citizens: 'Eligible citizens only', extraordinary: 'Extraordinary ability only',
+  visitorReady: 'Eligible without a new B visa', needsVisa: 'People who still need a new visa', vwp: 'Visa Waiver citizens only', citizens: 'Eligible citizens only', extraordinary: 'Extraordinary ability only',
   eligible: 'Not eligible as Intern or Trainee', issuance: 'Visas issued', ban: 'Travel-ban citizens', bond: 'Bond-country citizens',
   intent: 'People who intend to stay', '212e': 'Two-year home rule', selfFunded: 'Self-funded participants',
   priorJ: 'Recent J-1 stay', degree: 'No degree', specialist: 'Specialist experience',
@@ -553,6 +563,7 @@ const visitorRules = (p, workQuote, workSources) => [
     ['V26']),
 ];
 
+const bStay = { value: 6, basis: 'law', sources: src('V22', 'V21'), note: 'Six months is the minimum B-2 admission{V22}. Independent research is a B-1 activity{V26}, where the officer may give less{ours}; the rule allows up to one year{V21}.' };
 const categories = {
   esta: {
     label: 'Visa Waiver Program (ESTA)', group: 'visitor',
@@ -565,12 +576,23 @@ const categories = {
       intent,
     ],
   },
+  bAdmission: {
+    label: 'B visitor admission without a new visa', group: 'visitor',
+    maxStayMonths: bStay,
+    perVisaCost: { usd: 0, parts: 'No new visa application fee for a usable visa or a qualifying exempt passport{visitor-existing,visitor-passport}. A land-border I-94 fee can apply and is outside this estimate{i94-land-fee}.', basis: 'guidance', sources: src('visitor-existing', 'visitor-passport', 'i94-land-fee') },
+    rules: visitorRules('bAdmission', 'V28', ['V28', 'V54', 'V27']),
+    participants: [
+      term('visitorReady', { only: 'visitorReady' }, 'guidance', ['visitor-existing', 'visitor-passport', 'visitor-entry-exceptions'], 'Count only people able to seek admission on their existing documents after checking restrictions{visitor-existing,visitor-passport,visitor-entry-exceptions}.'),
+      intent,
+    ],
+  },
   b1b2: {
     label: 'B-1/B-2 visitor visa', group: 'visitor',
-    maxStayMonths: { value: 6, basis: 'law', sources: src('V22', 'V21'), note: 'Six months is the minimum B-2 admission{V22}. Independent research is a B-1 activity{V26}, where the officer may give less{ours}; the rule allows up to one year{V21}.' },
+    maxStayMonths: bStay,
     perVisaCost: { usd: 435, parts: 'Visa fee $185{V39} plus the $250 visa integrity fee (law{vif-statute}; collection reports conflict{?}).', basis: 'guidance', sources: src('V39', 'vif-statute') },
     rules: visitorRules('b', 'V28', ['V28', 'V54', 'V27']),
     participants: [
+      term('needsVisa', { lose: [lose('visitorReady', 1)] }, J, ['visitor-existing', 'visitor-passport'], 'Exclude those already able to seek B admission{visitor-existing,visitor-passport}. For the remaining people the estimate uses the whole cohort’s nationality proportions because the overlap with existing documents is unknown{ours}.'),
       term('ban', { lose: [...banBoth.lose, lose(nat('bondOnly'), 0)] }, 'law', ['ban-full-list', 'ban-partial-classes', 'V42'],
         'The model excludes the full-ban and partial-ban groups{ban-full-list,ban-partial-classes}. A refundable bond can prevent some applicants proceeding{V42}. Set the affected share in this route’s applicant settings if known{ours}.'),
       term('issuance', { scale: 0.72 }, 'guidance', ['data-b-refusal', 'V51'], 'State refused 27.8% of B visa applications worldwide in FY2024{data-b-refusal}; by nationality the rate runs from under 10% to over 60%{V51}.'),
@@ -775,7 +797,10 @@ const routes = [
   categoryRoute('esta', 'Visa Waiver Program (ESTA)', 'visitor', 'esta',
     base(0.9, 'Nobody has to agree: an eligible person applies online{?}. The remaining risk is a border officer treating a stay close to 90 days as living in the US{V17}.', 'V17'),
     { channel: 'self', contacts: [contact('url', 'https://esta.cbp.dhs.gov/', 'Each participant applies for themselves.')] }),
-  categoryRoute('b1b2', 'B-1/B-2 visitor visa', 'visitor', 'b1b2',
+  categoryRoute('bAdmission', 'B visitor admission without a new visa', 'visitor', 'bAdmission',
+    base(0.85, 'Use the same assessment of the proposed visit as for a new B visa{ours}. A border officer decides admission and length of stay{visitor-existing,V21}.', 'visitor-existing', 'V21'),
+    { channel: 'self', contacts: [contact('url', 'https://travel.state.gov/content/travel/en/us-visas/business.html', 'Check the documents for business visitor admission.')] }),
+  categoryRoute('b1b2', 'Apply for a new B-1/B-2 visitor visa', 'visitor', 'b1b2',
     base(0.85, 'Nobody has to agree{ours} and independent research is a listed activity{V26}. The remaining risk is that officers do not accept a months-long residency as a visit{tsg-214b}, or admit for less than the planned stay{ours}.', 'V26', 'tsg-214b'),
     { channel: 'self', contacts: [contact('url', 'https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html', 'Each participant applies at a consulate.')] }),
   categoryRoute('jResearchScholarOther', 'J-1 Research Scholar through a sponsor not listed here', 'exchange', RS,
@@ -986,6 +1011,7 @@ const SHORT = {
   nationality: ['Nationalities',
     { vwp: 'Visa Waiver citizens', tn: 'Canadians or Mexicans', e3: 'Australians', h1b1: 'Chileans or Singaporeans', bondOnly: 'Bond-country citizens', banPartial: 'Partial-ban citizens', banFull: 'Full-ban citizens' },
     { vwpOther: 'Visa Waiver countries', e3: 'Australia', h1b1: 'Chile or Singapore', tn: 'Canada or Mexico', other: 'Other countries', bondOnly: 'Bond countries', banPartial: 'Partial-ban countries', banFull: 'Full-ban countries' }],
+  visitorReady: ['B admission without a new visa'],
   degree: ['Degree holders'],
   priorJ: ['Recent J visa'],
   homeRule: ['Two-year home rule'],
@@ -1007,7 +1033,7 @@ for (const p of premises) {
   for (const g of p.groups || []) g.short = groupNames[g.id] || fail(`Group ${p.id}.${g.id} has no short name`);
 }
 const ROUTE_SHORT = {
-  esta: 'ESTA', b1b2: 'B-1/B-2', jResearchScholarOther: 'Research Scholar (other sponsors)', jShortTermScholarOther: 'Short-term Scholar (other sponsors)',
+  esta: 'ESTA', b1b2: 'New B-1/B-2', bAdmission: 'B admission, no new visa', jResearchScholarOther: 'Research Scholar (other sponsors)', jShortTermScholarOther: 'Short-term Scholar (other sponsors)',
   jSpecialistOther: 'Specialist (other sponsors)', jInternTrainee: 'Intern / Trainee', o1a: 'O-1A', h1bCapExempt: 'H-1B cap-exempt', tn: 'TN', e3: 'E-3', h1b1: 'H-1B1',
   cenet: 'Cenet', iie: 'IIE', aic: 'AIC', aifs: 'AIFS', iaa: 'IA&A', gravity: 'Gravity', intrax: 'Intrax', panAtlantic: 'Pan Atlantic',
 };

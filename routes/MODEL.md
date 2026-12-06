@@ -4,18 +4,22 @@
 
 ## Questions and answer shapes
 
-There are 20 questions. Each has the shape that is quickest to answer and still drives the routes.
+There are 21 questions. Each has the shape that is quickest to answer and still drives the routes.
 
 | Shape | Questions | Answer |
 |---|---|---|
 | Choice | legal form, H-1B cap exemption, host does research, staff at the site, site, supervisor, host pay, work for the host, main activity, field | One option. |
 | Range, then an optional exact number | years operating, fee budget, length of stay | A range. An exact number is offered only inside a range where it would change a route. |
-| Level | degree holders, recent J visa, two-year home rule, intend to stay, extraordinary ability, self-funded | None, a few, about half, most or all, counted as 0, 15, 50, 85 and 100% of participants. An exact share is also accepted. |
+| Level | eligible to seek B admission without a new visa, degree holders, recent J visa, two-year home rule, intend to stay, extraordinary ability, self-funded | None, a few, about half, most or all, counted as 0, 15, 50, 85 and 100% of participants. An exact share is also accepted. |
 | Groups expected | nationalities | The groups ticked, each optionally with "a few", "about half" or "most". |
 
 Any answer except the groups question can be several options: "one of these, not the others". Options keep their base rates among the ones chosen; several levels are averaged.
 
 A question uses a range with an exact number only when some rule's cut-point falls inside a range. Staff and host pay have cut-points only at the range edges, so they are plain choices.
+
+### Visitor admission with existing documents
+
+Count eligible people once across usable B visas and visa-exempt B passports. Check restriction exceptions individually. This route and the new B application route partition the cohort before the application step. Both share the same visit-purpose, compensation, admission and duration assumptions. Only the new application route faces consular fees, refusal estimates and the bond screen. Among those still needing a visa the estimate uses the overall nationality mix. If existing documents cluster by nationality, score the subgroups separately. ESTA is an independent alternative for some of the same people. Route scores cannot be added to find the number of distinct participants.
 
 ### Participant mix (nationalities)
 

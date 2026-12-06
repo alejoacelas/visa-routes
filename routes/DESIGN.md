@@ -33,7 +33,7 @@ One question at a time on the left, the whole route space on the right, and two 
 | Definitions on hover | A few terms have a dotted underline and show a one-sentence definition on hover or keyboard focus: "covers if it works", "expected", "could remove", "routes if so", "vs best", "counts as", "chance" and "covered". Only terms that are not self-explanatory get one. |
 | Up next | Open questions, ordered by the engine's score. The bar is the score against the top score with nothing answered, so bars shrink as answers arrive and show when further questions stop mattering. Six are listed; the rest unfold. |
 | Answered | Each answer in one line, with the number of routes it removes. An answer left unknown keeps its bar, so the user sees which unknown is worth finding out. Click to change. |
-| Route board | All 24 routes in fixed positions, grouped by kind, so a change is seen in place. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points, and one line above sums it up. |
+| Route board | All routes in fixed positions, grouped by kind, so a change is seen in place. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points, and one line above sums it up. |
 | A board row, opened | The chain behind the numbers (see Route detail). |
 
 ## Routes view: the plan

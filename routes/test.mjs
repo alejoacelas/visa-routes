@@ -189,7 +189,7 @@ check('paid H-1B jobs can qualify through each statutory employer or employment 
 check('a host that meets every premise gets each sponsor\'s base probability', () => {
   // Staff and pay are now choices of a range, shares are levels, and nationality is the set of groups expected.
   const ideal = {
-    hostForm: 'nonprofitDetermined', capExemption: 'researchOrg', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
+    hostForm: 'nonprofitDetermined', capExemption: 'researchOrg', visitorReady: 'none', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
     hostSupervisor: 'yes', hostPay: 'under60k', feeBudget: 10000, stayMonths: 6, workForHost: 'field', activity: 'research',
     field: 'stem', degree: 'all', priorJ: 'none', homeRule: 'none', stayIntent: 'none', extraordinary: 'none',
     selfFunded: 'none', nationality: { vwpOther: true },
@@ -332,8 +332,8 @@ check('nationality: a stated share is kept and the other ticked groups split the
 
 check('nationality answers drive the routes', () => {
   const res = (nat) => evaluate(model, { nationality: nat });
-  // Everyone from full-ban countries: every route is blocked.
-  assert.equal(res({ banFull: true }).routes.filter((r) => !r.blocked).length, 0);
+  // A restricted nationality alone cannot settle exceptions for admission on existing documents.
+  assert.deepEqual(res({ banFull: true }).routes.filter((r) => !r.blocked).map(r => r.id), ['bAdmission']);
   // Nobody from a Visa Waiver country: ESTA is blocked; nobody from Canada or Mexico: TN is blocked.
   const other = res({ other: true });
   for (const id of ['esta', 'tn', 'e3', 'h1b1']) assert.ok(route(other, id).blocked, id);
@@ -362,7 +362,7 @@ check('a mostly remote programme removes every J-1 route and no other', () => {
 check('questions that no longer exist are not asked and their old answers are rejected', () => {
   const ids = premisesJson.premises.map((p) => p.id);
   for (const id of ['earlyCareer', 'inPerson', 'govFunded', 'outsideFunding']) assert.ok(!ids.includes(id), id);
-  assert.equal(ids.length, 20);
+  assert.equal(ids.length, 21);
   assert.throws(() => evaluate(model, { hostStaff: 3 }));           // staff is a choice of range now
   assert.throws(() => evaluate(model, { hostPay: 40000 }));         // so is host pay
   assert.throws(() => evaluate(model, { hostWorkplace: 'none' }));  // merged into "remote"
@@ -475,6 +475,26 @@ check('Cultural Vistas prices each covered stay before applying the budget', () 
   assert.equal(cv(10, 2955).variants[0].blocked, false);
   assert.equal(cv(2, 1874).blocked, true);
   assert.equal(cv(2, 1875).blocked, false);
+});
+
+check('B visitor admission skips only the new application for personally eligible travelers', () => {
+  const facts = { activity: 'research', workForHost: 'none', hostPay: 'zero', stayIntent: 'none', stayMonths: 6 };
+  const score = (id, more) => route(evaluate(model, { ...facts, ...more }), id);
+  for (const nationality of [{tn:true}, {other:true}, {banFull:true}]) {
+    const answers = { nationality, visitorReady:'all', feeBudget:100 };
+    const admitted = score('bAdmission', answers);
+    assert.ok(!admitted.blocked && admitted.probability < 1);
+    near(admitted.value, 1);
+    assert.ok(score('b1b2', {...answers, feeBudget:1000}).blocked);
+    assert.ok(score('bAdmission', {...answers, workForHost:'field'}).blocked);
+    assert.ok(score('bAdmission', {...answers, hostPay:'under60k'}).blocked);
+  }
+  const mixed = { nationality:{other:true}, visitorReady:'half', feeBudget:1000 };
+  near(score('bAdmission',mixed).value, 0.5);
+  near(score('b1b2',mixed).value, 0.5 * 0.72);
+  near(score('bAdmission',{...mixed, stayMonths:12}).value, 0.25);
+  assert.ok(score('bAdmission',{...mixed, visitorReady:'none'}).blocked);
+  assert.ok(score('b1b2',{...mixed, feeBudget:100}).blocked);
 });
 
 check('B applicant rates use the remaining applicant mix and bond losses occur only within bond-only participants', () => {

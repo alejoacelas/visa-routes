@@ -1141,10 +1141,10 @@
       "banFull"
      ],
      "effect": "limits",
-     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.",
+     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. For individual exceptions, check the person’s location and visa on the applicable effective date and any unrestricted second passport.",
      "detailSources": [
       "ban-full-list",
-      "ban-valid-visa-exempt"
+      "visitor-entry-exceptions"
      ],
      "weight": {
       "value": 0.02,
@@ -1167,9 +1167,9 @@
         ]
        ],
        [
-        355,
+        431,
         [
-         "ban-valid-visa-exempt"
+         "visitor-entry-exceptions"
         ]
        ]
       ]
@@ -1192,6 +1192,61 @@
       481,
       [
        "?"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "visitorReady",
+   "group": "participants",
+   "type": "fraction",
+   "question": "How many could seek B visitor admission for this trip without applying for a new visa?",
+   "detail": "Count each participant once if they have a usable B visa covering the purpose, valid at entry with an entry remaining, or qualify for visa-exempt B admission, as many Canadian and Bermudian citizens do. Check entry restrictions individually: the proclamation considers location and visa validity on the applicable effective date and exempts certain dual nationals travelling on an unrestricted passport. Count only people who clear these document and restriction checks. ESTA alone belongs to the separate 90-day route. The officer still decides admission and duration.",
+   "detailSources": [
+    "visitor-existing",
+    "visitor-passport",
+    "visitor-entry-exceptions",
+    "V02",
+    "V21"
+   ],
+   "baseRate": {
+    "mean": 0.15,
+    "basis": "judgment",
+    "reason": "No cohort data on existing visas or exempt passports. Use the questionnaire’s “a few” level until the organiser supplies the actual share."
+   },
+   "short": "B admission without a new visa",
+   "cites": {
+    "detail": [
+     [
+      118,
+      [
+       "visitor-existing"
+      ]
+     ],
+     [
+      202,
+      [
+       "visitor-passport"
+      ]
+     ],
+     [
+      403,
+      [
+       "visitor-entry-exceptions"
+      ]
+     ],
+     [
+      519,
+      [
+       "V02"
+      ]
+     ],
+     [
+      569,
+      [
+       "V21",
+       "visitor-existing"
       ]
      ]
     ]

@@ -412,17 +412,6 @@
    "localFile": "sources/policy/nafsa-travel-ban-proclamation-10998.md",
    "origin": "visa-options"
   },
-  "ban-valid-visa-exempt": {
-   "id": "ban-valid-visa-exempt",
-   "kind": "guidance",
-   "title": "Suspension of  Visa Issuance to Foreign Nationals to Protect the Security of the United States (travel.state.gov visas news)",
-   "url": "https://travel.state.gov/content/travel/en/News/visas-news/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html",
-   "quote": "Presidential Proclamation 10998 only applies to foreign nationals who are outside the United States on the effective date AND do not hold a valid visa on the effective date (January 1, 2026, at 12:01 a.m. EST).",
-   "claim": "The ban applies only to people who were outside the US without a valid visa on 1 Jan 2026; visas issued before then were not revoked.",
-   "checked": "2026-12-05",
-   "localFile": "sources/policy/travel-state-news-suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.md",
-   "origin": "visa-options"
-  },
   "cenet-funds": {
    "id": "cenet-funds",
    "kind": "sponsor",
@@ -2760,6 +2749,36 @@
    "checked": "2026-12-05",
    "localFile": "visa-options/sources/crosscutting/pl-119-21-sec-100007-visa-integrity-fee.md",
    "origin": "visa-options"
+  },
+  "visitor-entry-exceptions": {
+   "id": "visitor-entry-exceptions",
+   "kind": "law",
+   "title": "Proclamation 10998, section 6: scope and exceptions",
+   "url": "https://www.whitehouse.gov/presidential-actions/2025/12/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states/",
+   "quote": "traveling on a passport issued by a country not so designated",
+   "checked": "2026-12-06",
+   "localFile": "routes/challenges/eligibility/entry.txt",
+   "origin": "routes"
+  },
+  "visitor-existing": {
+   "id": "visitor-existing",
+   "kind": "guidance",
+   "title": "State Department: using a valid visa with entries remaining",
+   "url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-expiration-date.html",
+   "quote": "Multiple uses of a visa must be for the same purpose of travel allowable on the type of visa you have.",
+   "checked": "2026-12-06",
+   "localFile": "sources/law/visitor-existing.md",
+   "origin": "routes"
+  },
+  "visitor-passport": {
+   "id": "visitor-passport",
+   "kind": "guidance",
+   "title": "State Department: visa-exempt business visitors",
+   "url": "https://travel.state.gov/content/travel/en/us-visas/business.html",
+   "quote": "citizens of Canada and Bermuda generally do not need visas to conduct temporary business",
+   "checked": "2026-12-06",
+   "localFile": "sources/law/visitor-passport.md",
+   "origin": "routes"
   }
  }
 }

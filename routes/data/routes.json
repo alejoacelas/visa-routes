@@ -685,6 +685,216 @@
     }
    ]
   },
+  "bAdmission": {
+   "label": "B visitor admission without a new visa",
+   "group": "visitor",
+   "maxStayMonths": {
+    "value": 6,
+    "basis": "law",
+    "sources": [
+     "V22",
+     "V26",
+     "V21"
+    ],
+    "note": "Six months is the minimum B-2 admission. Independent research is a B-1 activity, where the officer may give less; the rule allows up to one year.",
+    "cites": {
+     "note": [
+      [
+       40,
+       [
+        "V22"
+       ]
+      ],
+      [
+       80,
+       [
+        "V26"
+       ]
+      ],
+      [
+       145,
+       [
+        "V21"
+       ]
+      ]
+     ]
+    }
+   },
+   "perVisaCost": {
+    "usd": 0,
+    "parts": "No new visa application fee for a usable visa or a qualifying exempt passport. A land-border I-94 fee can apply and is outside this estimate.",
+    "basis": "guidance",
+    "sources": [
+     "visitor-existing",
+     "visitor-passport",
+     "i94-land-fee"
+    ],
+    "cites": {
+     "parts": [
+      [
+       78,
+       [
+        "visitor-existing",
+        "visitor-passport"
+       ]
+      ],
+      [
+       141,
+       [
+        "i94-land-fee"
+       ]
+      ]
+     ]
+    }
+   },
+   "rules": [
+    {
+     "id": "bAdmission.work",
+     "premise": "workForHost",
+     "kind": "hard",
+     "levels": {
+      "field": 0,
+      "general": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "V28",
+      "V27",
+      "V54"
+     ],
+     "quote": "An individual on a visitor visa (B1/B2) is not permitted to accept employment or work in the United States.",
+     "reason": "Visitors may not work for the host. Help given in exchange for room or board counts as work.",
+     "quoteSource": "V28",
+     "cites": {
+      "reason": [
+       [
+        35,
+        [
+         "V28",
+         "V27"
+        ]
+       ],
+       [
+        92,
+        [
+         "V54"
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "bAdmission.pay",
+     "premise": "hostPay",
+     "kind": "hard",
+     "levels": {
+      "under60k": 0,
+      "60to100k": 0,
+      "100kplus": 0
+     },
+     "basis": "guidance",
+     "sources": [
+      "V32",
+      "V27"
+     ],
+     "quote": "A U.S. source, however, may provide the applicant with an expense allowance or reimbursement for expenses incidental to the temporary stay.",
+     "reason": "A US source may give a visitor only an allowance or reimbursement for expenses. A stipend or salary is pay for employment. The narrow academic honorarium exception is not modelled.",
+     "quoteSource": "V32",
+     "cites": {
+      "reason": [
+       [
+        79,
+        [
+         "V32"
+        ]
+       ],
+       [
+        122,
+        [
+         "V27"
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "bAdmission.activity",
+     "premise": "activity",
+     "kind": "soft",
+     "levels": {
+      "expertise": 0.8,
+      "training": 0.4,
+      "otherWork": 0.3
+     },
+     "basis": "judgment",
+     "sources": [
+      "V26"
+     ],
+     "reason": "Independent research and conferences are listed visitor activities. Lecturing and consulting fit if unpaid. Hands-on training and other professional work are close to employment.",
+     "cites": {
+      "reason": [
+       [
+        67,
+        [
+         "V26"
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "participants": [
+    {
+     "id": "visitorReady",
+     "label": "Eligible without a new B visa",
+     "only": "visitorReady",
+     "basis": "guidance",
+     "sources": [
+      "visitor-existing",
+      "visitor-passport",
+      "visitor-entry-exceptions"
+     ],
+     "reason": "Count only people able to seek admission on their existing documents after checking restrictions.",
+     "cites": {
+      "reason": [
+       [
+        97,
+        [
+         "visitor-existing",
+         "visitor-passport",
+         "visitor-entry-exceptions"
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "intent",
+     "label": "People who intend to stay",
+     "lose": [
+      {
+       "share": "stayIntent",
+       "weight": 0.25
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "tsg-214b"
+     ],
+     "reason": "This status needs proof the person will leave. Judgment: a quarter of those who plan to stay are refused on top of the usual rate.",
+     "cites": {
+      "reason": [
+       [
+        46,
+        [
+         "tsg-214b"
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
   "b1b2": {
    "label": "B-1/B-2 visitor visa",
    "group": "visitor",
@@ -848,6 +1058,33 @@
     }
    ],
    "participants": [
+    {
+     "id": "needsVisa",
+     "label": "People who still need a new visa",
+     "lose": [
+      {
+       "share": "visitorReady",
+       "weight": 1
+      }
+     ],
+     "basis": "judgment",
+     "sources": [
+      "visitor-existing",
+      "visitor-passport"
+     ],
+     "reason": "Exclude those already able to seek B admission. For the remaining people the estimate uses the whole cohort’s nationality proportions because the overlap with existing documents is unknown.",
+     "cites": {
+      "reason": [
+       [
+        47,
+        [
+         "visitor-existing",
+         "visitor-passport"
+        ]
+       ]
+      ]
+     }
+    },
     {
      "id": "ban",
      "label": "Travel-ban citizens",
@@ -3511,8 +3748,48 @@
    "short": "ESTA"
   },
   {
+   "id": "bAdmission",
+   "label": "B visitor admission without a new visa",
+   "kind": "category",
+   "group": "visitor",
+   "categories": [
+    "bAdmission"
+   ],
+   "base": {
+    "p": 0.85,
+    "basis": "judgment",
+    "reason": "Use the same assessment of the proposed visit as for a new B visa. A border officer decides admission and length of stay.",
+    "sources": [
+     "visitor-existing",
+     "V21"
+    ],
+    "cites": {
+     "reason": [
+      [
+       121,
+       [
+        "visitor-existing",
+        "V21"
+       ]
+      ]
+     ]
+    }
+   },
+   "effort": {
+    "channel": "self",
+    "contacts": [
+     {
+      "type": "url",
+      "value": "https://travel.state.gov/content/travel/en/us-visas/business.html",
+      "note": "Check the documents for business visitor admission."
+     }
+    ]
+   },
+   "short": "B admission, no new visa"
+  },
+  {
    "id": "b1b2",
-   "label": "B-1/B-2 visitor visa",
+   "label": "Apply for a new B-1/B-2 visitor visa",
    "kind": "category",
    "group": "visitor",
    "categories": [
@@ -3553,7 +3830,7 @@
      }
     ]
    },
-   "short": "B-1/B-2"
+   "short": "New B-1/B-2"
   },
   {
    "id": "jResearchScholarOther",
