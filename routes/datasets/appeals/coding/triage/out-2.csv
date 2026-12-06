@@ -1,0 +1,122 @@
+file,relevance,themes_confirmed,petitioner,reason
+h1b/APR032015_05D2101.pdf,medium,few_employees,2-employee tax preparation firm,Petitioner described as a two-employee business; petition for financial analyst dismissed on specialty occupation grounds.
+h1b/APR062015_04D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/APR092015_03D2101.pdf,medium,few_employees,2-employee online investment info service,"Two-employee firm seeking a data analyst; dismissed, staffing noted in assessing the position."
+h1b/APR132016_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/APR152025_02D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/APR212023_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/APR262018_10D2101.pdf,high,cap_exempt;nonprofit_petitioner,nonprofit community health center,"Appeal sustained: with added evidence AAO found the nonprofit health center related to or affiliated with a university under the written affiliation agreement prong, so cap-exempt."
+h1b/APR282015_03D2101.pdf,medium,few_employees,1-employee finance business,One-employee firm seeking part-time wealth advisor; dismissed on specialty occupation grounds.
+h1b/APR282020_13D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/APR302018_05D2101.pdf,low,home_worksite,IT/consulting firm,Beneficiary to telework from home; mentioned only as a work location.
+h1b/AUG022018_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/AUG062018_04D2101.pdf,medium,home_worksite,small firm with virtual office,"AAO doubted the petitioner actually operated from its claimed address, which appeared to be a shared virtual office; dismissed."
+h1b/AUG142017_03D2101.pdf,medium,few_employees,"small firm, 2 full-time and 3 part-time employees",Small firm (5 staff) established 2008; staffing noted; dismissed.
+h1b/AUG182016_03D2101.pdf,medium,few_employees,2-employee boutique design company,"Two-employee design company; dismissed, size considered in assessing whether the position is a specialty occupation."
+h1b/AUG232018_04D2101.pdf,low,home_worksite,consulting firm,Beneficiary to work in-house and occasionally from a home office; minor point.
+h1b/AUG242023_04D2101.pdf,high,home_worksite;few_employees,3-person data migration LLC,Principal place of business was a single-family residence used for at least 21 H-1B petitions; AAO questioned the claimed office space; dismissed.
+h1b/AUG262019_09D2101.pdf,low,home_worksite,IT staffing firm (about 75 employees),Beneficiary works remotely from home at an end-client project; size cited is not tiny.
+h1b/AUG272021_01D2101.pdf,low,home_worksite,IT firm,"Beneficiary to work from his home in California, listed as an LCA work site; secondary to the main ground."
+h1b/AUG312018_02D2101.pdf,medium,few_employees,1-employee firm est. 2015,Petitioner stated one employee; staffing weighed in dismissal.
+h1b/DEC022015_02D2101.pdf,high,cap_exempt;nonprofit_petitioner,physician practice firm,Claimed cap exemption as affiliated nonprofit via a contract with a nonprofit hospital; AAO found no agreement or qualifying relationship; motion denied.
+h1b/DEC062016_03D2101.pdf,high,cap_exempt,public school district,Claimed affiliation with higher education via an agreement; AAO held the partner was not an institution of higher education and the agreement did not establish affiliation; dismissed.
+h1b/DEC132024_01D2101.pdf,medium,cap_exempt;nonprofit_petitioner,nonprofit child behavioral health provider,"Petitioner described itself as nonprofit affiliated with higher education; dismissed on specialty occupation, cap exemption not the decisive point."
+h1b/DEC132024_05D2101.pdf,medium,cap_exempt;nonprofit_petitioner,nonprofit child behavioral health provider,"Petitioner described itself as nonprofit affiliated with higher education; dismissed on beneficiary qualification, cap exemption not decisive."
+h1b/DEC162016_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/DEC222017_01D2101.pdf,low,agent_petitioner,small company filing duplicate petitions,Duplicate petitions by related entities; US agent filing rule quoted only as regulation.
+h1b/DEC232022_02D2101.pdf,low,cap_exempt,employer claiming cap-exempt status,Beneficiary of a revoked cap-subject petition claimed cap exemption; AAO held a fraud-revoked cap petition conferred none; not a nonprofit issue.
+h1b/DEC302015_02D2101.pdf,high,few_employees;home_worksite,new zero-employee consulting company,New consulting company with zero employees; beneficiary to work partly at a home office; dismissed.
+h1b/FEB062015_01D2101.pdf,high,few_employees;unpaid_stipend;nonprofit_petitioner,church with 1 employee and 10 volunteers,Church with one employee and ten volunteers sought a part-time instructional coordinator; AAO dismissed on specialty occupation grounds.
+h1b/FEB082017_02D2101.pdf,high,cap_exempt;nonprofit_petitioner,nonprofit charter school,Claimed affiliation with a university through an MOU; AAO found no shared ownership or control and no qualifying agreement; dismissed.
+h1b/FEB112020_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/FEB132020_06D2101.pdf,low,cap_exempt,employer relying on master cap,Master cap exemption claim failed because degree-granting school was not a qualifying institution; not about nonprofit affiliation.
+h1b/FEB152019_06D2101.pdf,medium,home_worksite,IT consulting firm,Beneficiary to work offsite from a home office in New Jersey for an end client; considered in the decision.
+h1b/FEB182015_01D2101.pdf,high,cap_exempt;nonprofit_petitioner,charter school,Remanded: record did not establish the school was a nonprofit related to or affiliated with a university; AAO laid out the affiliation definitions.
+h1b/FEB212018_01D2101.pdf,low,cap_exempt,employer,Earlier master cap approval was in error because the school was not a qualifying institution; not about nonprofit affiliation.
+h1b/FEB242015_03D2101.pdf,medium,home_worksite,9-employee business,Business operated from a residential property; floor plan withheld; noted as a site verification issue.
+h1b/FEB272019_07D2101.pdf,low,cap_exempt,employer using master cap,Master cap claim based on a school that lost accreditation; remanded; not nonprofit-related.
+h1b/FEB282017_08D2101.pdf,high,few_employees;home_worksite,petitioner claiming no employees,Petitioner claimed no employees yet a collaborative team; relied on a virtual office; AAO doubted the business operations; dismissed.
+h1b/JAN052017_01D2101.pdf,high,few_employees;home_worksite,sole proprietorship at home address,Sole proprietor with home address paid the beneficiary by 1099; AAO found employer-employee relationship and business doubtful; dismissed.
+h1b/JAN112018_02D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JAN162019_01D2101.pdf,low,cap_exempt,employer using master cap,Revocation because master cap qualification was not shown; not nonprofit-related.
+h1b/JAN192017_03D2101.pdf,high,cap_exempt;nonprofit_petitioner;fellowship_residency,nonprofit community health center,Claimed cap exemption as nonprofit affiliated with higher education for a resident physician; AAO found affiliation not shown; dismissed.
+h1b/JAN222015_04D2101.pdf,medium,home_worksite,"large firm (6,646 employees)",Home office address listed as an office of the petitioner; AAO questioned the worksites; size not tiny.
+h1b/JAN232025_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JAN282015_03D2101.pdf,medium,home_worksite;few_employees,10-employee software firm,Residential or home-based worksite for a programmer questioned; extension dismissed.
+h1b/JAN302017_03D2101.pdf,high,few_employees,single-employee computer consulting company,Petitioner with one or no employees sought a mechanical engineer; AAO found duties vague and need unsupported; dismissed.
+h1b/JUL012015_01D2101.pdf,medium,few_employees,1-employee IT support business,One-employee IT firm seeking a network specialist; dismissed.
+h1b/JUL102024_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUL142016_01D2101.pdf,medium,cap_exempt;nonprofit_petitioner,school,"School claimed cap exemption but did not claim to be higher education, affiliated, or master degree holder; no basis found; dismissed."
+h1b/JUL162019_02D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUL182017_02D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUL242023_01D2101.pdf,high,cap_exempt;nonprofit_petitioner,nonprofit senior center,Nonprofit claimed cap exemption through an affiliation agreement with a university placing students for training; AAO remanded for the Director to reanalyze.
+h1b/JUL252017_06D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUL272020_04D2101.pdf,medium,home_worksite;few_employees;nonprofit_petitioner,"small startup (5 stated, 12 on chart)",Beneficiary to work from a home office in Rhode Island; staffing figures inconsistent; dismissed.
+h1b/JUL282017_13D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed as the school was not a qualifying institution.
+h1b/JUL312019_03D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUN032015_01D2101.pdf,high,cap_exempt;nonprofit_petitioner,95-employee hospital,"Hospital claimed cap exemption via affiliation agreements with universities; AAO found no shared ownership/control, operation, or attachment; dismissed."
+h1b/JUN052017_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUN082015_01D2101.pdf,medium,few_employees,1-employee software firm,One-employee software firm; dismissed.
+h1b/JUN092015_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/JUN122015_02D2101.pdf,medium,few_employees,1-employee software firm,One-employee software firm; dismissed.
+h1b/JUN142018_06D2101.pdf,high,cap_exempt;nonprofit_petitioner,nonprofit organization,"Claimed ACWIA fee and cap exemption via a formal written affiliation agreement; AAO found it was not exempt, so petition improperly filed; dismissed."
+h1b/JUN172015_03D2101.pdf,medium,home_worksite,49-employee firm,Petitioner showed no evidence work was available at the beneficiary home office when filed; dismissed.
+h1b/JUN212017_06D2101.pdf,medium,few_employees;home_worksite,3-employee firm in a single-family residence,Three-employee petitioner operating from a residence leased from the beneficiary; used to discount comparison job postings.
+h1b/JUN292017_01D2101.pdf,low,home_worksite,IT firm,Beneficiary to work from home office in Florida; minor.
+h1b/MAR012023_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAR042021_01D2101.pdf,medium,cap_exempt;nonprofit_petitioner,25-employee organization,Remanded on fee and cap exemption for nonprofit affiliated with higher education under the ACWIA rules.
+h1b/MAR062019_02D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed as the school was not a qualifying institution.
+h1b/MAR102022_01D2101.pdf,low,cap_exempt,employer,Cap exemption claimed through earlier cap-subject petition; rejected; not nonprofit-related.
+h1b/MAR152017_02D2101.pdf,medium,few_employees,1-employee textile company,One-employee textile importer; remanded for new decision.
+h1b/MAR202015_06D2101.pdf,low,cap_exempt,2000-employee financial services firm,Revocation upheld; cap exemption mentioned only in passing.
+h1b/MAR212017_01D2101.pdf,low,nonprofit_petitioner,state academy/association,Position duties include volunteer recruitment; not about volunteer beneficiary.
+h1b/MAR242017_04D2101.pdf,low,nonprofit_petitioner,nonprofit organization,Nonprofit seeking a management analyst; dismissed on specialty occupation; nonprofit status not central.
+h1b/MAR262015_10D2101.pdf,medium,few_employees,2-employee investment business,Two-employee investment firm seeking a market research analyst; dismissed.
+h1b/MAR282017_05D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAR302020_03D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAR312017_07D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAY032024_03D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAY042016_16D2101.pdf,high,few_employees;home_worksite,1-employee firm working from owner home,Sole employee is the president; beneficiary to work at owner home office; AAO questioned team claims and specialty occupation; dismissed.
+h1b/MAY072019_01D2101.pdf,low,nonprofit_petitioner,philanthropic nonprofit,Nonprofit seeking a digital marketing specialist; dismissed on specialty occupation.
+h1b/MAY102024_01D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAY122017_02D2101.pdf,low,cap_exempt,employer,AAO found beneficiary cap-exempt as a recapture of unused years; not nonprofit-related.
+h1b/MAY172019_03D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/MAY222018_03D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed because school lost accreditation.
+h1b/MAY262017_01D2101.pdf,high,cap_exempt;fellowship_residency,for-profit research and clinical organization,For-profit researcher claimed cap exemption by working on-site at a university; AAO found duties not tied to the university mission; dismissed.
+h1b/MAY312017_02D2101.pdf,medium,cap_exempt,employer,Remanded: AAO withdrew the cap exemption denial basis (six-year recapture) but found other problems.
+h1b/NOV072019_11D2101.pdf,medium,home_worksite,small firm with virtual offices,Petitioner appeared to operate from virtual or shared offices with doubtful photos; dismissed.
+h1b/NOV102015_07D2101.pdf,low,home_worksite,IT firm,Statements of work allow home office work; minor.
+h1b/NOV142016_01D2101.pdf,medium,few_employees,2-employee brokerage firm,Two-employee food brokerage seeking a marketing research analyst; dismissed.
+h1b/NOV162016_02D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/NOV232020_11D2101.pdf,low,home_worksite,IT firm,Beneficiary works remotely from home country; minor.
+h1b/NOV272019_08D2101.pdf,medium,home_worksite,IT firm,Itineraries listed beneficiary residence as work site; remanded.
+h1b/OCT032016_04D2101.pdf,high,cap_exempt;nonprofit_petitioner,petitioner claiming nonprofit research organization status,Remanded because Director had not assessed the nonprofit research organization exemption before the master cap exemption.
+h1b/OCT062015_02D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed on school status.
+h1b/OCT132016_01D2101.pdf,high,cap_exempt;nonprofit_petitioner,hospital,Hospital claimed cooperative attachment to universities; AAO found affiliation agreements gave no shared ownership or control; dismissed.
+h1b/OCT182018_06D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed on school status.
+h1b/OCT232020_12D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/OCT252018_03D2101.pdf,medium,few_employees,1-2 employee software firm,Two-employee petitioner; AAO asked whether the beneficiary could build software alone; dismissed.
+h1b/OCT282015_03D2101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+h1b/SEP022022_02D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed: school not a qualifying institution.
+h1b/SEP122018_03D2101.pdf,low,home_worksite,IT firm,Beneficiary residence and office location inconsistent; minor.
+h1b/SEP152023_01D2101.pdf,high,cap_exempt;nonprofit_petitioner,501(c)(3) claiming affiliation with a medical school,Claimed cap exemption as nonprofit affiliated with a medical school; Director found it not shown; AAO reviewed the affiliation rules and dismissed.
+h1b/SEP212020_07D2101.pdf,low,cap_exempt,employer using master cap,Master cap exemption failed because school not shown to be public or nonprofit.
+h1b/SEP272016_03D2101.pdf,medium,few_employees,small IT services firm,Petitioner claimed two employees on a project but listed four; credibility noted; dismissed.
+h1b/SEP282017_16D2101.pdf,high,few_employees;unpaid_stipend;nonprofit_petitioner,nonprofit with zero employees run by volunteers,Zero-employee volunteer-run nonprofit sought an organizational development manager; AAO found the volunteers undocumented and duties vague; dismissed.
+h1b/SEP302016_06D2101.pdf,medium,few_employees,small IT services firm,Petitioner claimed two employees on a project but listed four; dismissed.
+o1/APR132023_01D8101.pdf,low,fellowship_residency,O-1 screenwriter,Fellowship cited as evidence of acclaim; not about arrangement.
+o1/APR252024_01D8101.pdf,low,,interior design business,Petitioner no longer a legal entity; not claiming agent status; residential project is job content.
+o1/AUG252020_02D8101.pdf,high,agent_petitioner,O-1 agent petitioner,"Director found the agent relationship not shown; AAO dismissed on contract, advisory opinion and evidence grounds."
+o1/FEB062023_01D8101.pdf,low,fellowship_residency,O-1 physician researcher,Residency and postdoc are career history only; dismissed.
+o1/FEB262021_02D8101.pdf,high,agent_petitioner,PR and marketing agency filing as agent,AAO held no evidence the agency was authorized by the venues to file as agent under 8 CFR 214.2(o)(2)(iv)(E); dismissed.
+o1/JAN112018_01D8101.pdf,high,agent_petitioner,production company,Record unclear whether the petitioner filed as agent or employer; AAO discussed employer vs agent; dismissed.
+o1/JUL152015_01D8101.pdf,low,agent_petitioner,O-1 petitioner,Agent rule cited only as regulation; dismissed on other grounds.
+o1/JUN212017_01D8101.pdf,low,unpaid_stipend,O-1 dancer,Volunteer assistant work only as evidence; dismissed.
+o1/MAR082019_01D8101.pdf,medium,agent_petitioner;nonprofit_petitioner,social services organization,"Petitioner filed as employer, not agent, and showed no authority to act for others; dismissed."
+o1/MAR232023_01D8101.pdf,low,fellowship_residency,O-1 researcher,Postdoctoral fellowship in career history only.
+o1/MAR292021_02D8101.pdf,high,agent_petitioner,agent petitioner for a musician,AAO noted lack of evidence authorizing the agent to file for the venues and an incomplete itinerary; dismissed.
+o1/MAY122017_01D8101.pdf,none,,varies,"False positive: keyword used in an unrelated sense (e.g. credential evidence, billing terms, construction, boilerplate)."
+o1/NOV132024_01D8101.pdf,low,unpaid_stipend,O-1 entrepreneur,Volunteer mentoring cited as evidence; dismissed.
+o1/OCT182023_01D8101.pdf,low,unpaid_stipend,O-1 petitioner,Volunteer awards as evidence; dismissed.
+o1/OCT272016_01D8101.pdf,medium,agent_petitioner,self-described agent representative,Petitioner agent submitted agency agreement and offer for volleyball coach; dismissed on ability criteria.
+o1/SEP252024_01D8101.pdf,medium,agent_petitioner,art and show business agent,Agent eligibility was one denial ground; AAO reserved it and dismissed on extraordinary ability.
