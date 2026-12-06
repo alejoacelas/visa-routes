@@ -30,8 +30,9 @@ const tip = (text, ...kids) => h('span', { class: 'tip', tabindex: '0', 'data-ti
 
 // ---------- model ----------
 
-const [premisesJson, routesJson, sourcesJson] = await Promise.all(
-  ['premises', 'routes', 'sources'].map((n) => fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json())),
+const [premisesJson, routesJson, sourcesJson, historicalPlacements] = await Promise.all(
+  ['../data/premises.json', '../data/routes.json', '../data/sources.json', '../sevis/sponsor-evidence.json']
+    .map(path => fetch(new URL(path, import.meta.url)).then(response => response.json())),
 );
 const rates = refusalRates(await fetch(new URL('../data/fy2025-b-refusals.csv', import.meta.url)).then(r => r.text()));
 let applicantText = '';
@@ -422,6 +423,22 @@ function applicantForm() {
   return form;
 }
 
+function placementHistory(r) {
+  const categories = historicalPlacements.sponsors[r.id];
+  if (!categories) return null;
+  const counts = Object.entries(categories).map(([category, data]) =>
+    h('div', null, model.categories[category].label, ' · ', plural(data.records, 'placement'),
+      ' at ', plural(data.sites, 'recorded site')));
+  return h('div', { class: 'chain' },
+    h('h4', null, `Observed placements in FY${historicalPlacements.fiscalYear}`),
+    ...(counts.length ? counts : [h('div', null, 'No matching placement in this extract.')]),
+    r.id === 'iaa' && h('p', null, 'One recorded Research Scholar site was Cub Creek Foundation, a nonprofit ceramics residency with dedicated studios and on-site housing. ',
+      h('a', { href: 'https://www.hood.edu/news/cub-creek-foundation-ceramics-exhibit', target: '_blank', rel: 'noopener' }, 'Host description')),
+    r.id === 'iie' && h('p', null, 'Two Research Scholar records name Genentech as the primary site.'),
+    h('p', { class: 'mute' }, 'Historical Research Scholar and Specialist records with a recorded visa, entry and site. The extract omits unsuccessful enquiries and applications. ',
+      h('a', { href: 'https://github.com/Institute-for-Progress/OPT-observatory', target: '_blank', rel: 'noopener' }, 'SEVIS data and documentation')));
+}
+
 function routeDetail(r, fresh = true) {
   if (fresh) newNotes();
   const def = DEF[r.id];
@@ -429,6 +446,7 @@ function routeDetail(r, fresh = true) {
   const cost = def.perVisaCost || cat.perVisaCost;
   const out = h('div', { class: 'det' });
 
+  const history = placementHistory(r);
   if (r.blocked) {
     const rules = new Map();
     for (const b of r.blockedBy) {
@@ -445,6 +463,7 @@ function routeDetail(r, fresh = true) {
           [b.premises.map((id) => premiseLink(id)), tag(b.basis || (isCost ? 'decision' : 'law'), true), def.categories.length > 1 && h('span', { class: 'mute' }, `as ${model.categories[b.category].label}`)],
           isCost ? costWhy(b, c) : cited(b, 'reason'), b);
       })));
+    if (history) out.append(history);
     if (r.id === 'b1b2') out.append(applicantForm());
     return out;
   }
@@ -459,7 +478,7 @@ function routeDetail(r, fresh = true) {
   const answered = r.factors.filter((f) => f.answered).sort((a, b) => a.factor - b.factor);
   const unanswered = r.factors.filter((f) => !f.answered).sort((a, b) => a.factor - b.factor);
   const chance = h('div', { class: 'chain' },
-    h('h4', null, 'Chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
+    h('h4', null, 'Estimated chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
     step(pct0(r.base), ['Starting point', tag(def.base.basis)], cited(def.base, 'reason')),
     answered.map((f) => {
       const rules = f.rules.filter((x) => x.kind !== 'allow' || f.factor === 1);
@@ -488,6 +507,7 @@ function routeDetail(r, fresh = true) {
     h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, `a person · ${r.costLabel}`)),
     step('', [h('span', null, cited(cost, 'parts'), lone(cost)), tag(cost.basis)], cited(cost, 'reason')));
 
+  if (history) out.append(history);
   out.append(chance, covers, fees);
   if (r.id === 'b1b2') out.append(applicantForm());
   return out;
@@ -1019,7 +1039,7 @@ function planDetail(r) {
   const raise = { self: 'Weak points', lawyer: 'Put to the lawyer', search: 'Weak points' }[r.effort.channel] || 'Raise with them';
   return h('div', { class: 'pd' },
     h('h3', null, def.label, def.kind === 'sponsor' && h('span', { class: 'via' }, `as ${r.categoryLabel}`)),
-    h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The chance that the route works out and leads to visas, given your answers so far.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
+    h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The model estimates this chance from your answers and judgment calls. Its percentages have not been calibrated against applications and refusals.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
     h('div', { class: 'next' },
       h('div', { class: 'k' }, 'Next step'),
       h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
@@ -1056,7 +1076,7 @@ function renderPlan() {
   return h('div', { class: 'plan' },
     h('div', { class: 'plist' },
       h('div', { class: 'lede' }, h('h2', null, `${plural(openN, 'route')} to approach`),
-        h('span', { class: 'sub' }, 'Approach all of them, in this order: expected value divided by the effort of finding out.')),
+        h('span', { class: 'sub' }, 'Use this order to plan enquiries. Small differences between sponsors depend on judgment about acceptance and effort.')),
       list.slice(0, openN).map(row),
       list.length > openN ? h('div', { class: 'sect' }, h('h3', null, `Removed · ${list.length - openN}`), h('span', { class: 'sub' }, 'by the answer shown')) : null,
       list.slice(openN).map((r, i) => row(r, openN + i))),
