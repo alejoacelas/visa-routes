@@ -1,0 +1,10 @@
+Part I: Overview of research activities at Siemens Medical Imaging Technologies in Princeton
+Date: November 14, 2017, at noon
+Carol L. Novak, PhD
+Siemens Healthcare Technology Center
+Medical Imaging Technologies
+Siemens Medical Solutions USA, Inc.
+Siemens Healthineers
+Princeton, New Jersey
+Abstract
+Brief overview of the current research activities at Siemens Healthcare Technology Center, Medical Imaging Technologies. Located in Princeton, NJ, we are the central research and development lab of Siemens Healthineers. Our team of over 80 research scientists and software engineers specializes in using large collections of data to build artificial intelligence solutions for healthcare. We also work closely with Siemens’ customers in submitting grant proposals to government funding agencies. Our research has resulted in multiple scientific contributions in the fields of medical imaging, modeling, and image-guided therapy and has been incorporated into many clinical products.
