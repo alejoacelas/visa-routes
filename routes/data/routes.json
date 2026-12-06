@@ -83,35 +83,21 @@
      "reason": "A host with no US legal entity has no EIN and cannot sign a sponsor's host agreement. The regulation states the EIN check only for Intern and Trainee hosts; sponsors apply it to all."
     },
     {
-     "id": "j.site.none",
+     "id": "j.site.remote",
      "premise": "hostWorkplace",
      "kind": "hard",
      "levels": {
-      "none": 0
+      "remote": 0
      },
-     "basis": "law",
+     "basis": "guidance",
      "sources": [
+      "gd2023-01",
       "cfr62.26h",
       "cfr62.20f",
       "scan-cv-host"
      ],
-     "quote": "The specialist shall participate in an exchange visitor program at the location(s) listed on his or her Form DS-2019.",
-     "reason": "The visitor must take part at a site listed on the DS-2019; a host with no US site has none to list."
-    },
-    {
-     "id": "j.remote",
-     "premise": "inPerson",
-     "kind": "hard",
-     "when": {
-      "lt": 60
-     },
-     "factor": 0,
-     "basis": "guidance",
-     "sources": [
-      "gd2023-01"
-     ],
      "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
-     "reason": "State accepts at most 40% remote participation."
+     "reason": "The visitor must take part at a site listed on the DS-2019, and State accepts at most 40% remote participation. A programme with no US site, or mostly remote, meets neither."
     },
     {
      "id": "j.site",
@@ -125,25 +111,32 @@
      "sources": [
       "scan-cv-host",
       "scan-ciee-homeoffice",
-      "scan-sg-homeoffice"
+      "scan-sg-homeoffice",
+      "scan-gravity-host"
      ],
-     "reason": "Sponsors ask for a physical workplace and several exclude home offices; none says whether a house where participants live and work is acceptable, so it is an even bet. Shared space is a small doubt."
+     "reason": "Three of the thirteen sponsors with their own routes exclude home offices for these categories and carry their own rule; none of the others says whether a house where participants live and work is acceptable, so it is an even bet. Shared space is a small doubt."
     },
     {
      "id": "j.staff",
      "premise": "hostStaff",
      "kind": "soft",
      "levels": {
-      "zero": 0.5,
-      "1to4": 0.85
+      "zero": 0.7
      },
      "basis": "judgment",
      "sources": [
-      "scan-cenet-staff",
-      "third-party-agreements-scope",
+      "scan-iie-staff",
+      "scan-irex-staff",
+      "scan-shrm-staff",
+      "scan-ciee-staff",
+      "scan-iaa-staff",
+      "scan-pa-staff",
+      "scan-intrax-staff",
+      "scan-cv-staff",
+      "scan-sg-staff",
       "aic-sitevisit"
      ],
-     "reason": "No headcount rule exists for these categories, but sponsors ask for resources and staff to support the visitor and visit hosts under 25 staff. With no employees the request rests on volunteers."
+     "reason": "Nine of the thirteen sponsors with their own routes state a position on staff for scholar and specialist hosts: eight set no minimum and one requires an employee on location (it carries its own rule). All of them vet the host's resources and most visit hosts under 25 staff, so a host with no employees still has to show who supports the visitor. 0.7 sits between \"no rule\" and the one-in-nine that refuses outright plus a discretionary refusal. One to four employees is no handicap: the site visit is an up-front cost."
     },
     {
      "id": "j.years",
@@ -242,14 +235,7 @@
       {
        "share": [
         "stayIntent",
-        "govFunded"
-       ],
-       "weight": 0.5
-      },
-      {
-       "share": [
-        "stayIntent",
-        "nationality.skillsList"
+        "homeRule"
        ],
        "weight": 0.5
       }
@@ -267,18 +253,20 @@
      "label": "Self-funded participants",
      "lose": [
       {
-       "share": "outsideFunding",
-       "weight": 0.2,
-       "complement": true
+       "share": "selfFunded",
+       "weight": 0.2
       }
      ],
      "basis": "judgment",
      "sources": [
       "iie-selffund",
       "cenet-funds",
+      "scan-irex-funding",
+      "scan-intrax-funding",
+      "scan-iaa-unpaid",
       "cfr62.10funds"
      ],
-     "reason": "When the host pays nothing, participants without outside funding live on personal money. Among sponsors that state a position, about one in five refuses such visitors.",
+     "reason": "When the host pays nothing, participants without outside funding live on personal money. Five of the thirteen sponsors with their own routes state a position: four accept such visitors if they show funds and one refuses them, so one in five.",
      "given": {
       "premise": "hostPay",
       "levels": [
@@ -330,10 +318,11 @@
      "id": "esta.pay",
      "premise": "hostPay",
      "kind": "hard",
-     "when": {
-      "gte": 1
+     "levels": {
+      "under60k": 0,
+      "60to100k": 0,
+      "100kplus": 0
      },
-     "factor": 0,
      "basis": "guidance",
      "sources": [
       "V32",
@@ -442,10 +431,11 @@
      "id": "b.pay",
      "premise": "hostPay",
      "kind": "hard",
-     "when": {
-      "gte": 1
+     "levels": {
+      "under60k": 0,
+      "60to100k": 0,
+      "100kplus": 0
      },
-     "factor": 0,
      "basis": "guidance",
      "sources": [
       "V32",
@@ -585,14 +575,19 @@
      "premise": "hostResearch",
      "kind": "soft",
      "levels": {
-      "no": 0.5
+      "no": 0.7
      },
      "basis": "judgment",
      "sources": [
       "cfr62.4f",
-      "state-stem"
+      "state-stem",
+      "scan-iie-hosts",
+      "scan-cenet-types",
+      "scan-ciee-types",
+      "scan-intrax-types",
+      "scan-sg-types"
      ],
-     "reason": "Hosts are research institutions or similar. State says a host needs no research division for STEM research, so a non-research host is an even bet."
+     "reason": "The rule places Research Scholars at research institutions \"or similar types of institutions\", and State says a host needs no research division for STEM research. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits); the three that require a research-active host carry their own rule. The doubt left is whether the project itself reads as research."
     }
    ],
    "participants": [
@@ -682,13 +677,15 @@
      "premise": "hostResearch",
      "kind": "soft",
      "levels": {
-      "no": 0.6
+      "no": 0.75
      },
      "basis": "judgment",
      "sources": [
-      "cfr62.4b"
+      "cfr62.4b",
+      "scan-iie-hosts",
+      "scan-ciee-types"
      ],
-     "reason": "Short-term Scholars are professors and researchers visiting institutions; a host that does no research is a weaker fit."
+     "reason": "Short-term Scholars are professors and researchers visiting institutions to lecture, observe or consult, which a host can receive without doing research itself. Most sponsors name non-research hosts; the ones that require research carry their own rule."
     }
    ],
    "participants": [
@@ -834,10 +831,9 @@
      "id": "it.staff",
      "premise": "hostStaff",
      "kind": "soft",
-     "when": {
-      "lt": 5
+     "levels": {
+      "1to4": 0.3
      },
-     "factor": 0.3,
      "basis": "judgment",
      "sources": [
       "aic-host-it",
@@ -862,18 +858,19 @@
      "reason": "The host must supervise trainees and interns on site at all times."
     },
     {
-     "id": "it.site.none",
+     "id": "it.site.remote",
      "premise": "hostWorkplace",
      "kind": "hard",
      "levels": {
-      "none": 0
+      "remote": 0
      },
-     "basis": "law",
+     "basis": "guidance",
      "sources": [
+      "gd2023-01",
       "cfr62.22f-resources"
      ],
-     "quote": "Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;",
-     "reason": "The host must have the plant and equipment for the training; a host with no site has none."
+     "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
+     "reason": "The host must have the plant and equipment for the training, and State accepts at most 40% remote participation. A programme with no US site, or mostly remote, meets neither."
     },
     {
      "id": "it.site",
@@ -886,24 +883,14 @@
      "basis": "judgment",
      "sources": [
       "scan-aifs-residential",
-      "scan-ciee-homeoffice"
+      "scan-ciee-homeoffice",
+      "scan-cv-homeoffice",
+      "scan-intrax-residence",
+      "scan-greenheart-residence",
+      "scan-interexchange-homebased",
+      "scan-aiesec-residential"
      ],
-     "reason": "Sponsors exclude home and residential offices for these categories."
-    },
-    {
-     "id": "it.remote",
-     "premise": "inPerson",
-     "kind": "hard",
-     "when": {
-      "lt": 60
-     },
-     "factor": 0,
-     "basis": "guidance",
-     "sources": [
-      "gd2023-01"
-     ],
-     "quote": "ECA will consider exchange visitor programs in the following categories as operating consistent with the purpose and requirements of the EVP if the exchange visitor participates remotely no more than 40% of the time (e.g., two days out of five)",
-     "reason": "State accepts at most 40% remote participation."
+     "reason": "At least thirteen of the intern and trainee sponsors we scanned exclude home offices, personal residences or residential facilities, and none says it accepts them."
     },
     {
      "id": "it.years",
@@ -997,17 +984,20 @@
    "participants": [
     {
      "id": "eligible",
-     "label": "Intern or Trainee eligible only",
-     "onlyAnyOf": [
-      "earlyCareer",
-      "degree"
+     "label": "Not eligible as Intern or Trainee",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 0.5,
+       "complement": true
+      }
      ],
-     "basis": "law",
+     "basis": "judgment",
      "sources": [
       "cfr62.22d3",
       "cfr62.22d2"
      ],
-     "reason": "Interns must be students or recent graduates; Trainees need a degree and a year of work abroad, or five years of work. Degree holders are counted as Trainee-eligible."
+     "reason": "Interns must be students or recent graduates; Trainees need a degree and a year of work abroad, or five years of work. Degree holders are counted as eligible. Of those without a degree, half are assumed to be current students who qualify as Interns."
     },
     {
      "id": "ban",
@@ -1062,14 +1052,7 @@
       {
        "share": [
         "stayIntent",
-        "govFunded"
-       ],
-       "weight": 0.5
-      },
-      {
-       "share": [
-        "stayIntent",
-        "nationality.skillsList"
+        "homeRule"
        ],
        "weight": 0.5
       }
@@ -2255,14 +2238,13 @@
      "premise": "hostStaff",
      "kind": "soft",
      "levels": {
-      "zero": 0.4,
-      "1to4": 0.9
+      "zero": 0.6
      },
      "basis": "judgment",
      "sources": [
       "scan-cenet-staff"
      ],
-     "reason": "Cenet asks hosts for \"sufficient resources and staff to support the program's goals\"; with no employees that is hard to show.",
+     "reason": "Cenet asks hosts for \"sufficient resources and staff to support the program's goals\" and states no number; with no employees that is harder to show.",
      "overrides": "j.staff"
     }
    ],
@@ -2374,16 +2356,32 @@
      "premise": "hostStaff",
      "kind": "soft",
      "levels": {
-      "zero": 0.3,
-      "1to4": 0.8
+      "zero": 0.5,
+      "1to4": 0.85
      },
      "basis": "judgment",
      "sources": [
-      "scan-cv-five",
-      "scan-cv-supervisor"
+      "scan-cv-staff",
+      "scan-cv-five"
      ],
-     "reason": "No stated minimum for scholar hosts, but it recommends five full-time employees and needs a supervisor on site.",
+     "reason": "Cultural Vistas states no minimum for scholar and specialist hosts, but an employer article recommends five full-time employees. A recommendation is not a rule, so fewer than five is a small doubt and none an even bet.",
      "overrides": "j.staff"
+    },
+    {
+     "id": "cv.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.4,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-cv-host",
+      "scan-cv-homeoffice"
+     ],
+     "reason": "Cultural Vistas asks scholar hosts for a physical US location and excludes home offices for interns and trainees; it is likely to look at a residential site the same way.",
+     "overrides": "j.site"
     }
    ],
    "participants": [
@@ -2534,9 +2532,8 @@
      "label": "Self-funded participants",
      "lose": [
       {
-       "share": "outsideFunding",
-       "weight": 1,
-       "complement": true
+       "share": "selfFunded",
+       "weight": 1
       }
      ],
      "basis": "sponsor",
@@ -2925,15 +2922,31 @@
      "premise": "hostStaff",
      "kind": "soft",
      "levels": {
-      "zero": 0.4,
-      "1to4": 0.85
+      "zero": 0.6
      },
      "basis": "judgment",
      "sources": [
-      "scan-intrax-assess"
+      "scan-intrax-assess",
+      "scan-intrax-staff"
      ],
-     "reason": "Intrax assesses the host's human and physical resources; no minimum is stated for scholar hosts.",
+     "reason": "Intrax states no minimum for research scholar hosts but assesses the \"availability of human resources\"; with no employees that is harder to show.",
      "overrides": "j.staff"
+    },
+    {
+     "id": "intrax.site",
+     "premise": "hostWorkplace",
+     "kind": "soft",
+     "levels": {
+      "residential": 0.4,
+      "shared": 0.9
+     },
+     "basis": "judgment",
+     "sources": [
+      "scan-intrax-assess",
+      "scan-intrax-residence"
+     ],
+     "reason": "Intrax assesses the host's physical resources and, for interns and trainees, does not accept an office in a supervisor's residence; it is likely to look at a residential site the same way.",
+     "overrides": "j.site"
     },
     {
      "id": "intrax.years",
@@ -3369,8 +3382,7 @@
      "kind": "soft",
      "levels": {
       "nonprofitDetermined": 0.7,
-      "nonprofitPending": 0.7,
-      "academicOrGov": 0.7
+      "nonprofitPending": 0.7
      },
      "basis": "judgment",
      "sources": [

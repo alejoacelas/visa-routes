@@ -1529,6 +1529,16 @@
    "localFile": "visa-options/sponsors/scans/american-immigration-council-inc.md",
    "origin": "routes"
   },
+  "scan-aiesec-residential": {
+   "id": "scan-aiesec-residential",
+   "kind": "sponsor",
+   "title": "AIESEC United States: intern and trainee training site (our scan summary)",
+   "url": "https://www.aiesecus.org/host/global-current",
+   "quote": "training site at a commercial address (non-residential facilities)",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/aiesec-united-states.md",
+   "origin": "routes"
+  },
   "scan-aifs-capacity": {
    "id": "scan-aifs-capacity",
    "kind": "sponsor",
@@ -1669,6 +1679,16 @@
    "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
    "origin": "routes"
   },
+  "scan-ciee-staff": {
+   "id": "scan-ciee-staff",
+   "kind": "sponsor",
+   "title": "CIEE: host staff minimum (our scan summary)",
+   "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements",
+   "quote": "none stated; site visit exemption requires more than 25 full-time staff and more than $3M revenue",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
+   "origin": "routes"
+  },
   "scan-ciee-supervision": {
    "id": "scan-ciee-supervision",
    "kind": "sponsor",
@@ -1719,6 +1739,16 @@
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
    "origin": "routes"
   },
+  "scan-cv-homeoffice": {
+   "id": "scan-cv-homeoffice",
+   "kind": "sponsor",
+   "title": "Cultural Vistas: excluded intern and trainee hosts (our scan summary)",
+   "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee",
+   "quote": "Intern/Trainee excludes camps, economy hotels, fast food, bakeries, retail, home offices",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
+   "origin": "routes"
+  },
   "scan-cv-host": {
    "id": "scan-cv-host",
    "kind": "sponsor",
@@ -1735,6 +1765,16 @@
    "title": "Cultural Vistas: J-1 Intern/Trainee host requirements",
    "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee",
    "quote": "Have been incorporated and in operation for at least one year and have at least five full-time staff at the training location",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
+   "origin": "routes"
+  },
+  "scan-cv-staff": {
+   "id": "scan-cv-staff",
+   "kind": "sponsor",
+   "title": "Cultural Vistas: scholar and specialist host staff (our scan summary)",
+   "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
+   "quote": "Scholars/Specialists: none stated.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
    "origin": "routes"
@@ -1777,6 +1817,16 @@
    "quote": "Legally registered U.S. business, operational for at least 6 months; Professional office setting (no home-based businesses)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
+   "origin": "routes"
+  },
+  "scan-greenheart-residence": {
+   "id": "scan-greenheart-residence",
+   "kind": "sponsor",
+   "title": "Greenheart Exchange: intern and trainee host location (our scan summary)",
+   "url": "https://greenheartexchange.org/",
+   "quote": "suitable location (no personal residences, warehouses, clinical settings, remote access)",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/greenheart-exchange.md",
    "origin": "routes"
   },
   "scan-iaa-contact": {
@@ -1835,6 +1885,16 @@
    "title": "International Arts & Artists: insurance (scan frontmatter)",
    "url": "https://artsandartists.org/cultural-exchange-programs/",
    "quote": "Seven Corners from $71/month",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
+   "origin": "routes"
+  },
+  "scan-iaa-staff": {
+   "id": "scan-iaa-staff",
+   "kind": "sponsor",
+   "title": "International Arts & Artists: host staff minimum (our scan summary)",
+   "url": "https://artsandartists.org/cultural-exchange-programs/about-the-j-1-visa/become-a-host-organization/",
+   "quote": "none stated (hosts with fewer than 25 employees must submit a full-time staff list)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
    "origin": "routes"
@@ -1909,6 +1969,26 @@
    "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
    "origin": "routes"
   },
+  "scan-iie-staff": {
+   "id": "scan-iie-staff",
+   "kind": "sponsor",
+   "title": "IIE: host staff minimum (our scan summary)",
+   "url": "https://www.iie.org/services/us-exchange-visitor-sponsorship/academic-program/",
+   "quote": "Scholars: none stated",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
+   "origin": "routes"
+  },
+  "scan-interexchange-homebased": {
+   "id": "scan-interexchange-homebased",
+   "kind": "sponsor",
+   "title": "InterExchange: intern and trainee host setting (our scan summary)",
+   "url": "https://www.interexchange.org/programs/career-training/",
+   "quote": "office-type setting, no home-based businesses",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/interexchange-inc.md",
+   "origin": "routes"
+  },
   "scan-intrax-assess": {
    "id": "scan-intrax-assess",
    "kind": "sponsor",
@@ -1955,6 +2035,26 @@
    "title": "Intrax Global Internships: attorneys page (intern and trainee host staff)",
    "url": "https://www.globalinternships.com/partners/attorneys",
    "quote": "At least 5 full-time employees located at the Site of Activity (SOA); but, will consider exceptions based on host company evaluation",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
+   "origin": "routes"
+  },
+  "scan-intrax-residence": {
+   "id": "scan-intrax-residence",
+   "kind": "sponsor",
+   "title": "Intrax Global Internships: intern and trainee host office (our scan summary)",
+   "url": "https://www.globalinternships.com/partners/attorneys",
+   "quote": "suitable office (not a supervisor's residence)",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
+   "origin": "routes"
+  },
+  "scan-intrax-staff": {
+   "id": "scan-intrax-staff",
+   "kind": "sponsor",
+   "title": "Intrax Global Internships: research scholar host staff (our scan summary)",
+   "url": "https://www.globalinternships.com/programs/research-scholar",
+   "quote": "Research Scholar host page lists no employee minimum.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
    "origin": "routes"
@@ -2009,6 +2109,16 @@
    "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
    "origin": "routes"
   },
+  "scan-irex-staff": {
+   "id": "scan-irex-staff",
+   "kind": "sponsor",
+   "title": "IREX: host staff minimum (our scan summary)",
+   "url": "https://www.irex.org/program/application-process-visiting-scholar-visa-sponsorship",
+   "quote": "companies with fewer than 25 full-time employees or under $3M revenue \"may require a site visit\"",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
+   "origin": "routes"
+  },
   "scan-irex-supervise": {
    "id": "scan-irex-supervise",
    "kind": "sponsor",
@@ -2045,6 +2155,16 @@
    "title": "Pan Atlantic Exchanges: Research and Short-Term Scholar page",
    "url": "https://www.panatlanticexchanges.org/research--short-term-scholar.html",
    "quote": "These programs are typically pursued by independent applicants working directly with a U.S. host institution.",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/pan-atlantic-consultants-inc.md",
+   "origin": "routes"
+  },
+  "scan-pa-staff": {
+   "id": "scan-pa-staff",
+   "kind": "sponsor",
+   "title": "Pan Atlantic Exchanges: host staff minimum (our scan summary)",
+   "url": "https://www.panatlanticexchanges.org/host-companies.html",
+   "quote": "none stated; site visit if not >25 full-time staff",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/pan-atlantic-consultants-inc.md",
    "origin": "routes"
@@ -2179,6 +2299,16 @@
    "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
    "origin": "routes"
   },
+  "scan-shrm-staff": {
+   "id": "scan-shrm-staff",
+   "kind": "sponsor",
+   "title": "SHRM: host staff minimum (our scan summary)",
+   "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship",
+   "quote": "none stated; hosts under 25 employees and/or under $3M revenue need a site visit ($200)",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
+   "origin": "routes"
+  },
   "scan-shrm-supervision": {
    "id": "scan-shrm-supervision",
    "kind": "sponsor",
@@ -2251,17 +2381,6 @@
    "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
    "quote": "The following list includes BridgeUSA sponsors that expressed interest in connecting with prospective host organizations.",
    "claim": "State's Early Career STEM Initiative page lists 43 sponsors open to outside host organisations. About 20 of them offer Research Scholar (20 in the saved copy, 19 in the Wayback copy of 14 Nov 2026), including CIEE, Cultural Vistas, IIE, IREX, Intrax and Pan Atlantic; most of the rest are universities.",
-   "checked": "2026-12-05",
-   "localFile": "sources/sponsors/state-stem-initiative.md",
-   "origin": "visa-options"
-  },
-  "third-party-agreements-scope": {
-   "id": "third-party-agreements-scope",
-   "kind": "guidance",
-   "title": "BridgeUSAPrograms | BridgeUSA",
-   "url": "https://j1visa.state.gov/programs/early-career-stem-research-initiative/",
-   "quote": "While not required for categories other than Intern, Trainee and College and University Student (student intern), the Department refers sponsors to the requirements of the Form DS-7002 as an example",
-   "claim": "State's STEM FAQ says third-party host agreements are required by regulation only for Intern, Trainee and student-intern placements. For Research Scholar and Specialist, it points sponsors to the DS-7002 as a model. I found no new 2026 ECA guidance on third-party, startup or remote hosts.",
    "checked": "2026-12-05",
    "localFile": "sources/sponsors/state-stem-initiative.md",
    "origin": "visa-options"

@@ -7,8 +7,9 @@
    "binary": "One of the value ids \"yes\" or \"no\".",
    "categorical": "One of the value ids.",
    "threshold": "A band id, or an exact number in the stated unit. A band is read as \"equally likely anywhere in the band\"; the engine lists the premises where an exact number would settle a rule (needsExact).",
-   "fraction": "A share of participants from 0 to 1.",
-   "multi": "An object with one fraction per part; parts left out are unknown.",
+   "fraction": "A share of participants: a level id from `levels`, or a number from 0 to 1.",
+   "mix": "An object naming the groups expected: { groupId: true } for a group whose share is not stated, or a level id or a number from 0 to 1 for one whose share is. Groups left out count as nobody. The engine derives one share per part (MODEL.md, \"Participant mix\").",
+   "several": "Any answer except a mix may be a list of possible answers: \"one of these, not the others\".",
    "unknown": "Leave the premise out, or give null or \"unknown\". The base rate is used: a distribution over values for binary, categorical and threshold premises, a mean for fractions."
   }
  },
@@ -26,13 +27,45 @@
    "label": "The programme"
   }
  ],
+ "levels": [
+  {
+   "id": "none",
+   "label": "None",
+   "short": "none",
+   "share": 0
+  },
+  {
+   "id": "few",
+   "label": "A few",
+   "short": "a few",
+   "share": 0.15
+  },
+  {
+   "id": "half",
+   "label": "About half",
+   "short": "about half",
+   "share": 0.5
+  },
+  {
+   "id": "most",
+   "label": "Most",
+   "short": "most",
+   "share": 0.85
+  },
+  {
+   "id": "all",
+   "label": "All",
+   "short": "all",
+   "share": 1
+  }
+ ],
  "premises": [
   {
    "id": "hostForm",
    "group": "host",
    "type": "categorical",
-   "question": "What is the host's US legal form and federal tax status?",
-   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign agreements with a sponsor or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. \"IRS determination\" means the IRS has issued a letter recognising 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as pending. Why it matters: a cap-exempt H-1B needs an IRS determination or an academic or government body. J-1 sponsors take for-profits and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
+   "question": "What kind of US legal entity is the host?",
+   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor's host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. Why it matters: a cap-exempt H-1B needs a nonprofit with an IRS determination, a college or university, or a government research body. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
    "detailSources": [
     "h1b-irs-determination",
     "h1b-cap-exempt-statute",
@@ -42,24 +75,19 @@
    ],
    "values": [
     {
-     "id": "forProfit",
-     "label": "For-profit company",
-     "short": "For-profit"
-    },
-    {
      "id": "nonprofitDetermined",
-     "label": "Nonprofit with an IRS determination letter",
+     "label": "Nonprofit with an IRS letter, university or government body",
      "short": "Nonprofit with IRS letter"
     },
     {
      "id": "nonprofitPending",
-     "label": "Nonprofit, IRS determination pending or not applied for",
-     "short": "Nonprofit, IRS pending"
+     "label": "Nonprofit with no IRS letter yet",
+     "short": "Nonprofit, no IRS letter"
     },
     {
-     "id": "academicOrGov",
-     "label": "Accredited college or university, or a government body",
-     "short": "University or government"
+     "id": "forProfit",
+     "label": "For-profit company",
+     "short": "For-profit"
     },
     {
      "id": "none",
@@ -69,14 +97,13 @@
    ],
    "baseRate": {
     "dist": {
-     "forProfit": 0.3,
-     "nonprofitDetermined": 0.35,
+     "nonprofitDetermined": 0.5,
      "nonprofitPending": 0.1,
-     "academicOrGov": 0.15,
+     "forProfit": 0.3,
      "none": 0.1
     },
     "basis": "judgment",
-    "reason": "No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits and companies are most common and one host in ten has no US entity yet."
+    "reason": "No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits, universities and companies are most common and one host in ten has no US entity yet."
    },
    "short": "Legal form"
   },
@@ -84,8 +111,8 @@
    "id": "hostResearch",
    "group": "host",
    "type": "binary",
-   "question": "Is research a fundamental activity of the host?",
-   "detail": "Fundamental means an important and substantial activity, though it need not be the main one (the H-1B rule's wording). Count research, scholarship or R&D that the organisation itself carries out or directs. Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; some sponsors require R&D; a cap-exempt H-1B needs a nonprofit or governmental research organisation.",
+   "question": "Does the host itself do research?",
+   "detail": "Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; three sponsors require a research-active host; a cap-exempt H-1B needs a nonprofit or governmental research organisation.",
    "detailSources": [
     "h1b-fundamental-activity",
     "cfr62.4f",
@@ -115,56 +142,38 @@
   {
    "id": "hostStaff",
    "group": "host",
-   "type": "threshold",
-   "unit": "full-time employees",
-   "question": "How many full-time employees work at the site where participants will be?",
-   "detail": "Count paid full-time employees based at that site. One sponsor says contractors, part-time employees and remote employees do not count; assume the same for volunteers and founders who are not on payroll. Why it matters: Intern and Trainee sponsors set minimums of four to six; hosts under 25 staff or $3 million revenue get a site visit; scholar and specialist sponsors publish no minimum but ask for \"resources and staff\", and one requires at least one employee on location.",
+   "type": "categorical",
+   "question": "How many full-time employees work at the site?",
+   "detail": "Count paid full-time employees based at the site where participants will be. One sponsor says contractors, part-time employees and remote employees do not count; assume the same for volunteers and founders who are not on payroll. Why it matters: Intern and Trainee sponsors set minimums of four to six. For scholars and specialists, eight of the nine sponsors that state a position set no minimum and one requires an employee on location. Hosts with fewer than 25 employees usually get a site visit, which is an up-front cost and changes no route.",
    "detailSources": [
     "scan-cv-count",
     "aic-host-it",
     "scan-cv-it",
     "scan-aifs-it",
     "cfr62.22g4",
-    "scan-cenet-staff",
-    "scan-sg-staff"
+    "scan-sg-staff",
+    "scan-iie-staff"
    ],
-   "exact": {
-    "prompt": "Exact number of full-time employees at the site",
-    "integer": true
-   },
-   "bands": [
+   "values": [
     {
      "id": "zero",
      "label": "None",
-     "lo": 0,
-     "hi": 1,
      "short": "None"
     },
     {
      "id": "1to4",
-     "label": "1 to 4",
-     "lo": 1,
-     "hi": 5
+     "label": "1 to 4"
     },
     {
-     "id": "5to24",
-     "label": "5 to 24",
-     "lo": 5,
-     "hi": 25
-    },
-    {
-     "id": "25plus",
-     "label": "25 or more",
-     "lo": 25,
-     "hi": 1000
+     "id": "5plus",
+     "label": "5 or more"
     }
    ],
    "baseRate": {
     "dist": {
      "zero": 0.15,
      "1to4": 0.25,
-     "5to24": 0.35,
-     "25plus": 0.25
+     "5plus": 0.6
     },
     "basis": "judgment",
     "reason": "No data. Assumes most hosts outside universities are small, and about one in seven has no payroll staff."
@@ -176,7 +185,7 @@
    "group": "host",
    "type": "threshold",
    "unit": "years",
-   "question": "How many years has the host been operating in the US?",
+   "question": "How long has the host operated in the US?",
    "detail": "Count from when the organisation began operating in the US, not from incorporation alone. Why it matters: Intern and Trainee sponsors ask for one or two years; one arts sponsor asks two years for scholars; another asks six months; others weigh \"host organization history\".",
    "detailSources": [
     "aic-host-it",
@@ -192,7 +201,7 @@
    "bands": [
     {
      "id": "under1",
-     "label": "Less than 1 year",
+     "label": "Under 1 year",
      "lo": 0,
      "hi": 1
     },
@@ -224,48 +233,50 @@
    "id": "hostWorkplace",
    "group": "host",
    "type": "categorical",
-   "question": "What kind of site will participants work at?",
-   "detail": "The site is where the programme takes place and is the address a J-1 sponsor lists on the DS-2019 form and may visit. Why it matters: every J-1 category ties the visitor to a listed site; sponsors ask for a physical US location and several exclude home offices or residential sites. No sponsor publishes whether a house where participants live and work is acceptable. Visitor and work-visa routes do not depend on the site.",
+   "question": "Where will participants spend their programme time?",
+   "detail": "The site is the address a J-1 sponsor lists on the DS-2019 form and may visit. Choose the last answer if the host has no US site, or if participants would take part remotely for more than 40% of programme time. Why it matters: every J-1 category ties the visitor to a listed site, State accepts at most 40% remote participation, sponsors ask for a physical US location, and several exclude home offices. No sponsor publishes whether a house where participants live and work is acceptable. Visitor and work-visa routes do not depend on the site.",
    "detailSources": [
     "cfr62.26h",
     "cfr62.20f",
+    "gd2023-01",
     "scan-cv-host",
     "scan-ciee-homeoffice",
     "scan-sg-homeoffice",
     "scan-gravity-host",
-    "scan-aifs-residential"
+    "scan-aifs-residential",
+    "scan-irex-hosts"
    ],
    "values": [
     {
      "id": "dedicated",
-     "label": "Office, lab, campus or studio the host controls and uses for work",
+     "label": "At a workplace the host controls: office, lab, campus or studio",
      "short": "Own workplace"
     },
     {
      "id": "shared",
-     "label": "Co-working space or space inside another organisation",
+     "label": "At a co-working space or inside another organisation",
      "short": "Shared space"
     },
     {
      "id": "residential",
-     "label": "A house or residential building where participants also live",
+     "label": "At a house or residential building where participants also live",
      "short": "Residential"
     },
     {
-     "id": "none",
-     "label": "No US site: participants work from their own homes or remotely",
-     "short": "No US site"
+     "id": "remote",
+     "label": "Mostly away from any host site: remote more than 40% of the time",
+     "short": "Mostly remote"
     }
    ],
    "baseRate": {
     "dist": {
-     "dedicated": 0.6,
-     "shared": 0.2,
+     "dedicated": 0.55,
+     "shared": 0.18,
      "residential": 0.1,
-     "none": 0.1
+     "remote": 0.17
     },
     "basis": "judgment",
-    "reason": "No data. Assumes most hosts have their own premises and residential programmes are a small minority."
+    "reason": "No data. Assumes most hosts have their own premises, residential programmes are a small minority, and about one programme in six has no US site or is mostly remote."
    },
    "short": "Site"
   },
@@ -273,7 +284,7 @@
    "id": "hostSupervisor",
    "group": "host",
    "type": "binary",
-   "question": "Will a named person at the host supervise each participant on site?",
+   "question": "Will a named person at the site supervise each participant?",
    "detail": "A person qualified in the participant's field, based at the site, who meets the participant regularly, signs evaluations and answers to the sponsor. An employee clearly counts. Whether an unpaid founder or a senior fellow counts is each sponsor's call; answer yes if that person is reliably on site. Why it matters: the regulation requires continuous on-site supervision for Interns and Trainees, and scholar and specialist sponsors ask for a supervisor at the site.",
    "detailSources": [
     "cfr62.22f-supervision",
@@ -305,10 +316,9 @@
   {
    "id": "hostPay",
    "group": "host",
-   "type": "threshold",
-   "unit": "USD per year",
-   "question": "How much will the host pay each participant in cash, per year?",
-   "detail": "Count salary or stipend, annualised. Leave out reimbursement of actual travel, lodging and meal costs, and money from anyone else (home employer, fellowship, grant). Why it matters: a visitor may receive only expenses from a US source. Work visas need a salary: professional-level pay for TN, and at least the prevailing wage for H-1B, E-3 and H-1B1, which is about $100,000 a year for an entry-level computer research scientist in San Francisco and lower in cheaper areas and occupations.",
+   "type": "categorical",
+   "question": "How much will the host pay each participant?",
+   "detail": "Count salary or stipend in cash, as a yearly rate. Leave out reimbursement of actual travel, lodging and meal costs, and money from anyone else (home employer, fellowship, grant). Why it matters: a visitor may receive only expenses from a US source. Work visas need a salary: professional-level pay for TN, and at least the prevailing wage for H-1B, E-3 and H-1B1, which is about $100,000 a year for an entry-level computer research scientist in San Francisco and lower in cheaper areas and occupations.",
    "detailSources": [
     "V32",
     "V27",
@@ -317,36 +327,26 @@
     "lca-02",
     "lca-04"
    ],
-   "exact": {
-    "prompt": "Exact annual pay per participant, in dollars",
-    "integer": true
-   },
-   "bands": [
+   "values": [
     {
      "id": "zero",
-     "label": "Nothing (expenses at most)",
-     "lo": 0,
-     "hi": 1,
+     "label": "Nothing, or expenses only",
      "short": "Nothing"
     },
     {
      "id": "under60k",
-     "label": "A stipend or salary under $60,000",
-     "lo": 1,
-     "hi": 60000,
+     "label": "Under $60,000 a year",
      "short": "Under $60,000"
     },
     {
      "id": "60to100k",
-     "label": "$60,000 to $99,999",
-     "lo": 60000,
-     "hi": 100000
+     "label": "$60,000 to $99,999 a year",
+     "short": "$60,000 to $99,999"
     },
     {
      "id": "100kplus",
-     "label": "$100,000 or more",
-     "lo": 100000,
-     "hi": 300000
+     "label": "$100,000 a year or more",
+     "short": "$100,000 or more"
     }
    ],
    "baseRate": {
@@ -366,8 +366,8 @@
    "group": "host",
    "type": "threshold",
    "unit": "USD per participant",
-   "question": "What is the most that can be spent per participant on visa, sponsor, legal and insurance fees?",
-   "detail": "Count fees for one stay, whoever pays them: host, participant or funder. Leave out wages, living costs and one-off host costs such as a site visit. For a six-month stay the fees are about $41 on the Visa Waiver Program, $435 on a B visa, $2,300 to $4,100 through a J-1 sponsor and $6,300 or more for an O-1A with a lawyer.",
+   "question": "What is the most that can be spent on fees per participant?",
+   "detail": "Count visa, sponsor, legal and insurance fees for one stay, whoever pays them: host, participant or funder. Leave out wages, living costs and one-off host costs such as a site visit. For a six-month stay the fees are about $41 on the Visa Waiver Program, $435 on a B visa, $2,300 to $4,100 through a J-1 sponsor and $6,300 or more for an O-1A with a lawyer.",
    "detailSources": [
     "esta-fee-fy2027",
     "V39",
@@ -428,9 +428,9 @@
   {
    "id": "nationality",
    "group": "participants",
-   "type": "multi",
-   "question": "Will participants come from these groups of countries?",
-   "detail": "Give a percentage for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the percentages need not add to 100. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days' notice.",
+   "type": "mix",
+   "question": "Which of these groups of countries do you expect participants from?",
+   "detail": "Tick every group you expect at least one participant from. The groups are the country lists that open or close routes, and every country is in exactly one of them. A group left unticked counts as nobody. The ticked groups share the participants in proportion to how common each is among visiting researchers; say \"a few\", \"about half\" or \"most\" for a group to set its share yourself. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days' notice.",
    "detailSources": [
     "ban-full-list",
     "ban-partial-list",
@@ -440,64 +440,58 @@
    ],
    "parts": [
     {
-     "id": "banFull",
-     "label": "Full travel-ban countries",
-     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.",
-     "detailSources": [
-      "ban-full-list",
-      "ban-valid-visa-exempt"
-     ],
-     "baseRate": {
-      "mean": 0.02,
-      "basis": "judgment",
-      "reason": "Iran is the only large sender of researchers on the list; the rest send few."
-     },
-     "short": "Full-ban countries"
+     "id": "vwp",
+     "label": "Citizens of Visa Waiver countries",
+     "short": "Visa Waiver citizens"
     },
     {
-     "id": "banPartial",
-     "label": "Partial travel-ban countries",
-     "detail": "Angola, Antigua and Barbuda, Benin, Burundi, Cote d'Ivoire, Cuba, Dominica, Gabon, The Gambia, Malawi, Mauritania, Nigeria, Senegal, Tanzania, Togo, Tonga, Venezuela, Zambia, Zimbabwe. B and J visas (and F, M) are suspended for them; O, H, E and TN are not. Leave out Turkmenistan, which is suspended for immigrant visas only.",
-     "detailSources": [
-      "ban-partial-list",
-      "ban-partial-classes",
-      "ban-turkmenistan"
-     ],
-     "baseRate": {
-      "mean": 0.03,
-      "basis": "judgment",
-      "reason": "Nigeria is the main sender of researchers on the list."
-     },
-     "short": "Partial-ban countries"
+     "id": "tn",
+     "label": "Citizens of Canada or Mexico",
+     "short": "Canadians or Mexicans"
+    },
+    {
+     "id": "e3",
+     "label": "Citizens of Australia",
+     "short": "Australians"
+    },
+    {
+     "id": "h1b1",
+     "label": "Citizens of Chile or Singapore",
+     "short": "Chileans or Singaporeans"
     },
     {
      "id": "bondOnly",
-     "label": "B-visa bond countries that are on neither ban list",
-     "detail": "State lists 50 countries whose citizens must post a refundable $10,000 to $20,000 bond for a B visa, $15,000 by default; examples are Bangladesh, Nepal, Ethiopia and Uganda. Leave out countries already counted under the ban lists (such as Nigeria, Venezuela and Tanzania). India, China, Brazil, Mexico, Colombia, the Philippines, Kenya and Pakistan are not on the list.",
-     "detailSources": [
-      "V42",
-      "V43",
-      "V44",
-      "V53"
-     ],
-     "baseRate": {
-      "mean": 0.04,
-      "basis": "judgment",
-      "reason": "The list is mostly low-volume senders of researchers."
-     },
-     "short": "B-visa bond countries"
+     "label": "Citizens of B-visa bond countries",
+     "short": "Bond-country citizens"
     },
     {
-     "id": "vwp",
-     "label": "Visa Waiver Program countries",
-     "detail": "The 42 countries whose citizens can visit for up to 90 days without a visa: most of Europe, the UK, Australia, New Zealand, Japan, South Korea, Taiwan, Singapore, Chile, Israel and Qatar. Leave out dual nationals of Cuba, Iran, Iraq, North Korea, Sudan or Syria and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011 (Cuba since 2021); they need a visa.",
+     "id": "banPartial",
+     "label": "Citizens of partial travel-ban countries",
+     "short": "Partial-ban citizens"
+    },
+    {
+     "id": "banFull",
+     "label": "Citizens of full travel-ban countries",
+     "short": "Full-ban citizens"
+    }
+   ],
+   "groups": [
+    {
+     "id": "vwpOther",
+     "label": "Visa Waiver countries",
+     "examples": "most of Europe, the UK, Japan, South Korea, Israel",
+     "parts": [
+      "vwp"
+     ],
+     "effect": "opens",
+     "detail": "The 42 countries whose citizens can visit for up to 90 days without a visa, except Australia, Chile and Singapore, which have their own rows: most of Europe, the UK, New Zealand, Japan, South Korea, Taiwan, Israel and Qatar. Leave out dual nationals of Cuba, Iran, Iraq, North Korea, Sudan or Syria and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011 (Cuba since 2021); they need a visa.",
      "detailSources": [
       "V07",
       "V12",
       "V13"
      ],
-     "baseRate": {
-      "mean": 0.4,
+     "weight": {
+      "value": 0.37,
       "basis": "judgment",
       "reason": "China and India, which are not Visa Waiver countries, supply about 39% of the 116,540 international scholars at US universities; South Korea, Germany, Japan, France, Italy, the UK and Spain make up much of the rest.",
       "sources": [
@@ -507,29 +501,20 @@
      "short": "Visa Waiver countries"
     },
     {
-     "id": "tn",
-     "label": "Canada or Mexico",
-     "detail": "Citizens of Canada and Mexico can take TN status for a paid professional job. Canadians apply at the border with no visa; Mexicans need a visa.",
-     "detailSources": [
-      "tn-13",
-      "tn-14"
-     ],
-     "baseRate": {
-      "mean": 0.06,
-      "basis": "judgment",
-      "reason": "Canada and Mexico are mid-sized senders of researchers."
-     },
-     "short": "Canada or Mexico"
-    },
-    {
      "id": "e3",
      "label": "Australia",
-     "detail": "Australian citizens can take the E-3 visa for a paid specialty-occupation job.",
-     "detailSources": [
-      "e3-01"
+     "parts": [
+      "vwp",
+      "e3"
      ],
-     "baseRate": {
-      "mean": 0.02,
+     "effect": "opens",
+     "detail": "Australian citizens can take the E-3 visa for a paid specialty-occupation job, and can visit on the Visa Waiver Program.",
+     "detailSources": [
+      "e3-01",
+      "V07"
+     ],
+     "weight": {
+      "value": 0.02,
       "basis": "judgment",
       "reason": "Australia is a small sender of researchers by headcount."
      },
@@ -538,33 +523,125 @@
     {
      "id": "h1b1",
      "label": "Chile or Singapore",
-     "detail": "Citizens of Chile and Singapore can take the H-1B1 visa for a paid specialty-occupation job.",
-     "detailSources": [
-      "h1b1-01"
+     "parts": [
+      "vwp",
+      "h1b1"
      ],
-     "baseRate": {
-      "mean": 0.01,
+     "effect": "opens",
+     "detail": "Citizens of Chile and Singapore can take the H-1B1 visa for a paid specialty-occupation job, and can visit on the Visa Waiver Program.",
+     "detailSources": [
+      "h1b1-01",
+      "V07"
+     ],
+     "weight": {
+      "value": 0.01,
       "basis": "judgment",
       "reason": "Chile and Singapore are small senders of researchers."
      },
      "short": "Chile or Singapore"
     },
     {
-     "id": "skillsList",
-     "label": "Countries whose Exchange Visitor Skills List covers the participant's field",
-     "detail": "A J-1 visitor whose country lists their field on the 2024 Skills List owes two years at home before an H, L or immigrant visa (INA 212(e)), unless waived. The 2024 list covers 44 countries and dropped China, India, Brazil and South Korea. Count a person only if their own field is listed for their country.",
-     "detailSources": [
-      "usc1182e",
-      "skills2024",
-      "fragomen-skills",
-      "data-skills-list-size"
+     "id": "tn",
+     "label": "Canada or Mexico",
+     "parts": [
+      "tn"
      ],
-     "baseRate": {
-      "mean": 0.1,
+     "effect": "opens",
+     "detail": "Citizens of Canada and Mexico can take TN status for a paid professional job. Canadians apply at the border with no visa; Mexicans need a visa.",
+     "detailSources": [
+      "tn-13",
+      "tn-14"
+     ],
+     "weight": {
+      "value": 0.06,
       "basis": "judgment",
-      "reason": "The largest senders were removed in 2024; what remains is mostly lower-volume countries."
+      "reason": "Canada and Mexico are mid-sized senders of researchers."
      },
-     "short": "Skills List countries"
+     "short": "Canada or Mexico"
+    },
+    {
+     "id": "other",
+     "label": "Anywhere else",
+     "examples": "China, India, Brazil, Turkey and every country on no list",
+     "parts": [],
+     "effect": "none",
+     "detail": "Every country on none of the other lists, including China, India, Brazil, Colombia, the Philippines, Kenya and Pakistan. Their citizens need a visa for every route and face no ban or bond.",
+     "detailSources": [
+      "V07",
+      "V53"
+     ],
+     "weight": {
+      "value": 0.45,
+      "basis": "judgment",
+      "reason": "What is left after the other groups. China and India alone supply about 39% of international scholars at US universities.",
+      "sources": [
+       "data-open-doors-origin"
+      ]
+     },
+     "short": "Other countries"
+    },
+    {
+     "id": "bondOnly",
+     "label": "B-visa bond countries",
+     "examples": "such as Bangladesh, Nepal, Ethiopia, Uganda",
+     "parts": [
+      "bondOnly"
+     ],
+     "effect": "limits",
+     "detail": "State lists 50 countries whose citizens must post a refundable $10,000 to $20,000 bond for a B visa, $15,000 by default. Countries that are also on a travel-ban list (such as Nigeria, Venezuela and Tanzania) belong to the ban rows.",
+     "detailSources": [
+      "V42",
+      "V43",
+      "V44",
+      "V53"
+     ],
+     "weight": {
+      "value": 0.04,
+      "basis": "judgment",
+      "reason": "The list is mostly low-volume senders of researchers."
+     },
+     "short": "Bond countries"
+    },
+    {
+     "id": "banPartial",
+     "label": "Partial travel-ban countries",
+     "examples": "such as Nigeria, Venezuela, Cuba, Tanzania",
+     "parts": [
+      "banPartial"
+     ],
+     "effect": "limits",
+     "detail": "Angola, Antigua and Barbuda, Benin, Burundi, Cote d'Ivoire, Cuba, Dominica, Gabon, The Gambia, Malawi, Mauritania, Nigeria, Senegal, Tanzania, Togo, Tonga, Venezuela, Zambia, Zimbabwe. B and J visas (and F, M) are suspended for them; O, H, E and TN are not. Turkmenistan is suspended for immigrant visas only and belongs to \"anywhere else\".",
+     "detailSources": [
+      "ban-partial-list",
+      "ban-partial-classes",
+      "ban-turkmenistan"
+     ],
+     "weight": {
+      "value": 0.03,
+      "basis": "judgment",
+      "reason": "Nigeria is the main sender of researchers on the list."
+     },
+     "short": "Partial-ban countries"
+    },
+    {
+     "id": "banFull",
+     "label": "Full travel-ban countries",
+     "examples": "such as Iran, Syria, Afghanistan, Sudan",
+     "parts": [
+      "banFull"
+     ],
+     "effect": "limits",
+     "detail": "Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.",
+     "detailSources": [
+      "ban-full-list",
+      "ban-valid-visa-exempt"
+     ],
+     "weight": {
+      "value": 0.02,
+      "basis": "judgment",
+      "reason": "Iran is the only large sender of researchers on the list; the rest send few."
+     },
+     "short": "Full-ban countries"
     }
    ],
    "short": "Nationalities"
@@ -590,28 +667,11 @@
    "short": "Degree holders"
   },
   {
-   "id": "earlyCareer",
-   "group": "participants",
-   "type": "fraction",
-   "question": "How many participants are enrolled in a degree programme outside the US, or graduated from one in the last 12 months?",
-   "detail": "This is the eligibility test for the J-1 Intern category. People with a degree and a year of related work abroad (or five years of work) qualify as Trainees instead; the model treats degree holders as Trainee-eligible.",
-   "detailSources": [
-    "cfr62.22d3",
-    "cfr62.22d2"
-   ],
-   "baseRate": {
-    "mean": 0.2,
-    "basis": "judgment",
-    "reason": "Fellowships skew to people past their studies; a fifth being students or new graduates is a mid estimate."
-   },
-   "short": "Students and new graduates"
-  },
-  {
    "id": "priorJ",
    "group": "participants",
    "type": "fraction",
-   "question": "How many participants were in the US in J status in the last 12 months, or finished a J-1 Research Scholar or Professor programme in the last 24 months?",
-   "detail": "These are the two bars on starting as a J-1 Research Scholar. The 12-month bar does not count J stays of under six months or stays as a Short-term Scholar. Such people can still come as Specialists or Short-term Scholars.",
+   "question": "How many participants were recently in the US on a J visa?",
+   "detail": "Count people who were in the US in J status in the last 12 months, or who finished a J-1 Research Scholar or Professor programme in the last 24 months. J stays of under six months and stays as a Short-term Scholar do not count toward the 12-month bar. Why it matters: these people cannot start as J-1 Research Scholars; they can still come as Specialists or Short-term Scholars.",
    "detailSources": [
     "cfr62.20d",
     "cfr62.20i2"
@@ -621,30 +681,34 @@
     "basis": "judgment",
     "reason": "Recent J-1 stays are uncommon among people applying from abroad."
    },
-   "short": "Recent J-1 stay"
+   "short": "Recent J visa"
   },
   {
-   "id": "govFunded",
+   "id": "homeRule",
    "group": "participants",
    "type": "fraction",
-   "question": "How many participants will be funded, even in part, by the US government or their home government?",
-   "detail": "Direct or indirect government funding of a J-1 stay triggers the two-year home-residency rule (INA 212(e)). It matters only for J-1 routes and mostly for people who want to stay in the US afterwards.",
+   "question": "How many participants would owe two years at home after a J-1 stay?",
+   "detail": "A J-1 visitor owes two years in their home country before an H, L or immigrant visa (INA 212(e)) in two cases: the stay is funded, even in part, by the US government or their home government; or their country lists their field on the Exchange Visitor Skills List. The 2024 list covers 44 countries and dropped China, India, Brazil and South Korea. Why it matters: it lowers what a J-1 route is worth to participants who intend to stay in the US. Waivers by no-objection statement are routine.",
    "detailSources": [
-    "usc1182e"
+    "usc1182e",
+    "skills2024",
+    "fragomen-skills",
+    "data-skills-list-size",
+    "data-212e-waivers"
    ],
    "baseRate": {
-    "mean": 0.1,
+    "mean": 0.2,
     "basis": "judgment",
-    "reason": "Most visitors to non-university hosts are funded privately; some hold government scholarships."
+    "reason": "No data for non-university hosts. Assumes about one participant in ten holds government funding and about one in ten is from a country whose Skills List covers their field."
    },
-   "short": "Government-funded"
+   "short": "Two-year home rule"
   },
   {
    "id": "stayIntent",
    "group": "participants",
    "type": "fraction",
-   "question": "How many participants intend to stay in the US long term after the programme?",
-   "detail": "Count people who plan to move to another US work visa or a green card. Every route except O-1A and H-1B requires convincing an officer that the person will leave, so these people are refused more often. For J-1 they are also the ones the two-year home-residency rule would hurt.",
+   "question": "How many participants intend to stay in the US after the programme?",
+   "detail": "Count people who plan to move to another US work visa or a green card. Why it matters: every route except O-1A and H-1B requires convincing an officer that the person will leave, so these people are refused more often. For J-1 they are also the ones the two-year home rule would hurt.",
    "detailSources": [
     "tsg-214b",
     "usc1101j",
@@ -663,7 +727,7 @@
    "id": "extraordinary",
    "group": "participants",
    "type": "fraction",
-   "question": "How many participants could document extraordinary ability to the O-1A standard?",
+   "question": "How many participants could meet the O-1A extraordinary-ability standard?",
    "detail": "The standard is a major international award, or evidence for at least three of eight criteria: lesser national or international awards, membership of associations that require outstanding achievement, published material about the person, judging the work of others, original contributions of major significance, scholarly articles, a critical role at a distinguished organisation, and a high salary. USCIS then weighs the evidence as a whole.",
    "detailSources": [
     "o1-standard",
@@ -678,11 +742,11 @@
    "short": "Extraordinary ability"
   },
   {
-   "id": "outsideFunding",
+   "id": "selfFunded",
    "group": "participants",
    "type": "fraction",
-   "question": "How many participants will have funding from a source other than the host and their own or family money?",
-   "detail": "Count a salary from a home employer, a fellowship, grant or scholarship, or government funding, at any amount the participant can document. Why it matters: every J-1 sponsor checks that the visitor has funds for the stay, and some refuse visitors funded only by themselves. The question matters only when the host pays nothing; participants the host pays are funded by the host.",
+   "question": "How many participants would live only on their own or family money?",
+   "detail": "Count participants with no pay from the host and no salary from a home employer, fellowship, grant, scholarship or government funding. A participant the host pays is not counted. Why it matters: every J-1 sponsor checks that the visitor has funds for the stay, and some refuse visitors funded only by themselves. The model uses this answer only when the host pays nothing.",
    "detailSources": [
     "cfr62.10funds",
     "iie-selffund",
@@ -691,9 +755,9 @@
    "baseRate": {
     "mean": 0.5,
     "basis": "judgment",
-    "reason": "No data. Assumes half of the participants in unpaid programmes bring a grant, fellowship or employer salary and half pay their own way."
+    "reason": "No data. Assumes half of the participants in unpaid programmes pay their own way and half bring a grant, fellowship or employer salary."
    },
-   "short": "Outside funding"
+   "short": "Self-funded"
   },
   {
    "id": "stayMonths",
@@ -734,7 +798,7 @@
     },
     {
      "id": "over12",
-     "label": "More than 12 months",
+     "label": "Over 12 months",
      "lo": 12.5,
      "hi": 24
     }
@@ -771,12 +835,12 @@
    "values": [
     {
      "id": "none",
-     "label": "No: they pursue their own activity and anything the host provides is unconditional",
+     "label": "No: they pursue their own activity",
      "short": "None"
     },
     {
      "id": "field",
-     "label": "Yes, only skilled work in their field that is the purpose of the stay",
+     "label": "Yes, but only skilled work in their field",
      "short": "Skilled work in their field"
     },
     {
@@ -817,17 +881,17 @@
     },
     {
      "id": "expertise",
-     "label": "Sharing expertise: lecturing, consulting, demonstrating, collaborating with the host's people",
+     "label": "Share expertise: lecture, advise, demonstrate, collaborate",
      "short": "Sharing expertise"
     },
     {
      "id": "training",
-     "label": "A training or internship plan the host designs and supervises",
+     "label": "Follow a training or internship plan the host runs",
      "short": "Training"
     },
     {
      "id": "otherWork",
-     "label": "Other professional work that is neither research nor training",
+     "label": "Other professional work",
      "short": "Other professional work"
     }
    ],
@@ -850,7 +914,7 @@
    "id": "field",
    "group": "programme",
    "type": "categorical",
-   "question": "What field will the activity be in?",
+   "question": "What field is the programme in?",
    "detail": "Why it matters: State invites any organisation to host STEM research; one sponsor takes only arts and culture hosts; TN covers a fixed list of professions, mostly scientific and technical; O-1A covers sciences, education, business and athletics but not the arts.",
    "detailSources": [
     "state-stem",
@@ -861,7 +925,7 @@
    "values": [
     {
      "id": "stem",
-     "label": "Science, technology, engineering or mathematics (including AI)",
+     "label": "Science, technology, engineering or mathematics, including AI",
      "short": "STEM"
     },
     {
@@ -894,45 +958,6 @@
     ]
    },
    "short": "Field"
-  },
-  {
-   "id": "inPerson",
-   "group": "programme",
-   "type": "threshold",
-   "unit": "percent of programme time",
-   "question": "What share of programme time will participants spend at the host's site?",
-   "detail": "State treats a J-1 programme as compliant only if the visitor takes part remotely no more than 40% of the time, and sponsors ask for at least three days a week on site. Visitor and work-visa routes have no such rule.",
-   "detailSources": [
-    "gd2023-01",
-    "scan-irex-hosts"
-   ],
-   "exact": {
-    "prompt": "Exact percentage of time on site",
-    "integer": true
-   },
-   "bands": [
-    {
-     "id": "under60",
-     "label": "Less than 60%",
-     "lo": 0,
-     "hi": 60
-    },
-    {
-     "id": "60plus",
-     "label": "60% or more",
-     "lo": 60,
-     "hi": 101
-    }
-   ],
-   "baseRate": {
-    "dist": {
-     "under60": 0.1,
-     "60plus": 0.9
-    },
-    "basis": "judgment",
-    "reason": "Programmes that bring people to the US are mostly in person."
-   },
-   "short": "Time on site"
   }
  ]
 }

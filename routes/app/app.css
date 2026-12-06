@@ -93,12 +93,6 @@ input[type=range] { width: 100%; accent-color: var(--acc); margin: 0; }
 .slide { position: relative; margin: 12px 0 4px; padding-bottom: 18px; }
 .slide .tick { position: absolute; top: 20px; transform: translateX(-50%); font-size: 11.5px; color: var(--faint); white-space: nowrap; }
 .slide .tick::before { content: ""; display: block; width: 1px; height: 6px; background: var(--faint); margin: 0 auto 1px; }
-.parts { display: grid; gap: 3px; margin: 4px 0 10px; }
-.part { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 3px 8px 3px 10px; border: 1px solid transparent; border-radius: 8px; }
-.part.act { border-color: var(--acc); background: var(--accbg); }
-.part label { line-height: 1.3; }
-.part input.n { font-size: 16px; width: 4.2em; padding: 3px 8px; }
-.part .unit { color: var(--mute); }
 .card .after { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
 .done p { margin: 0 0 12px; color: #3c3c40; }
 
@@ -292,19 +286,21 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 
 .row .nm .kd { margin-left: 6px; font-size: 11.5px; color: var(--faint); }
 .board .row:first-of-type { margin-top: 6px; }
-/* nationality groups: one row per group, rough levels instead of percentages */
-.multi { margin-top: 10px; }
-.multi .pg { display: grid; gap: 3px; margin-bottom: 10px; }
-.multi .pg .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 650; padding: 0 10px 2px; }
-.multi .pg .label.up { color: #2f7a46; }
-.multi .pg .label.down { color: var(--warn); }
-.multi .part { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
-.multi .pl { line-height: 1.3; font-size: 14px; }
-.lvs { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); }
-.lv { font-size: 12.5px; padding: 3px 8px; border-left: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
-.lv:first-child { border-left: 0; }
-.lv:hover { background: var(--soft); }
-.lv.on { background: var(--acc); color: #fff; }
+/* the mix question: tick the groups expected; a ticked group can say how many */
+.opt .lb.col { flex-direction: column; align-items: flex-start; gap: 5px; }
+.how { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12.5px; color: var(--mute); }
+.how .hq { margin-right: 2px; }
+.opt .pick .eg { display: block; font-size: 12.5px; color: var(--mute); }
+.lv { font-size: 12.5px; padding: 1px 8px; border: 1px solid #c9c6bd; border-radius: 6px; color: var(--ink); background: var(--card); white-space: nowrap; }
+.lv:hover { border-color: var(--acc); }
+.lv.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.marks .counts { font-size: 13px; color: var(--mute); flex: 1 1 260px; }
+.def .gdef { margin-top: 8px; }
+
+/* a term with a definition on hover or focus */
+.tip, .cb[data-tip] { text-decoration: underline dotted #b3b0a7; text-underline-offset: 3px; cursor: help; }
+.tip:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+#tip { position: fixed; z-index: 20; max-width: 290px; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.45; padding: 7px 10px; border-radius: 7px; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
 
 /* ticking several answers: "one of these, not the others" */
 .opt .tk { width: 14px; height: 14px; border: 1.5px solid #c9c6be; border-radius: 3px; background: #fff; cursor: pointer; position: relative; }

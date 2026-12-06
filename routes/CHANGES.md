@@ -1,6 +1,50 @@
-# Changes to the model, data and engine made for the interface
+# Changes to the model, data, engine and interface
 
 Each entry says what changed and why. Formulas and scores are unchanged unless an entry says otherwise.
+
+## Questions and model, 6 Dec 2026
+
+The questions were reviewed so that each is quick to answer and still drives the routes. `MODEL.md` has the shapes, the nationality derivation and the sponsor tally.
+
+Questions, before and after:
+
+| Before | After | Why |
+|---|---|---|
+| What is the host's US legal form and federal tax status? (5 options) | What kind of US legal entity is the host? (4 options) | "College, university or government body" had the same effect on every route as a nonprofit with an IRS letter, so they are one option. |
+| Is research a fundamental activity of the host? | Does the host itself do research? | Plain wording; "fundamental activity" is in the definition. |
+| How many full-time employees work at the site where participants will be? (4 ranges and an exact number) | How many full-time employees work at the site? (None, 1 to 4, 5 or more) | No rule separates 5 to 24 from 25 or more, and no cut-point falls inside a range, so it is a plain choice. |
+| How many years has the host been operating in the US? | How long has the host operated in the US? | Shorter. Still a range with an optional exact number: one sponsor's six-month rule falls inside "under 1 year". |
+| What kind of site will participants work at? plus What share of programme time will participants spend at the host's site? | Where will participants spend their programme time? | "No US site" and "less than 60% on site" removed the same routes, so they are one answer: "mostly away from any host site". |
+| Will a named person at the host supervise each participant on site? | Will a named person at the site supervise each participant? | Shorter. |
+| How much will the host pay each participant in cash, per year? (4 ranges and an exact number) | How much will the host pay each participant? (4 options) | Every cut-point is at a range edge, so an exact number never mattered. |
+| What is the most that can be spent per participant on visa, sponsor, legal and insurance fees? | What is the most that can be spent on fees per participant? | Shorter; the list of fees is in the definition. |
+| Will participants come from these groups of countries? (a level for each of 8 lists, some overlapping) | Which of these groups of countries do you expect participants from? (tick the groups; optional "how many" per group) | The user asked for a multi-select. The groups no longer overlap, and "anywhere else" is a group, so the ticks describe the whole programme. |
+| The Skills List row of the nationality question, and How many participants will be funded, even in part, by the US government or their home government? | How many participants would owe two years at home after a J-1 stay? | Both fed the same term and neither was quick to answer. |
+| How many participants are enrolled in a degree programme outside the US, or graduated from one in the last 12 months? | Dropped | It moved one route by under a tenth of a point. |
+| How many participants were in the US in J status in the last 12 months, or finished a J-1 Research Scholar or Professor programme in the last 24 months? | How many participants were recently in the US on a J visa? | The two bars are in the definition. |
+| How many participants intend to stay in the US long term after the programme? | How many participants intend to stay in the US after the programme? | Shorter. |
+| How many participants could document extraordinary ability to the O-1A standard? | How many participants could meet the O-1A extraordinary-ability standard? | Plain wording. |
+| How many participants will have funding from a source other than the host and their own or family money? | How many participants would live only on their own or family money? | Asked the way sponsors ask it. |
+| What field will the activity be in? | What field is the programme in? | Shorter. |
+| Levels: None, A few, About half, Most or all (0, 15, 50, 90%) | None, A few, About half, Most, All (0, 15, 50, 85, 100%) | "All have a degree" and "nobody intends to stay" are common answers and were not available. |
+
+Answer labels were shortened throughout. Length of stay, work for the host and main activity keep their questions.
+
+Model changes:
+
+- **No staff** on J-1 scholar and specialist routes: 0.5 became 0.7 in general, and one to four staff is no longer penalised. Cenet 0.4 became 0.6, Intrax 0.4 became 0.6, Cultural Vistas 0.3 became 0.5 (0.8 became 0.85 for one to four). The scans show eight of the nine sponsors that state a position set no minimum; the old numbers had nothing published behind them. Stage-Global's hard cut stays.
+- **Host does no research**: 0.5 became 0.7 for Research Scholar and 0.6 became 0.75 for Short-term Scholar. Ten of the thirteen sponsors name hosts that are not research organisations; the three that require research keep their own rules.
+- **Residential site**: Cultural Vistas and Intrax now have their own rule (0.4), because both exclude home offices or residences for interns and trainees. The Intern/Trainee rule cites seven sponsors instead of two.
+- **Self-funded visitors**: the 0.2 is unchanged and now cites the five sponsors it is counted from.
+- **Intern/Trainee eligibility** reads the degree share only (see the dropped question).
+- **Base rates**: the merged "mostly remote" answer has 0.17, where the two old answers gave 0.19 together. The home-rule share has a mean of 0.2 (0.1 government funding plus 0.1 Skills List).
+- With nothing answered the site question now ranks first and work for the host second, because the site answer carries the remote rule.
+
+Engine: a share can be a level id; the nationality answer is the set of groups ticked and `mixShares` derives the shares; `premises.json` carries `levels`.
+
+Interface: the nationality question is a list of tick boxes ordered best first, with number keys, `X` to tick the highlighted row and `A` to step "how many". Saved answers from the first version of the questions are converted once (staff and pay numbers to ranges, shares to levels, outside funding to self-funding, government funding plus Skills List to the home rule, nationality shares to ticked groups); an answer with no counterpart is left out, and one that still does not fit is dropped with a notice. A few terms carry a definition on hover or focus: "covers if it works", "expected", "could remove", "routes if so", "vs best", "counts as", and "chance" and "covered" in the plan.
+
+Tests: 11 checks added for levels, several options, the nationality derivation, the merged remote answer, the dropped questions and the staff numbers. Three existing checks were changed: the question ranked first is now the site; the ideal host uses the new shapes; the route blocked for self-funded visitors names the new question.
 
 ## Data (`scripts/build-data.mjs`)
 

@@ -123,6 +123,20 @@ const own = {
   'scan-gravity-host': scan(F.gravity, 'Gravity International Programs: host company application (eligibility)', 'http://www.gravityintprog.com/host-company-application', 'Legally registered U.S. business, operational for at least 6 months; Professional office setting (no home-based businesses)'),
   'scan-gravity-fees': scan(F.gravity, 'Gravity International Programs: Specialist fees (scan frontmatter)', 'http://www.gravityintprog.com/', 'Specialist up to 12 months $3,600; up to 6 months $2,600'),
   'scan-gravity-contact': scan(F.gravity, 'Gravity International Programs: host registration (scan frontmatter)', 'http://www.gravityintprog.com/register?host', 'host registration http://www.gravityintprog.com/register?host'),
+  // what scholar and specialist sponsors say about host staff, home offices and residences (tallied in MODEL.md)
+  'scan-iie-staff': scan(F.iie, 'IIE: host staff minimum (our scan summary)', 'https://www.iie.org/services/us-exchange-visitor-sponsorship/academic-program/', 'Scholars: none stated'),
+  'scan-irex-staff': scan(F.irex, 'IREX: host staff minimum (our scan summary)', 'https://www.irex.org/program/application-process-visiting-scholar-visa-sponsorship', 'companies with fewer than 25 full-time employees or under $3M revenue "may require a site visit"'),
+  'scan-shrm-staff': scan(F.shrm, 'SHRM: host staff minimum (our scan summary)', 'https://www.shrm.org/business-solutions/j-1-visa-sponsorship', 'none stated; hosts under 25 employees and/or under $3M revenue need a site visit ($200)'),
+  'scan-ciee-staff': scan(F.ciee, 'CIEE: host staff minimum (our scan summary)', 'https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements', 'none stated; site visit exemption requires more than 25 full-time staff and more than $3M revenue'),
+  'scan-iaa-staff': scan(F.iaa, 'International Arts & Artists: host staff minimum (our scan summary)', 'https://artsandartists.org/cultural-exchange-programs/about-the-j-1-visa/become-a-host-organization/', 'none stated (hosts with fewer than 25 employees must submit a full-time staff list)'),
+  'scan-pa-staff': scan(F.pa, 'Pan Atlantic Exchanges: host staff minimum (our scan summary)', 'https://www.panatlanticexchanges.org/host-companies.html', 'none stated; site visit if not >25 full-time staff'),
+  'scan-intrax-staff': scan(F.intrax, 'Intrax Global Internships: research scholar host staff (our scan summary)', 'https://www.globalinternships.com/programs/research-scholar', 'Research Scholar host page lists no employee minimum.'),
+  'scan-cv-staff': scan(F.cv, 'Cultural Vistas: scholar and specialist host staff (our scan summary)', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar', 'Scholars/Specialists: none stated.'),
+  'scan-cv-homeoffice': scan(F.cv, 'Cultural Vistas: excluded intern and trainee hosts (our scan summary)', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee', 'Intern/Trainee excludes camps, economy hotels, fast food, bakeries, retail, home offices'),
+  'scan-intrax-residence': scan(F.intrax, 'Intrax Global Internships: intern and trainee host office (our scan summary)', 'https://www.globalinternships.com/partners/attorneys', "suitable office (not a supervisor's residence)"),
+  'scan-greenheart-residence': scan('greenheart-exchange', 'Greenheart Exchange: intern and trainee host location (our scan summary)', 'https://greenheartexchange.org/', 'suitable location (no personal residences, warehouses, clinical settings, remote access)'),
+  'scan-interexchange-homebased': scan('interexchange-inc', 'InterExchange: intern and trainee host setting (our scan summary)', 'https://www.interexchange.org/programs/career-training/', 'office-type setting, no home-based businesses'),
+  'scan-aiesec-residential': scan('aiesec-united-states', 'AIESEC United States: intern and trainee training site (our scan summary)', 'https://www.aiesecus.org/host/global-current', 'training site at a commercial address (non-residential facilities)'),
   'scan-cv-count': scan(F.cv, 'Cultural Vistas: Intern/Trainee host requirements (who counts as staff)', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee', 'GTDP cannot count contractors, part-time employees, remote employees, or employees that are frequently off-site'),
   'scan-cv-it': scan(F.cv, 'Cultural Vistas: J-1 Intern/Trainee host requirements', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee', 'Have been incorporated and in operation for at least one year and have at least five full-time staff at the training location'),
 };
@@ -143,52 +157,59 @@ const J = 'judgment';
 const judged = (reason, ...ids) => ({ basis: J, reason, ...(ids.length ? { sources: src(...ids) } : {}) });
 const yesNo = [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }];
 
+// Shares of participants are asked as rough levels, each standing for one share. An exact share
+// from 0 to 1 is also accepted.
+const levels = [
+  { id: 'none', label: 'None', short: 'none', share: 0 },
+  { id: 'few', label: 'A few', short: 'a few', share: 0.15 },
+  { id: 'half', label: 'About half', short: 'about half', share: 0.5 },
+  { id: 'most', label: 'Most', short: 'most', share: 0.85 },
+  { id: 'all', label: 'All', short: 'all', share: 1 },
+];
+
 const premises = [
   // ---- host
   {
     id: 'hostForm', group: 'host', type: 'categorical',
-    question: "What is the host's US legal form and federal tax status?",
-    detail: 'The host is the US organisation where participants spend their time. Answer for the entity that would sign agreements with a sponsor or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. "IRS determination" means the IRS has issued a letter recognising 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as pending. Why it matters: a cap-exempt H-1B needs an IRS determination or an academic or government body. J-1 sponsors take for-profits and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.',
+    question: 'What kind of US legal entity is the host?',
+    detail: 'The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor\'s host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. Why it matters: a cap-exempt H-1B needs a nonprofit with an IRS determination, a college or university, or a government research body. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.',
     detailSources: src('h1b-irs-determination', 'h1b-cap-exempt-statute', 'state-stem', 'cfr62.22ein', 'scan-ciee-ein'),
     values: [
+      { id: 'nonprofitDetermined', label: 'Nonprofit with an IRS letter, university or government body' },
+      { id: 'nonprofitPending', label: 'Nonprofit with no IRS letter yet' },
       { id: 'forProfit', label: 'For-profit company' },
-      { id: 'nonprofitDetermined', label: 'Nonprofit with an IRS determination letter' },
-      { id: 'nonprofitPending', label: 'Nonprofit, IRS determination pending or not applied for' },
-      { id: 'academicOrGov', label: 'Accredited college or university, or a government body' },
       { id: 'none', label: 'No US legal entity' },
     ],
-    baseRate: { dist: { forProfit: 0.3, nonprofitDetermined: 0.35, nonprofitPending: 0.1, academicOrGov: 0.15, none: 0.1 }, ...judged('No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits and companies are most common and one host in ten has no US entity yet.') },
+    baseRate: { dist: { nonprofitDetermined: 0.5, nonprofitPending: 0.1, forProfit: 0.3, none: 0.1 }, ...judged('No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits, universities and companies are most common and one host in ten has no US entity yet.') },
   },
   {
     id: 'hostResearch', group: 'host', type: 'binary',
-    question: 'Is research a fundamental activity of the host?',
-    detail: 'Fundamental means an important and substantial activity, though it need not be the main one (the H-1B rule\'s wording). Count research, scholarship or R&D that the organisation itself carries out or directs. Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at "research institutions ... or similar types of institutions"; some sponsors require R&D; a cap-exempt H-1B needs a nonprofit or governmental research organisation.',
+    question: 'Does the host itself do research?',
+    detail: 'Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at "research institutions ... or similar types of institutions"; three sponsors require a research-active host; a cap-exempt H-1B needs a nonprofit or governmental research organisation.',
     detailSources: src('h1b-fundamental-activity', 'cfr62.4f', 'state-stem', 'scan-shrm-rd'),
     values: yesNo,
     baseRate: { dist: { yes: 0.6, no: 0.4 }, ...judged('Organisations bringing researchers and fellows mostly do research, but residencies, accelerators and convening organisations often do not.') },
   },
   {
-    id: 'hostStaff', group: 'host', type: 'threshold', unit: 'full-time employees',
-    question: 'How many full-time employees work at the site where participants will be?',
-    detail: 'Count paid full-time employees based at that site. One sponsor says contractors, part-time employees and remote employees do not count; assume the same for volunteers and founders who are not on payroll. Why it matters: Intern and Trainee sponsors set minimums of four to six; hosts under 25 staff or $3 million revenue get a site visit; scholar and specialist sponsors publish no minimum but ask for "resources and staff", and one requires at least one employee on location.',
-    detailSources: src('scan-cv-count', 'aic-host-it', 'scan-cv-it', 'scan-aifs-it', 'cfr62.22g4', 'scan-cenet-staff', 'scan-sg-staff'),
-    exact: { prompt: 'Exact number of full-time employees at the site', integer: true },
-    bands: [
-      { id: 'zero', label: 'None', lo: 0, hi: 1 },
-      { id: '1to4', label: '1 to 4', lo: 1, hi: 5 },
-      { id: '5to24', label: '5 to 24', lo: 5, hi: 25 },
-      { id: '25plus', label: '25 or more', lo: 25, hi: 1000 },
+    id: 'hostStaff', group: 'host', type: 'categorical',
+    question: 'How many full-time employees work at the site?',
+    detail: 'Count paid full-time employees based at the site where participants will be. One sponsor says contractors, part-time employees and remote employees do not count; assume the same for volunteers and founders who are not on payroll. Why it matters: Intern and Trainee sponsors set minimums of four to six. For scholars and specialists, eight of the nine sponsors that state a position set no minimum and one requires an employee on location. Hosts with fewer than 25 employees usually get a site visit, which is an up-front cost and changes no route.',
+    detailSources: src('scan-cv-count', 'aic-host-it', 'scan-cv-it', 'scan-aifs-it', 'cfr62.22g4', 'scan-sg-staff', 'scan-iie-staff'),
+    values: [
+      { id: 'zero', label: 'None' },
+      { id: '1to4', label: '1 to 4' },
+      { id: '5plus', label: '5 or more' },
     ],
-    baseRate: { dist: { zero: 0.15, '1to4': 0.25, '5to24': 0.35, '25plus': 0.25 }, ...judged('No data. Assumes most hosts outside universities are small, and about one in seven has no payroll staff.') },
+    baseRate: { dist: { zero: 0.15, '1to4': 0.25, '5plus': 0.6 }, ...judged('No data. Assumes most hosts outside universities are small, and about one in seven has no payroll staff.') },
   },
   {
     id: 'hostYears', group: 'host', type: 'threshold', unit: 'years',
-    question: 'How many years has the host been operating in the US?',
+    question: 'How long has the host operated in the US?',
     detail: 'Count from when the organisation began operating in the US, not from incorporation alone. Why it matters: Intern and Trainee sponsors ask for one or two years; one arts sponsor asks two years for scholars; another asks six months; others weigh "host organization history".',
     detailSources: src('aic-host-it', 'scan-cv-it', 'scan-iaa-host', 'scan-gravity-host', 'scan-intrax-assess'),
     exact: { prompt: 'Exact years operating (decimals allowed)', integer: false },
     bands: [
-      { id: 'under1', label: 'Less than 1 year', lo: 0, hi: 1 },
+      { id: 'under1', label: 'Under 1 year', lo: 0, hi: 1 },
       { id: '1to2', label: '1 to 2 years', lo: 1, hi: 2 },
       { id: '2plus', label: '2 years or more', lo: 2, hi: 50 },
     ],
@@ -196,43 +217,42 @@ const premises = [
   },
   {
     id: 'hostWorkplace', group: 'host', type: 'categorical',
-    question: 'What kind of site will participants work at?',
-    detail: 'The site is where the programme takes place and is the address a J-1 sponsor lists on the DS-2019 form and may visit. Why it matters: every J-1 category ties the visitor to a listed site; sponsors ask for a physical US location and several exclude home offices or residential sites. No sponsor publishes whether a house where participants live and work is acceptable. Visitor and work-visa routes do not depend on the site.',
-    detailSources: src('cfr62.26h', 'cfr62.20f', 'scan-cv-host', 'scan-ciee-homeoffice', 'scan-sg-homeoffice', 'scan-gravity-host', 'scan-aifs-residential'),
+    question: 'Where will participants spend their programme time?',
+    detail: 'The site is the address a J-1 sponsor lists on the DS-2019 form and may visit. Choose the last answer if the host has no US site, or if participants would take part remotely for more than 40% of programme time. Why it matters: every J-1 category ties the visitor to a listed site, State accepts at most 40% remote participation, sponsors ask for a physical US location, and several exclude home offices. No sponsor publishes whether a house where participants live and work is acceptable. Visitor and work-visa routes do not depend on the site.',
+    detailSources: src('cfr62.26h', 'cfr62.20f', 'gd2023-01', 'scan-cv-host', 'scan-ciee-homeoffice', 'scan-sg-homeoffice', 'scan-gravity-host', 'scan-aifs-residential', 'scan-irex-hosts'),
     values: [
-      { id: 'dedicated', label: 'Office, lab, campus or studio the host controls and uses for work' },
-      { id: 'shared', label: 'Co-working space or space inside another organisation' },
-      { id: 'residential', label: 'A house or residential building where participants also live' },
-      { id: 'none', label: 'No US site: participants work from their own homes or remotely' },
+      { id: 'dedicated', label: 'At a workplace the host controls: office, lab, campus or studio' },
+      { id: 'shared', label: 'At a co-working space or inside another organisation' },
+      { id: 'residential', label: 'At a house or residential building where participants also live' },
+      { id: 'remote', label: 'Mostly away from any host site: remote more than 40% of the time' },
     ],
-    baseRate: { dist: { dedicated: 0.6, shared: 0.2, residential: 0.1, none: 0.1 }, ...judged('No data. Assumes most hosts have their own premises and residential programmes are a small minority.') },
+    baseRate: { dist: { dedicated: 0.55, shared: 0.18, residential: 0.1, remote: 0.17 }, ...judged('No data. Assumes most hosts have their own premises, residential programmes are a small minority, and about one programme in six has no US site or is mostly remote.') },
   },
   {
     id: 'hostSupervisor', group: 'host', type: 'binary',
-    question: 'Will a named person at the host supervise each participant on site?',
+    question: 'Will a named person at the site supervise each participant?',
     detail: 'A person qualified in the participant\'s field, based at the site, who meets the participant regularly, signs evaluations and answers to the sponsor. An employee clearly counts. Whether an unpaid founder or a senior fellow counts is each sponsor\'s call; answer yes if that person is reliably on site. Why it matters: the regulation requires continuous on-site supervision for Interns and Trainees, and scholar and specialist sponsors ask for a supervisor at the site.',
     detailSources: src('cfr62.22f-supervision', 'scan-cv-supervisor', 'scan-ciee-supervision', 'scan-irex-supervise', 'cfr62.9staff'),
     values: yesNo,
     baseRate: { dist: { yes: 0.85, no: 0.15 }, ...judged('Most hosts can name someone; the exceptions are peer-run residencies with nobody senior on site.') },
   },
   {
-    id: 'hostPay', group: 'host', type: 'threshold', unit: 'USD per year',
-    question: 'How much will the host pay each participant in cash, per year?',
-    detail: 'Count salary or stipend, annualised. Leave out reimbursement of actual travel, lodging and meal costs, and money from anyone else (home employer, fellowship, grant). Why it matters: a visitor may receive only expenses from a US source. Work visas need a salary: professional-level pay for TN, and at least the prevailing wage for H-1B, E-3 and H-1B1, which is about $100,000 a year for an entry-level computer research scientist in San Francisco and lower in cheaper areas and occupations.',
+    id: 'hostPay', group: 'host', type: 'categorical',
+    question: 'How much will the host pay each participant?',
+    detail: 'Count salary or stipend in cash, as a yearly rate. Leave out reimbursement of actual travel, lodging and meal costs, and money from anyone else (home employer, fellowship, grant). Why it matters: a visitor may receive only expenses from a US source. Work visas need a salary: professional-level pay for TN, and at least the prevailing wage for H-1B, E-3 and H-1B1, which is about $100,000 a year for an entry-level computer research scientist in San Francisco and lower in cheaper areas and occupations.',
     detailSources: src('V32', 'V27', 'tn-10', 'h1b-lca-wage', 'lca-02', 'lca-04'),
-    exact: { prompt: 'Exact annual pay per participant, in dollars', integer: true },
-    bands: [
-      { id: 'zero', label: 'Nothing (expenses at most)', lo: 0, hi: 1 },
-      { id: 'under60k', label: 'A stipend or salary under $60,000', lo: 1, hi: 60000 },
-      { id: '60to100k', label: '$60,000 to $99,999', lo: 60000, hi: 100000 },
-      { id: '100kplus', label: '$100,000 or more', lo: 100000, hi: 300000 },
+    values: [
+      { id: 'zero', label: 'Nothing, or expenses only' },
+      { id: 'under60k', label: 'Under $60,000 a year' },
+      { id: '60to100k', label: '$60,000 to $99,999 a year' },
+      { id: '100kplus', label: '$100,000 a year or more' },
     ],
     baseRate: { dist: { zero: 0.35, under60k: 0.3, '60to100k': 0.2, '100kplus': 0.15 }, ...judged('No data. Assumes about a third of programmes pay nothing, a third pay a stipend below a professional salary and a third pay a salary.') },
   },
   {
     id: 'feeBudget', group: 'host', type: 'threshold', unit: 'USD per participant',
-    question: 'What is the most that can be spent per participant on visa, sponsor, legal and insurance fees?',
-    detail: 'Count fees for one stay, whoever pays them: host, participant or funder. Leave out wages, living costs and one-off host costs such as a site visit. For a six-month stay the fees are about $41 on the Visa Waiver Program, $435 on a B visa, $2,300 to $4,100 through a J-1 sponsor and $6,300 or more for an O-1A with a lawyer.',
+    question: 'What is the most that can be spent on fees per participant?',
+    detail: 'Count visa, sponsor, legal and insurance fees for one stay, whoever pays them: host, participant or funder. Leave out wages, living costs and one-off host costs such as a site visit. For a six-month stay the fees are about $41 on the Visa Waiver Program, $435 on a B visa, $2,300 to $4,100 through a J-1 sponsor and $6,300 or more for an O-1A with a lawyer.',
     detailSources: src('esta-fee-fy2027', 'V39', 'vif-statute', 'cv-fees', 'shrm-fees', 'o1-attorney-fees'),
     exact: { prompt: 'Exact cap per participant, in dollars', integer: true },
     bands: [
@@ -247,58 +267,69 @@ const premises = [
 
   // ---- participants
   {
-    id: 'nationality', group: 'participants', type: 'multi',
-    question: 'Will participants come from these groups of countries?',
-    detail: 'Give a percentage for each group. The groups are the country lists that change which routes are open. A person can fall in more than one (Australia is both a Visa Waiver and an E-3 country), and people from countries on no list, such as China, India or Brazil, fall in none, so the percentages need not add to 100. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days\' notice.',
+    // A mix: the groups are a partition of all countries, and the answer is the set of groups expected.
+    // The engine turns it into one share per part (see MODEL.md, "Participant mix").
+    id: 'nationality', group: 'participants', type: 'mix',
+    question: 'Which of these groups of countries do you expect participants from?',
+    detail: 'Tick every group you expect at least one participant from. The groups are the country lists that open or close routes, and every country is in exactly one of them. A group left unticked counts as nobody. The ticked groups share the participants in proportion to how common each is among visiting researchers; say "a few", "about half" or "most" for a group to set its share yourself. The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days\' notice.',
     detailSources: src('ban-full-list', 'ban-partial-list', 'ban-partial-classes', 'V42', 'V07'),
     parts: [
+      { id: 'vwp', label: 'Citizens of Visa Waiver countries' },
+      { id: 'tn', label: 'Citizens of Canada or Mexico' },
+      { id: 'e3', label: 'Citizens of Australia' },
+      { id: 'h1b1', label: 'Citizens of Chile or Singapore' },
+      { id: 'bondOnly', label: 'Citizens of B-visa bond countries' },
+      { id: 'banPartial', label: 'Citizens of partial travel-ban countries' },
+      { id: 'banFull', label: 'Citizens of full travel-ban countries' },
+    ],
+    groups: [
       {
-        id: 'banFull', label: 'Full travel-ban countries',
-        detail: 'Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.',
-        detailSources: src('ban-full-list', 'ban-valid-visa-exempt'),
-        baseRate: { mean: 0.02, ...judged('Iran is the only large sender of researchers on the list; the rest send few.') },
-      },
-      {
-        id: 'banPartial', label: 'Partial travel-ban countries',
-        detail: 'Angola, Antigua and Barbuda, Benin, Burundi, Cote d\'Ivoire, Cuba, Dominica, Gabon, The Gambia, Malawi, Mauritania, Nigeria, Senegal, Tanzania, Togo, Tonga, Venezuela, Zambia, Zimbabwe. B and J visas (and F, M) are suspended for them; O, H, E and TN are not. Leave out Turkmenistan, which is suspended for immigrant visas only.',
-        detailSources: src('ban-partial-list', 'ban-partial-classes', 'ban-turkmenistan'),
-        baseRate: { mean: 0.03, ...judged('Nigeria is the main sender of researchers on the list.') },
-      },
-      {
-        id: 'bondOnly', label: 'B-visa bond countries that are on neither ban list',
-        detail: 'State lists 50 countries whose citizens must post a refundable $10,000 to $20,000 bond for a B visa, $15,000 by default; examples are Bangladesh, Nepal, Ethiopia and Uganda. Leave out countries already counted under the ban lists (such as Nigeria, Venezuela and Tanzania). India, China, Brazil, Mexico, Colombia, the Philippines, Kenya and Pakistan are not on the list.',
-        detailSources: src('V42', 'V43', 'V44', 'V53'),
-        baseRate: { mean: 0.04, ...judged('The list is mostly low-volume senders of researchers.') },
-      },
-      {
-        id: 'vwp', label: 'Visa Waiver Program countries',
-        detail: 'The 42 countries whose citizens can visit for up to 90 days without a visa: most of Europe, the UK, Australia, New Zealand, Japan, South Korea, Taiwan, Singapore, Chile, Israel and Qatar. Leave out dual nationals of Cuba, Iran, Iraq, North Korea, Sudan or Syria and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011 (Cuba since 2021); they need a visa.',
+        id: 'vwpOther', label: 'Visa Waiver countries', examples: 'most of Europe, the UK, Japan, South Korea, Israel', parts: ['vwp'], effect: 'opens',
+        detail: 'The 42 countries whose citizens can visit for up to 90 days without a visa, except Australia, Chile and Singapore, which have their own rows: most of Europe, the UK, New Zealand, Japan, South Korea, Taiwan, Israel and Qatar. Leave out dual nationals of Cuba, Iran, Iraq, North Korea, Sudan or Syria and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011 (Cuba since 2021); they need a visa.',
         detailSources: src('V07', 'V12', 'V13'),
-        baseRate: { mean: 0.4, ...judged('China and India, which are not Visa Waiver countries, supply about 39% of the 116,540 international scholars at US universities; South Korea, Germany, Japan, France, Italy, the UK and Spain make up much of the rest.', 'data-open-doors-origin') },
+        weight: { value: 0.37, ...judged('China and India, which are not Visa Waiver countries, supply about 39% of the 116,540 international scholars at US universities; South Korea, Germany, Japan, France, Italy, the UK and Spain make up much of the rest.', 'data-open-doors-origin') },
       },
       {
-        id: 'tn', label: 'Canada or Mexico',
+        id: 'e3', label: 'Australia', parts: ['vwp', 'e3'], effect: 'opens',
+        detail: 'Australian citizens can take the E-3 visa for a paid specialty-occupation job, and can visit on the Visa Waiver Program.',
+        detailSources: src('e3-01', 'V07'),
+        weight: { value: 0.02, ...judged('Australia is a small sender of researchers by headcount.') },
+      },
+      {
+        id: 'h1b1', label: 'Chile or Singapore', parts: ['vwp', 'h1b1'], effect: 'opens',
+        detail: 'Citizens of Chile and Singapore can take the H-1B1 visa for a paid specialty-occupation job, and can visit on the Visa Waiver Program.',
+        detailSources: src('h1b1-01', 'V07'),
+        weight: { value: 0.01, ...judged('Chile and Singapore are small senders of researchers.') },
+      },
+      {
+        id: 'tn', label: 'Canada or Mexico', parts: ['tn'], effect: 'opens',
         detail: 'Citizens of Canada and Mexico can take TN status for a paid professional job. Canadians apply at the border with no visa; Mexicans need a visa.',
         detailSources: src('tn-13', 'tn-14'),
-        baseRate: { mean: 0.06, ...judged('Canada and Mexico are mid-sized senders of researchers.') },
+        weight: { value: 0.06, ...judged('Canada and Mexico are mid-sized senders of researchers.') },
       },
       {
-        id: 'e3', label: 'Australia',
-        detail: 'Australian citizens can take the E-3 visa for a paid specialty-occupation job.',
-        detailSources: src('e3-01'),
-        baseRate: { mean: 0.02, ...judged('Australia is a small sender of researchers by headcount.') },
+        id: 'other', label: 'Anywhere else', examples: 'China, India, Brazil, Turkey and every country on no list', parts: [], effect: 'none',
+        detail: 'Every country on none of the other lists, including China, India, Brazil, Colombia, the Philippines, Kenya and Pakistan. Their citizens need a visa for every route and face no ban or bond.',
+        detailSources: src('V07', 'V53'),
+        weight: { value: 0.45, ...judged('What is left after the other groups. China and India alone supply about 39% of international scholars at US universities.', 'data-open-doors-origin') },
       },
       {
-        id: 'h1b1', label: 'Chile or Singapore',
-        detail: 'Citizens of Chile and Singapore can take the H-1B1 visa for a paid specialty-occupation job.',
-        detailSources: src('h1b1-01'),
-        baseRate: { mean: 0.01, ...judged('Chile and Singapore are small senders of researchers.') },
+        id: 'bondOnly', label: 'B-visa bond countries', examples: 'such as Bangladesh, Nepal, Ethiopia, Uganda', parts: ['bondOnly'], effect: 'limits',
+        detail: 'State lists 50 countries whose citizens must post a refundable $10,000 to $20,000 bond for a B visa, $15,000 by default. Countries that are also on a travel-ban list (such as Nigeria, Venezuela and Tanzania) belong to the ban rows.',
+        detailSources: src('V42', 'V43', 'V44', 'V53'),
+        weight: { value: 0.04, ...judged('The list is mostly low-volume senders of researchers.') },
       },
       {
-        id: 'skillsList', label: 'Countries whose Exchange Visitor Skills List covers the participant\'s field',
-        detail: 'A J-1 visitor whose country lists their field on the 2024 Skills List owes two years at home before an H, L or immigrant visa (INA 212(e)), unless waived. The 2024 list covers 44 countries and dropped China, India, Brazil and South Korea. Count a person only if their own field is listed for their country.',
-        detailSources: src('usc1182e', 'skills2024', 'fragomen-skills', 'data-skills-list-size'),
-        baseRate: { mean: 0.1, ...judged('The largest senders were removed in 2024; what remains is mostly lower-volume countries.') },
+        id: 'banPartial', label: 'Partial travel-ban countries', examples: 'such as Nigeria, Venezuela, Cuba, Tanzania', parts: ['banPartial'], effect: 'limits',
+        detail: 'Angola, Antigua and Barbuda, Benin, Burundi, Cote d\'Ivoire, Cuba, Dominica, Gabon, The Gambia, Malawi, Mauritania, Nigeria, Senegal, Tanzania, Togo, Tonga, Venezuela, Zambia, Zimbabwe. B and J visas (and F, M) are suspended for them; O, H, E and TN are not. Turkmenistan is suspended for immigrant visas only and belongs to "anywhere else".',
+        detailSources: src('ban-partial-list', 'ban-partial-classes', 'ban-turkmenistan'),
+        weight: { value: 0.03, ...judged('Nigeria is the main sender of researchers on the list.') },
+      },
+      {
+        id: 'banFull', label: 'Full travel-ban countries', examples: 'such as Iran, Syria, Afghanistan, Sudan', parts: ['banFull'], effect: 'limits',
+        detail: 'Afghanistan, Burkina Faso, Burma, Chad, Equatorial Guinea, Eritrea, Haiti, Iran, Laos, Libya, Mali, Niger, Republic of the Congo, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Yemen, and holders of Palestinian Authority travel documents. Proclamation 10998 suspends every visa class for them. People who held a valid visa on 1 January 2026 are exempt.',
+        detailSources: src('ban-full-list', 'ban-valid-visa-exempt'),
+        weight: { value: 0.02, ...judged('Iran is the only large sender of researchers on the list; the rest send few.') },
       },
     ],
   },
@@ -310,46 +341,39 @@ const premises = [
     baseRate: { mean: 0.9, ...judged('Researchers and fellows nearly all hold a degree; the exceptions are self-taught practitioners and current undergraduates.') },
   },
   {
-    id: 'earlyCareer', group: 'participants', type: 'fraction',
-    question: 'How many participants are enrolled in a degree programme outside the US, or graduated from one in the last 12 months?',
-    detail: 'This is the eligibility test for the J-1 Intern category. People with a degree and a year of related work abroad (or five years of work) qualify as Trainees instead; the model treats degree holders as Trainee-eligible.',
-    detailSources: src('cfr62.22d3', 'cfr62.22d2'),
-    baseRate: { mean: 0.2, ...judged('Fellowships skew to people past their studies; a fifth being students or new graduates is a mid estimate.') },
-  },
-  {
     id: 'priorJ', group: 'participants', type: 'fraction',
-    question: 'How many participants were in the US in J status in the last 12 months, or finished a J-1 Research Scholar or Professor programme in the last 24 months?',
-    detail: 'These are the two bars on starting as a J-1 Research Scholar. The 12-month bar does not count J stays of under six months or stays as a Short-term Scholar. Such people can still come as Specialists or Short-term Scholars.',
+    question: 'How many participants were recently in the US on a J visa?',
+    detail: 'Count people who were in the US in J status in the last 12 months, or who finished a J-1 Research Scholar or Professor programme in the last 24 months. J stays of under six months and stays as a Short-term Scholar do not count toward the 12-month bar. Why it matters: these people cannot start as J-1 Research Scholars; they can still come as Specialists or Short-term Scholars.',
     detailSources: src('cfr62.20d', 'cfr62.20i2'),
     baseRate: { mean: 0.05, ...judged('Recent J-1 stays are uncommon among people applying from abroad.') },
   },
   {
-    id: 'govFunded', group: 'participants', type: 'fraction',
-    question: 'How many participants will be funded, even in part, by the US government or their home government?',
-    detail: 'Direct or indirect government funding of a J-1 stay triggers the two-year home-residency rule (INA 212(e)). It matters only for J-1 routes and mostly for people who want to stay in the US afterwards.',
-    detailSources: src('usc1182e'),
-    baseRate: { mean: 0.1, ...judged('Most visitors to non-university hosts are funded privately; some hold government scholarships.') },
+    id: 'homeRule', group: 'participants', type: 'fraction',
+    question: 'How many participants would owe two years at home after a J-1 stay?',
+    detail: 'A J-1 visitor owes two years in their home country before an H, L or immigrant visa (INA 212(e)) in two cases: the stay is funded, even in part, by the US government or their home government; or their country lists their field on the Exchange Visitor Skills List. The 2024 list covers 44 countries and dropped China, India, Brazil and South Korea. Why it matters: it lowers what a J-1 route is worth to participants who intend to stay in the US. Waivers by no-objection statement are routine.',
+    detailSources: src('usc1182e', 'skills2024', 'fragomen-skills', 'data-skills-list-size', 'data-212e-waivers'),
+    baseRate: { mean: 0.2, ...judged('No data for non-university hosts. Assumes about one participant in ten holds government funding and about one in ten is from a country whose Skills List covers their field.') },
   },
   {
     id: 'stayIntent', group: 'participants', type: 'fraction',
-    question: 'How many participants intend to stay in the US long term after the programme?',
-    detail: 'Count people who plan to move to another US work visa or a green card. Every route except O-1A and H-1B requires convincing an officer that the person will leave, so these people are refused more often. For J-1 they are also the ones the two-year home-residency rule would hurt.',
+    question: 'How many participants intend to stay in the US after the programme?',
+    detail: 'Count people who plan to move to another US work visa or a green card. Why it matters: every route except O-1A and H-1B requires convincing an officer that the person will leave, so these people are refused more often. For J-1 they are also the ones the two-year home rule would hurt.',
     detailSources: src('tsg-214b', 'usc1101j', 'o1-dual-intent', 'h1b-dual-intent', 'usc1182e'),
     baseRate: { mean: 0.3, ...judged('A substantial minority of visiting researchers hope to stay; no data for non-university hosts.') },
   },
   {
     id: 'extraordinary', group: 'participants', type: 'fraction',
-    question: 'How many participants could document extraordinary ability to the O-1A standard?',
+    question: 'How many participants could meet the O-1A extraordinary-ability standard?',
     detail: 'The standard is a major international award, or evidence for at least three of eight criteria: lesser national or international awards, membership of associations that require outstanding achievement, published material about the person, judging the work of others, original contributions of major significance, scholarly articles, a critical role at a distinguished organisation, and a high salary. USCIS then weighs the evidence as a whole.',
     detailSources: src('o1-standard', 'o1-three-of-eight', 'o1-final-merits'),
     baseRate: { mean: 0.1, ...judged('Few early- and mid-career researchers meet three criteria with documents in hand.') },
   },
   {
-    id: 'outsideFunding', group: 'participants', type: 'fraction',
-    question: 'How many participants will have funding from a source other than the host and their own or family money?',
-    detail: 'Count a salary from a home employer, a fellowship, grant or scholarship, or government funding, at any amount the participant can document. Why it matters: every J-1 sponsor checks that the visitor has funds for the stay, and some refuse visitors funded only by themselves. The question matters only when the host pays nothing; participants the host pays are funded by the host.',
+    id: 'selfFunded', group: 'participants', type: 'fraction',
+    question: 'How many participants would live only on their own or family money?',
+    detail: 'Count participants with no pay from the host and no salary from a home employer, fellowship, grant, scholarship or government funding. A participant the host pays is not counted. Why it matters: every J-1 sponsor checks that the visitor has funds for the stay, and some refuse visitors funded only by themselves. The model uses this answer only when the host pays nothing.',
     detailSources: src('cfr62.10funds', 'iie-selffund', 'cenet-funds'),
-    baseRate: { mean: 0.5, ...judged('No data. Assumes half of the participants in unpaid programmes bring a grant, fellowship or employer salary and half pay their own way.') },
+    baseRate: { mean: 0.5, ...judged('No data. Assumes half of the participants in unpaid programmes pay their own way and half bring a grant, fellowship or employer salary.') },
   },
 
   // ---- programme
@@ -363,7 +387,7 @@ const premises = [
       { id: 'upTo3', label: 'Up to 3 months', lo: 0.75, hi: 3.5 },
       { id: '4to6', label: '4 to 6 months', lo: 3.5, hi: 6.5 },
       { id: '7to12', label: '7 to 12 months', lo: 6.5, hi: 12.5 },
-      { id: 'over12', label: 'More than 12 months', lo: 12.5, hi: 24 },
+      { id: 'over12', label: 'Over 12 months', lo: 12.5, hi: 24 },
     ],
     baseRate: { dist: { upTo3: 0.15, '4to6': 0.4, '7to12': 0.35, over12: 0.1 }, ...judged('The tool is built for stays of roughly 3 to 12 months; 35% of university scholar appointments are under a year.', 'data-open-doors-length') },
   },
@@ -373,8 +397,8 @@ const premises = [
     detail: 'Work means services that benefit the host, whether paid in money or in kind, such as a free or cheaper room, or board. Unpaid help counts when something is given in return or when it replaces work the host would otherwise pay for. Why it matters: visitors may do no work at all, and help in exchange for room and board counts. J-1 visitors may be compensated only for activities that are part of their approved programme. Work visas are the opposite: they exist only for a job with the host.',
     detailSources: src('V28', 'V54', 'V60', 'cfr62.16', 'read-househelp-j', 'tn-07'),
     values: [
-      { id: 'none', label: 'No: they pursue their own activity and anything the host provides is unconditional' },
-      { id: 'field', label: 'Yes, only skilled work in their field that is the purpose of the stay' },
+      { id: 'none', label: 'No: they pursue their own activity' },
+      { id: 'field', label: 'Yes, but only skilled work in their field' },
       { id: 'general', label: 'Yes, including general help: operations, events, admin or chores' },
     ],
     baseRate: { dist: { none: 0.4, field: 0.35, general: 0.25 }, ...judged('No data. Assumes fellowships and residencies split between self-directed stays and stays that contribute to the host, with a quarter asking for general help.') },
@@ -386,36 +410,24 @@ const premises = [
     detailSources: src('cfr62.4f', 'cfr62.4b', 'cfr62.26d', 'cfr62.22b-purpose', 'V26'),
     values: [
       { id: 'research', label: 'Research or writing on a defined project' },
-      { id: 'expertise', label: 'Sharing expertise: lecturing, consulting, demonstrating, collaborating with the host\'s people' },
-      { id: 'training', label: 'A training or internship plan the host designs and supervises' },
-      { id: 'otherWork', label: 'Other professional work that is neither research nor training' },
+      { id: 'expertise', label: 'Share expertise: lecture, advise, demonstrate, collaborate' },
+      { id: 'training', label: 'Follow a training or internship plan the host runs' },
+      { id: 'otherWork', label: 'Other professional work' },
     ],
     baseRate: { dist: { research: 0.5, expertise: 0.2, training: 0.15, otherWork: 0.15 }, ...judged('75% of scholars at US universities mainly do research; hosts outside universities are more mixed.', 'data-open-doors') },
   },
   {
     id: 'field', group: 'programme', type: 'categorical',
-    question: 'What field will the activity be in?',
+    question: 'What field is the programme in?',
     detail: 'Why it matters: State invites any organisation to host STEM research; one sponsor takes only arts and culture hosts; TN covers a fixed list of professions, mostly scientific and technical; O-1A covers sciences, education, business and athletics but not the arts.',
     detailSources: src('state-stem', 'scan-iaa-dedicated', 'tn-02', 'o1-standard'),
     values: [
-      { id: 'stem', label: 'Science, technology, engineering or mathematics (including AI)' },
+      { id: 'stem', label: 'Science, technology, engineering or mathematics, including AI' },
       { id: 'social', label: 'Social sciences, policy, law or humanities' },
       { id: 'arts', label: 'Arts, culture or design' },
       { id: 'business', label: 'Business, management or finance' },
     ],
     baseRate: { dist: { stem: 0.5, social: 0.3, arts: 0.1, business: 0.1 }, ...judged('78% of scholars at US universities are in STEM; hosts outside universities include more policy, arts and business programmes.', 'data-open-doors') },
-  },
-  {
-    id: 'inPerson', group: 'programme', type: 'threshold', unit: 'percent of programme time',
-    question: 'What share of programme time will participants spend at the host\'s site?',
-    detail: 'State treats a J-1 programme as compliant only if the visitor takes part remotely no more than 40% of the time, and sponsors ask for at least three days a week on site. Visitor and work-visa routes have no such rule.',
-    detailSources: src('gd2023-01', 'scan-irex-hosts'),
-    exact: { prompt: 'Exact percentage of time on site', integer: true },
-    bands: [
-      { id: 'under60', label: 'Less than 60%', lo: 0, hi: 60 },
-      { id: '60plus', label: '60% or more', lo: 60, hi: 101 },
-    ],
-    baseRate: { dist: { under60: 0.1, '60plus': 0.9 }, ...judged('Programmes that bring people to the US are mostly in person.') },
   },
 ];
 
@@ -443,7 +455,7 @@ const allow = (id, premise, overrides, quoteFrom, reason, extra = {}) => ({
 // Each term is named in the interface by the label of its id (the part after the last dot).
 const TERM_LABELS = {
   vwp: 'Visa Waiver citizens only', citizens: 'Eligible citizens only', extraordinary: 'Extraordinary ability only',
-  eligible: 'Intern or Trainee eligible only', issuance: 'Visas issued', ban: 'Travel-ban citizens', bond: 'Bond-country citizens',
+  eligible: 'Not eligible as Intern or Trainee', issuance: 'Visas issued', ban: 'Travel-ban citizens', bond: 'Bond-country citizens',
   intent: 'People who intend to stay', '212e': 'Two-year home rule', selfFunded: 'Self-funded participants',
   priorJ: 'Recent J-1 stay', degree: 'No degree', specialist: 'Specialist experience',
 };
@@ -472,16 +484,14 @@ const ruleSets = {
     rules: [
       hard('j.entity', 'hostForm', ['none'], 'sponsor', 'scan-ciee-ein', ['scan-ciee-ein', 'cfr62.22ein'],
         'A host with no US legal entity has no EIN and cannot sign a sponsor\'s host agreement. The regulation states the EIN check only for Intern and Trainee hosts; sponsors apply it to all.'),
-      hard('j.site.none', 'hostWorkplace', ['none'], 'law', 'cfr62.26h', ['cfr62.26h', 'cfr62.20f', 'scan-cv-host'],
-        'The visitor must take part at a site listed on the DS-2019; a host with no US site has none to list.'),
-      hard('j.remote', 'inPerson', { lt: 60 }, 'guidance', 'gd2023-01', ['gd2023-01'],
-        'State accepts at most 40% remote participation.'),
+      hard('j.site.remote', 'hostWorkplace', ['remote'], 'guidance', 'gd2023-01', ['gd2023-01', 'cfr62.26h', 'cfr62.20f', 'scan-cv-host'],
+        'The visitor must take part at a site listed on the DS-2019, and State accepts at most 40% remote participation. A programme with no US site, or mostly remote, meets neither.'),
       soft('j.site', 'hostWorkplace', { residential: 0.5, shared: 0.9 },
-        'Sponsors ask for a physical workplace and several exclude home offices; none says whether a house where participants live and work is acceptable, so it is an even bet. Shared space is a small doubt.',
-        ['scan-cv-host', 'scan-ciee-homeoffice', 'scan-sg-homeoffice']),
-      soft('j.staff', 'hostStaff', { zero: 0.5, '1to4': 0.85 },
-        'No headcount rule exists for these categories, but sponsors ask for resources and staff to support the visitor and visit hosts under 25 staff. With no employees the request rests on volunteers.',
-        ['scan-cenet-staff', 'third-party-agreements-scope', 'aic-sitevisit']),
+        'Three of the thirteen sponsors with their own routes exclude home offices for these categories and carry their own rule; none of the others says whether a house where participants live and work is acceptable, so it is an even bet. Shared space is a small doubt.',
+        ['scan-cv-host', 'scan-ciee-homeoffice', 'scan-sg-homeoffice', 'scan-gravity-host']),
+      soft('j.staff', 'hostStaff', { zero: 0.7 },
+        'Nine of the thirteen sponsors with their own routes state a position on staff for scholar and specialist hosts: eight set no minimum and one requires an employee on location (it carries its own rule). All of them vet the host\'s resources and most visit hosts under 25 staff, so a host with no employees still has to show who supports the visitor. 0.7 sits between "no rule" and the one-in-nine that refuses outright plus a discretionary refusal. One to four employees is no handicap: the site visit is an up-front cost.',
+        ['scan-iie-staff', 'scan-irex-staff', 'scan-shrm-staff', 'scan-ciee-staff', 'scan-iaa-staff', 'scan-pa-staff', 'scan-intrax-staff', 'scan-cv-staff', 'scan-sg-staff', 'aic-sitevisit']),
       soft('j.years', 'hostYears', { under1: 0.8 },
         'Scholar and specialist sponsors state no minimum age for the host, but a new organisation has less to show in vetting.',
         ['scan-intrax-assess']),
@@ -496,10 +506,10 @@ const ruleSets = {
       banBoth,
       term('issuance', { scale: 0.89 }, 'guidance', ['niv-fy2024-j1'], 'State refused 11% of J-1 visa applications in FY2024 (all categories and nationalities).'),
       intent,
-      term('212e', { lose: [lose(['stayIntent', 'govFunded'], 0.5), lose(['stayIntent', nat('skillsList')], 0.5)] }, J, ['usc1182e', 'skills2024', 'data-212e-waivers'],
+      term('212e', { lose: [lose(['stayIntent', 'homeRule'], 0.5)] }, J, ['usc1182e', 'skills2024', 'data-212e-waivers'],
         'People who want to stay and would owe two years at home (government funding or a Skills List field) lose half the value of a J-1 stay. Half, because waivers by no-objection statement are routine.'),
-      term('selfFunded', { lose: [lose('outsideFunding', 0.2, true)] }, J, ['iie-selffund', 'cenet-funds', 'cfr62.10funds'],
-        'When the host pays nothing, participants without outside funding live on personal money. Among sponsors that state a position, about one in five refuses such visitors.', { given: HOST_PAYS_NOTHING }),
+      term('selfFunded', { lose: [lose('selfFunded', 0.2)] }, J, ['iie-selffund', 'cenet-funds', 'scan-irex-funding', 'scan-intrax-funding', 'scan-iaa-unpaid', 'cfr62.10funds'],
+        'When the host pays nothing, participants without outside funding live on personal money. Five of the thirteen sponsors with their own routes state a position: four accept such visitors if they show funds and one refuses them, so one in five.', { given: HOST_PAYS_NOTHING }),
     ],
   },
 };
@@ -509,7 +519,7 @@ const ruleSets = {
 const visitorRules = (p, workQuote, workSources) => [
   hard(`${p}.work`, 'workForHost', ['field', 'general'], 'guidance', workQuote, workSources,
     'Visitors may not work for the host. Help given in exchange for room or board counts as work.'),
-  hard(`${p}.pay`, 'hostPay', { gte: 1 }, 'guidance', 'V32', ['V32', 'V27'],
+  hard(`${p}.pay`, 'hostPay', ['under60k', '60to100k', '100kplus'], 'guidance', 'V32', ['V32', 'V27'],
     'A US source may give a visitor only an allowance or reimbursement for expenses. A stipend or salary is pay for employment. The narrow academic honorarium exception is not modelled.'),
   soft(`${p}.activity`, 'activity', { expertise: 0.8, training: 0.4, otherWork: 0.3 },
     'Independent research and conferences are listed visitor activities. Lecturing and consulting fit if unpaid. Hands-on training and other professional work are close to employment.',
@@ -547,8 +557,9 @@ const categories = {
     rules: [
       soft('rs.activity', 'activity', { expertise: 0.7, training: 0.3, otherWork: 0.3 },
         'The category is for research, or observing and consulting in connection with a research project.', ['cfr62.4f']),
-      soft('rs.host', 'hostResearch', { no: 0.5 },
-        'Hosts are research institutions or similar. State says a host needs no research division for STEM research, so a non-research host is an even bet.', ['cfr62.4f', 'state-stem']),
+      soft('rs.host', 'hostResearch', { no: 0.7 },
+        'The rule places Research Scholars at research institutions "or similar types of institutions", and State says a host needs no research division for STEM research. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits); the three that require a research-active host carry their own rule. The doubt left is whether the project itself reads as research.',
+        ['cfr62.4f', 'state-stem', 'scan-iie-hosts', 'scan-cenet-types', 'scan-ciee-types', 'scan-intrax-types', 'scan-sg-types']),
     ],
     participants: [
       term('priorJ', { lose: [lose('priorJ', 1)] }, 'law', ['cfr62.20d', 'cfr62.20i2'], 'People inside the 12-month or 24-month bar cannot start as Research Scholars.'),
@@ -562,8 +573,8 @@ const categories = {
     rules: [
       soft('sts.activity', 'activity', { research: 0.6, training: 0.5, otherWork: 0.3 },
         'The category is for short visits to lecture, observe, consult, train or demonstrate skills; a months-long solo project stretches it.', ['cfr62.4b', 'cfr62.21a']),
-      soft('sts.host', 'hostResearch', { no: 0.6 },
-        'Short-term Scholars are professors and researchers visiting institutions; a host that does no research is a weaker fit.', ['cfr62.4b']),
+      soft('sts.host', 'hostResearch', { no: 0.75 },
+        'Short-term Scholars are professors and researchers visiting institutions to lecture, observe or consult, which a host can receive without doing research itself. Most sponsors name non-research hosts; the ones that require research carry their own rule.', ['cfr62.4b', 'scan-iie-hosts', 'scan-ciee-types']),
     ],
     participants: [
       term('degree', { lose: [lose('degree', 0.7, true)] }, J, ['cv-rs', 'scan-iie-degree'], 'The rule asks for a professor, researcher or person with similar education or accomplishments; most sponsors ask for a bachelor\'s.'),
@@ -588,13 +599,13 @@ const categories = {
     rules: [
       hard('it.entity', 'hostForm', ['none'], 'law', 'cfr62.22ein', ['cfr62.22ein'], 'The sponsor must record the host\'s EIN.'),
       hard('it.staff0', 'hostStaff', ['zero'], 'law', 'cfr62.22f-resources', ['cfr62.22f-resources', 'cfr62.22f-supervision'], 'The host must have trained personnel to deliver the training; a host with no staff has none.'),
-      soft('it.staff', 'hostStaff', { when: { lt: 5 }, factor: 0.3 },
+      soft('it.staff', 'hostStaff', { '1to4': 0.3 },
         'Sponsors set minimums of four to six full-time staff at the site; one considers exceptions.', ['aic-host-it', 'scan-cv-it', 'scan-aifs-it', 'scan-intrax-it']),
       hard('it.supervisor', 'hostSupervisor', ['no'], 'law', 'cfr62.22f-supervision', ['cfr62.22f-supervision'], 'The host must supervise trainees and interns on site at all times.'),
-      hard('it.site.none', 'hostWorkplace', ['none'], 'law', 'cfr62.22f-resources', ['cfr62.22f-resources'], 'The host must have the plant and equipment for the training; a host with no site has none.'),
+      hard('it.site.remote', 'hostWorkplace', ['remote'], 'guidance', 'gd2023-01', ['gd2023-01', 'cfr62.22f-resources'], 'The host must have the plant and equipment for the training, and State accepts at most 40% remote participation. A programme with no US site, or mostly remote, meets neither.'),
       soft('it.site', 'hostWorkplace', { residential: 0.2, shared: 0.8 },
-        'Sponsors exclude home and residential offices for these categories.', ['scan-aifs-residential', 'scan-ciee-homeoffice']),
-      hard('it.remote', 'inPerson', { lt: 60 }, 'guidance', 'gd2023-01', ['gd2023-01'], 'State accepts at most 40% remote participation.'),
+        'At least thirteen of the intern and trainee sponsors we scanned exclude home offices, personal residences or residential facilities, and none says it accepts them.',
+        ['scan-aifs-residential', 'scan-ciee-homeoffice', 'scan-cv-homeoffice', 'scan-intrax-residence', 'scan-greenheart-residence', 'scan-interexchange-homebased', 'scan-aiesec-residential']),
       soft('it.years', 'hostYears', { under1: 0.3, '1to2': 0.8 },
         'Sponsors ask hosts for one year in operation, some for two.', ['scan-cv-it', 'scan-aifs-it', 'aic-host-it']),
       hard('it.work.general', 'workForHost', ['general'], 'law', 'cfr62.22unskilled', ['cfr62.22unskilled', 'cfr62.22displace'], 'Trainees and interns may not be placed in unskilled or casual labour or fill a labour need.'),
@@ -607,11 +618,11 @@ const categories = {
         'Several sponsors require the host to pay interns and trainees; others allow unpaid placements if the participant shows funds.', ['scan-ciee-paid', 'cenet-funds']),
     ],
     participants: [
-      term('eligible', { onlyAnyOf: ['earlyCareer', 'degree'] }, 'law', ['cfr62.22d3', 'cfr62.22d2'], 'Interns must be students or recent graduates; Trainees need a degree and a year of work abroad, or five years of work. Degree holders are counted as Trainee-eligible.'),
+      term('eligible', { lose: [lose('degree', 0.5, true)] }, J, ['cfr62.22d3', 'cfr62.22d2'], 'Interns must be students or recent graduates; Trainees need a degree and a year of work abroad, or five years of work. Degree holders are counted as eligible. Of those without a degree, half are assumed to be current students who qualify as Interns.'),
       banBoth,
       term('issuance', { scale: 0.89 }, 'guidance', ['niv-fy2024-j1'], 'State refused 11% of J-1 visa applications in FY2024 (all categories and nationalities).'),
       intent,
-      term('212e', { lose: [lose(['stayIntent', 'govFunded'], 0.5), lose(['stayIntent', nat('skillsList')], 0.5)] }, J, ['usc1182e', 'skills2024', 'data-212e-waivers'],
+      term('212e', { lose: [lose(['stayIntent', 'homeRule'], 0.5)] }, J, ['usc1182e', 'skills2024', 'data-212e-waivers'],
         'People who want to stay and would owe two years at home lose half the value of a J-1 stay.'),
     ],
   },
@@ -782,7 +793,7 @@ const routes = [
     { channel: 'form', contacts: [contact('form', 'https://www.cenet.org/j1-visa-sponsor'), contact('email', 'research@cenet.org'), contact('email', 'professionalexchanges@cenet.org')], sources: src('scan-cenet-contact') },
     {
       rules: [
-        soft('cenet.staff', 'hostStaff', { zero: 0.4, '1to4': 0.9 }, 'Cenet asks hosts for "sufficient resources and staff to support the program\'s goals"; with no employees that is hard to show.', ['scan-cenet-staff'], { overrides: 'j.staff' }),
+        soft('cenet.staff', 'hostStaff', { zero: 0.6 }, 'Cenet asks hosts for "sufficient resources and staff to support the program\'s goals" and states no number; with no employees that is harder to show.', ['scan-cenet-staff'], { overrides: 'j.staff' }),
       ],
       participants: [
         selfFundedOk('cenet.selfFunded', 'cenet-funds', 'Positions need not be paid if the visitor shows $1,500 a month.'),
@@ -796,7 +807,8 @@ const routes = [
       perVisaCost: { usd: 2415, parts: 'Six months: programme fee $1,400, visa and SEVIS fees $405, insurance $60 a month, integrity fee $250.', basis: 'sponsor', sources: src('cv-fees', 'cv-ins', 'mrv-fees', 'sevis-fee', 'vif-statute') },
       rules: [
         hard('cv.supervisor', 'hostSupervisor', ['no'], 'sponsor', 'scan-cv-supervisor', ['scan-cv-supervisor'], 'Cultural Vistas requires a supervisor located at the participant\'s site.', { overrides: 'j.supervisor' }),
-        soft('cv.staff', 'hostStaff', { zero: 0.3, '1to4': 0.8 }, 'No stated minimum for scholar hosts, but it recommends five full-time employees and needs a supervisor on site.', ['scan-cv-five', 'scan-cv-supervisor'], { overrides: 'j.staff' }),
+        soft('cv.staff', 'hostStaff', { zero: 0.5, '1to4': 0.85 }, 'Cultural Vistas states no minimum for scholar and specialist hosts, but an employer article recommends five full-time employees. A recommendation is not a rule, so fewer than five is a small doubt and none an even bet.', ['scan-cv-staff', 'scan-cv-five'], { overrides: 'j.staff' }),
+        soft('cv.site', 'hostWorkplace', { residential: 0.4, shared: 0.9 }, 'Cultural Vistas asks scholar hosts for a physical US location and excludes home offices for interns and trainees; it is likely to look at a residential site the same way.', ['scan-cv-host', 'scan-cv-homeoffice'], { overrides: 'j.site' }),
       ],
       participants: [
         degreeAll('cv.degree', 'cv-rs', 'Scholars need at least a bachelor\'s degree.'),
@@ -817,7 +829,7 @@ const routes = [
     {
       perVisaCost: { usd: 2605, parts: 'Six months: programme fee $1,500 (billed to the host), visa and SEVIS fees $405, insurance from $75 a month, integrity fee $250.', basis: 'sponsor', sources: src('scan-iie-fees', 'scan-iie-insurance', 'mrv-fees', 'sevis-fee', 'vif-statute') },
       participants: [
-        term('iie.selfFunded', { lose: [lose('outsideFunding', 1, true)] }, 'sponsor', ['iie-selffund'], 'IIE does not accept scholars or specialists funded only by themselves, which is everyone without outside funding when the host pays nothing.', { overrides: 'selfFunded', given: HOST_PAYS_NOTHING, quote: quoteOf('iie-selffund') }),
+        term('iie.selfFunded', { lose: [lose('selfFunded', 1)] }, 'sponsor', ['iie-selffund'], 'IIE does not accept scholars or specialists funded only by themselves, which is everyone without outside funding when the host pays nothing.', { overrides: 'selfFunded', given: HOST_PAYS_NOTHING, quote: quoteOf('iie-selffund') }),
         degreeAll('iie.degree', 'scan-iie-degree', 'Scholars need at least a bachelor\'s degree.'),
       ],
     }),
@@ -862,7 +874,8 @@ const routes = [
     { channel: 'form', contacts: [contact('form', 'https://www.globalinternships.com/partners/request-info'), contact('email', 'info@globalinternships.com')], sources: src('scan-intrax-contact') },
     {
       rules: [
-        soft('intrax.staff', 'hostStaff', { zero: 0.4, '1to4': 0.85 }, 'Intrax assesses the host\'s human and physical resources; no minimum is stated for scholar hosts.', ['scan-intrax-assess'], { overrides: 'j.staff' }),
+        soft('intrax.staff', 'hostStaff', { zero: 0.6 }, 'Intrax states no minimum for research scholar hosts but assesses the "availability of human resources"; with no employees that is harder to show.', ['scan-intrax-assess', 'scan-intrax-staff'], { overrides: 'j.staff' }),
+        soft('intrax.site', 'hostWorkplace', { residential: 0.4, shared: 0.9 }, 'Intrax assesses the host\'s physical resources and, for interns and trainees, does not accept an office in a supervisor\'s residence; it is likely to look at a residential site the same way.', ['scan-intrax-assess', 'scan-intrax-residence'], { overrides: 'j.site' }),
         soft('intrax.years', 'hostYears', { under1: 0.6 }, 'Intrax weighs "host organization history".', ['scan-intrax-assess'], { overrides: 'j.years' }),
       ],
       participants: [
@@ -913,7 +926,7 @@ const routes = [
     {
       perVisaCost: { usd: 3705, parts: 'Six months: Specialist fee $2,600, visa and SEVIS fees $405, insurance about $75 a month (not published), integrity fee $250.', ...judged('Insurance price assumed; the rest is published.', 'scan-gravity-fees', 'mrv-fees', 'sevis-fee', 'vif-statute') },
       rules: [
-        soft('gravity.form', 'hostForm', { nonprofitDetermined: 0.7, nonprofitPending: 0.7, academicOrGov: 0.7 }, 'Gravity asks for a "legally registered U.S. business"; nonprofits are not mentioned.', ['scan-gravity-host']),
+        soft('gravity.form', 'hostForm', { nonprofitDetermined: 0.7, nonprofitPending: 0.7 }, 'Gravity asks for a "legally registered U.S. business"; nonprofits are not mentioned.', ['scan-gravity-host']),
         hard('gravity.years', 'hostYears', { lt: 0.5 }, 'sponsor', 'scan-gravity-host', ['scan-gravity-host'], 'Gravity requires six months of operation.', { overrides: 'j.years' }),
         soft('gravity.site', 'hostWorkplace', { residential: 0.2, shared: 0.9 }, 'Gravity requires a professional office setting and excludes home-based businesses.', ['scan-gravity-host'], { overrides: 'j.site' }),
       ],
@@ -933,35 +946,36 @@ const effortLevels = {
 
 // Short names for the interface: premises and their answers in one or two words, routes without their qualifiers.
 const SHORT = {
-  hostForm: ['Legal form', { forProfit: 'For-profit', nonprofitDetermined: 'Nonprofit with IRS letter', nonprofitPending: 'Nonprofit, IRS pending', academicOrGov: 'University or government', none: 'No US entity' }],
+  hostForm: ['Legal form', { forProfit: 'For-profit', nonprofitDetermined: 'Nonprofit with IRS letter', nonprofitPending: 'Nonprofit, no IRS letter', none: 'No US entity' }],
   hostResearch: ['Host does research'],
   hostStaff: ['Staff at the site', { zero: 'None' }],
   hostYears: ['Years operating'],
-  hostWorkplace: ['Site', { dedicated: 'Own workplace', shared: 'Shared space', residential: 'Residential', none: 'No US site' }],
+  hostWorkplace: ['Site', { dedicated: 'Own workplace', shared: 'Shared space', residential: 'Residential', remote: 'Mostly remote' }],
   hostSupervisor: ['On-site supervisor'],
-  hostPay: ['Host pay', { zero: 'Nothing', under60k: 'Under $60,000' }],
+  hostPay: ['Host pay', { zero: 'Nothing', under60k: 'Under $60,000', '60to100k': '$60,000 to $99,999', '100kplus': '$100,000 or more' }],
   feeBudget: ['Fee budget'],
-  nationality: ['Nationalities', { banFull: 'Full-ban countries', banPartial: 'Partial-ban countries', bondOnly: 'B-visa bond countries', vwp: 'Visa Waiver countries', tn: 'Canada or Mexico', e3: 'Australia', h1b1: 'Chile or Singapore', skillsList: 'Skills List countries' }],
+  nationality: ['Nationalities',
+    { vwp: 'Visa Waiver citizens', tn: 'Canadians or Mexicans', e3: 'Australians', h1b1: 'Chileans or Singaporeans', bondOnly: 'Bond-country citizens', banPartial: 'Partial-ban citizens', banFull: 'Full-ban citizens' },
+    { vwpOther: 'Visa Waiver countries', e3: 'Australia', h1b1: 'Chile or Singapore', tn: 'Canada or Mexico', other: 'Other countries', bondOnly: 'Bond countries', banPartial: 'Partial-ban countries', banFull: 'Full-ban countries' }],
   degree: ['Degree holders'],
-  earlyCareer: ['Students and new graduates'],
-  priorJ: ['Recent J-1 stay'],
-  govFunded: ['Government-funded'],
+  priorJ: ['Recent J visa'],
+  homeRule: ['Two-year home rule'],
   stayIntent: ['Intend to stay'],
   extraordinary: ['Extraordinary ability'],
-  outsideFunding: ['Outside funding'],
+  selfFunded: ['Self-funded'],
   stayMonths: ['Length of stay'],
   workForHost: ['Work for the host', { none: 'None', field: 'Skilled work in their field', general: 'Includes general help' }],
   activity: ['Main activity', { research: 'Research', expertise: 'Sharing expertise', training: 'Training', otherWork: 'Other professional work' }],
   field: ['Field', { stem: 'STEM', social: 'Social sciences, policy, humanities', arts: 'Arts', business: 'Business' }],
-  inPerson: ['Time on site'],
 };
 for (const p of premises) {
-  const [short, values = {}] = SHORT[p.id] || fail(`Premise ${p.id} has no short name`);
+  const [short, values = {}, groupNames = {}] = SHORT[p.id] || fail(`Premise ${p.id} has no short name`);
   p.short = short;
   for (const x of p.values || p.bands || p.parts || []) {
     if (values[x.id]) x.short = values[x.id];
     else if (p.parts) fail(`Part ${p.id}.${x.id} has no short name`);
   }
+  for (const g of p.groups || []) g.short = groupNames[g.id] || fail(`Group ${p.id}.${g.id} has no short name`);
 }
 const ROUTE_SHORT = {
   esta: 'ESTA', b1b2: 'B-1/B-2', jResearchScholarOther: 'Research Scholar (other sponsors)', jShortTermScholarOther: 'Short-term Scholar (other sponsors)',
@@ -982,8 +996,14 @@ function fail(msg) { throw new Error(msg); }
 // Premise checks.
 const varType = {};
 for (const p of premises) {
-  if (p.type === 'multi') for (const part of p.parts) varType[`${p.id}.${part.id}`] = { type: 'fraction' };
-  else varType[p.id] = p;
+  if (p.type === 'mix') {
+    for (const part of p.parts) varType[`${p.id}.${part.id}`] = { type: 'fraction' };
+    // The groups partition the participants: their weights are the mix assumed when the question is unanswered.
+    if (Math.abs(p.groups.reduce((t, g) => t + g.weight.value, 0) - 1) > 1e-9) fail(`Group weights of ${p.id} do not sum to 1`);
+    const partIds = new Set(p.parts.map((x) => x.id));
+    for (const g of p.groups) for (const id of g.parts) if (!partIds.has(id)) fail(`Group ${p.id}.${g.id} names unknown part ${id}`);
+    for (const part of p.parts) if (!p.groups.some((g) => g.parts.includes(part.id))) fail(`Part ${p.id}.${part.id} is in no group`);
+  } else varType[p.id] = p;
   const sums = (d) => Math.abs(Object.values(d).reduce((a, b) => a + b, 0) - 1) < 1e-9;
   if (p.baseRate && p.baseRate.dist) {
     if (!sums(p.baseRate.dist)) fail(`Base rates of ${p.id} do not sum to 1`);
@@ -1118,8 +1138,9 @@ const premisesOut = {
       binary: 'One of the value ids "yes" or "no".',
       categorical: 'One of the value ids.',
       threshold: 'A band id, or an exact number in the stated unit. A band is read as "equally likely anywhere in the band"; the engine lists the premises where an exact number would settle a rule (needsExact).',
-      fraction: 'A share of participants from 0 to 1.',
-      multi: 'An object with one fraction per part; parts left out are unknown.',
+      fraction: 'A share of participants: a level id from `levels`, or a number from 0 to 1.',
+      mix: 'An object naming the groups expected: { groupId: true } for a group whose share is not stated, or a level id or a number from 0 to 1 for one whose share is. Groups left out count as nobody. The engine derives one share per part (MODEL.md, "Participant mix").',
+      several: 'Any answer except a mix may be a list of possible answers: "one of these, not the others".',
       unknown: 'Leave the premise out, or give null or "unknown". The base rate is used: a distribution over values for binary, categorical and threshold premises, a mean for fractions.',
     },
   },
@@ -1128,6 +1149,7 @@ const premisesOut = {
     { id: 'participants', label: 'The participants' },
     { id: 'programme', label: 'The programme' },
   ],
+  levels,
   premises,
 };
 

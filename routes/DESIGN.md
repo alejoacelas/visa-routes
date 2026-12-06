@@ -14,7 +14,7 @@ One question at a time on the left, the whole route space on the right, and two 
 
 | Element | Purpose |
 |---|---|
-| View tabs with counts: `Questions 6/21`, `Routes 18 open`, `Blockers 6 removed` | The three counts are the state of the work: how much is answered, what survives, what was cut. |
+| View tabs with counts: `Questions 6/19`, `Routes 18 open`, `Blockers 6 removed` | The three counts are the state of the work: how much is answered, what survives, what was cut. |
 | Route strip: 24 cells in fixed order (visitor, J-1, work visas) | The route space at a glance in every view and on a phone. A filled cell is an open route, darker when its expected value is higher; a hollow cell is removed. |
 | Key bar at the bottom | Shows the keys for the current view. Hidden on touch screens. |
 
@@ -26,9 +26,11 @@ One question at a time on the left, the whole route space on the right, and two 
 | Answer options, numbered, best first | Ordered by the total expected value over all routes if that answer is given, so the first option is the one that leaves the most open; answers that tie keep their natural order. Number keys follow the order shown. Each option shows its strip of 24 cells and its total against the best answer in points ("+0", "−4.4"), so the user sees what each answer costs before giving it. Removed routes show as hollow cells in the strip. |
 | Stretched shading in the answer strips | Within one question the strips share a scale that runs from the lowest to the highest expected value among the routes that differ between its answers, so a worse answer is visibly paler. The header strip and the board keep true values, and each cell's tooltip gives the true number. |
 | Highlighting an option (arrow keys or pointer) | Previews that answer on the board. Enter commits it. This is the main teaching interaction: move, watch the board, confirm. |
-| "Don't know" row | Always last, always Space. |
+| "Skip for now" row | Always last, always Space. |
 | Exact number, in the row | A range question is answered by picking a range, which commits and moves on like any other answer. A range in which an exact number would change some route offers a small field for it when highlighted; other ranges, and questions where no range needs one, offer none. A row that already holds a number keeps it visible. Typing a number and pressing Enter answers with the number instead. The line under the answers says the number is optional and names the routes it would settle. It is never a separate step. On a touch screen each such row shows its field. |
-| Percentage field and slider | For shares of participants. Empty means unknown, and the grey placeholder is the base rate. The nationality question is eight such rows; the country list of the active row shows beneath them. |
+| Levels | Shares of participants are asked as None, A few, About half, Most, All, as ordinary numbered options. |
+| Groups expected (nationalities) | One row per group of countries, ordered best first by the routes that would be open if every participant came from that group. Clicking a row or pressing its number ticks it. A ticked row offers "How many?" with a few, about half and most; left unsaid, the ticked groups share the participants by how common each is. The line under the rows shows what the ticks count as, in percentages, so the derivation is visible. The board previews the ticks as they change. |
+| Definitions on hover | A few terms have a dotted underline and show a one-sentence definition on hover or keyboard focus: "covers if it works", "expected", "could remove", "routes if so", "vs best", "counts as", "chance" and "covered". Only terms that are not self-explanatory get one. |
 | Up next | Open questions, ordered by the engine's score. The bar is the score against the top score with nothing answered, so bars shrink as answers arrive and show when further questions stop mattering. Six are listed; the rest unfold. |
 | Answered | Each answer in one line, with the number of routes it removes. An answer left unknown keeps its bar, so the user sees which unknown is worth finding out. Click to change. |
 | Route board | All 24 routes in fixed positions, grouped by kind, so a change is seen in place. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points, and one line above sums it up. |
@@ -76,9 +78,10 @@ The right hand moves, the left hand decides.
 |---|---|---|---|
 | `1`-`9` | Give that answer, in the order shown | | |
 | `Up` `Down` | Preview an option; move between nationality rows | Select a route | Select a row |
+| `X`, `A` on the nationality question | Tick the highlighted group; step its "how many" | | |
 | `0`-`9` after `Up` `Down` on a range | Type an exact number into the highlighted row; `Esc` or `Backspace` on the empty field gives the keys back | | |
 | `Enter` | Confirm and go to the next question | | Change that answer |
-| `Space` | Don't know | | |
+| `Space` | Skip for now | | |
 | `Left` `Right` | Previous or next question | | |
 | `D` | Definition | | |
 | `Cmd+Enter` | Go to Routes | | |

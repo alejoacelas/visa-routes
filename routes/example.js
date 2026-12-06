@@ -4,9 +4,11 @@
 export const exampleTitle = 'Small San Francisco nonprofit';
 export const example = {
   hostForm: 'nonprofitPending',
-  hostStaff: 0,
-  hostPay: 0,
+  hostStaff: 'zero',
+  hostPay: 'zero',
   stayMonths: 6,
-  outsideFunding: 0,
-  nationality: { banFull: 0, banPartial: 0.05, bondOnly: 0.1, vwp: 0.5, tn: 0.1, e3: 0.05, h1b1: 0.03, skillsList: 0.2 },
+  selfFunded: 'all',
+  homeRule: 'few',
+  // About half from Visa Waiver countries; the rest spread over the other groups ticked.
+  nationality: { vwpOther: 'half', e3: true, h1b1: true, tn: true, other: true, bondOnly: true, banPartial: true },
 };

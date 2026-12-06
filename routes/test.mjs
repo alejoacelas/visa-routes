@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadModel, evaluate, rankQuestions, rankBlockers, analyse } from './engine.js';
+import { loadModel, evaluate, rankQuestions, rankBlockers, analyse, mixShares } from './engine.js';
 import { example } from './example.js';
 
 const load = (name) => JSON.parse(fs.readFileSync(new URL(`./data/${name}`, import.meta.url), 'utf8'));
@@ -103,10 +103,13 @@ check('a premise that no rule uses scores zero (US state of incorporation)', () 
   }
 });
 
-check('with nothing answered, work for the host ranks first and host pay in the top half', () => {
+check('with nothing answered, the site and work for the host rank first and host pay in the top half', () => {
+  // The site question now also carries the remote-participation rule (the separate "time on site"
+  // question was merged into it), so it cuts every J-1 route more often and ranks above work for the host.
   // Host pay closes the two visitor routes and opens the four work-visa routes, but the 16 J-1
   // routes take paid and unpaid visitors alike, so premises that cut every J-1 route rank above it.
-  assert.equal(rank(a.questions, 'workForHost'), 0);
+  assert.equal(rank(a.questions, 'hostWorkplace'), 0);
+  assert.equal(rank(a.questions, 'workForHost'), 1);
   assert.ok(rank(a.questions, 'hostPay') < a.questions.length / 2, `hostPay ranks ${rank(a.questions, 'hostPay') + 1}`);
   const pay = a.questions.find((q) => q.premise === 'hostPay');
   assert.ok(pay.couldBlock.includes('b1b2') && pay.couldBlock.includes('tn'));
@@ -142,7 +145,8 @@ check('example: work visas and Intern/Trainee are blocked by no pay and no staff
   }
   assert.ok(route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
   assert.ok(route(b, 'jInternTrainee').blockedBy.some((x) => x.premise === 'hostStaff'));
-  assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'outsideFunding'));
+  // The self-funding question now asks for the share living on personal money (was: the share with outside funding).
+  assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'selfFunded'));
 });
 
 check('example: a sponsor blocked in one category falls back to another', () => {
@@ -159,11 +163,12 @@ check('example: no staff and no pay are the constraints that remove the most', (
 });
 
 check('a host that meets every premise gets each sponsor\'s base probability', () => {
+  // Staff and pay are now choices of a range, shares are levels, and nationality is the set of groups expected.
   const ideal = {
-    hostForm: 'nonprofitDetermined', hostResearch: 'yes', hostStaff: 30, hostYears: 10, hostWorkplace: 'dedicated',
-    hostSupervisor: 'yes', hostPay: 40000, feeBudget: 10000, stayMonths: 6, workForHost: 'field', activity: 'research',
-    field: 'stem', inPerson: 100, degree: 1, earlyCareer: 0, priorJ: 0, govFunded: 0, stayIntent: 0, extraordinary: 0,
-    outsideFunding: 0, nationality: { banFull: 0, banPartial: 0, bondOnly: 0, vwp: 1, tn: 0, e3: 0, h1b1: 0, skillsList: 0 },
+    hostForm: 'nonprofitDetermined', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
+    hostSupervisor: 'yes', hostPay: 'under60k', feeBudget: 10000, stayMonths: 6, workForHost: 'field', activity: 'research',
+    field: 'stem', degree: 'all', priorJ: 'none', homeRule: 'none', stayIntent: 'none', extraordinary: 'none',
+    selfFunded: 'none', nationality: { vwpOther: true },
   };
   const res = analyse(model, ideal);
   for (const id of ['cenet', 'culturalVistas', 'ciee', 'intrax']) {
@@ -231,7 +236,126 @@ check('example: each alternative to a stated answer shows what it gains and what
 check('invalid answers are rejected', () => {
   assert.throws(() => evaluate(model, { hostForm: 'llc' }));
   assert.throws(() => evaluate(model, { degree: 1.5 }));
+  assert.throws(() => evaluate(model, { degree: 'lots' }));
   assert.throws(() => evaluate(model, { hostStaff: -1 }));
+  assert.throws(() => evaluate(model, { feeBudget: -1 }));
+});
+
+// ---------------------------------------------------------------- answer shapes
+
+const near = (x, y, msg) => assert.ok(Math.abs(x - y) < 1e-9, `${msg || ''} ${x} vs ${y}`);
+
+check('a share given as a level equals the share the level stands for', () => {
+  const levelShare = Object.fromEntries(premisesJson.levels.map((l) => [l.id, l.share]));
+  assert.deepEqual(levelShare, { none: 0, few: 0.15, half: 0.5, most: 0.85, all: 1 });
+  for (const [id, share] of Object.entries(levelShare)) {
+    for (const pid of ['degree', 'stayIntent']) {
+      near(evaluate(model, { [pid]: id }).total, evaluate(model, { [pid]: share }).total, `${pid} ${id}`);
+    }
+  }
+});
+
+check('several levels ticked are read as the average share', () => {
+  near(evaluate(model, { stayIntent: ['few', 'half'] }).total, evaluate(model, { stayIntent: 0.325 }).total);
+  near(evaluate(model, { stayIntent: ['few'] }).total, evaluate(model, { stayIntent: 'few' }).total);
+});
+
+check('several options ticked keep the base rates among them', () => {
+  const v = model.vars.workForHost;
+  const two = evaluate(model, { workForHost: ['none', 'field'] });
+  const w = v.dist.none / (v.dist.none + v.dist.field);
+  for (const r of two.routes.filter((x) => x.categories.length === 1)) {
+    const mix = w * route(evaluate(model, { workForHost: 'none' }), r.id).expectedValue + (1 - w) * route(evaluate(model, { workForHost: 'field' }), r.id).expectedValue;
+    near(r.expectedValue, mix, r.id);
+  }
+  // Ticking both answers blocks nothing outright: each visitor and work route survives under one of them.
+  assert.ok(!route(two, 'b1b2').blocked && !route(two, 'tn').blocked);
+});
+
+check('nationality unanswered: each part takes the weight of its groups', () => {
+  const nat = premisesJson.premises.find((p) => p.id === 'nationality');
+  near(nat.groups.reduce((t, g) => t + g.weight.value, 0), 1, 'weights sum to 1');
+  near(model.vars['nationality.vwp'].mean, 0.4);      // Visa Waiver countries 0.37 + Australia 0.02 + Chile, Singapore 0.01
+  near(model.vars['nationality.e3'].mean, 0.02);
+  near(model.vars['nationality.banFull'].mean, 0.02);
+});
+
+check('nationality: ticked groups share participants by weight, unticked groups count as nobody', () => {
+  const only = mixShares(model, 'nationality', { vwpOther: true });
+  near(only.parts.vwp, 1); near(only.parts.tn, 0); near(only.parts.banFull, 0);
+  // Visa Waiver countries (0.37) and other countries (0.45) ticked: 0.37 / 0.82.
+  const two = mixShares(model, 'nationality', { vwpOther: true, other: true });
+  near(two.parts.vwp, 0.37 / 0.82); near(two.groups.other, 0.45 / 0.82);
+  // Australians are Visa Waiver citizens too.
+  const aus = mixShares(model, 'nationality', { e3: true, other: true });
+  near(aus.parts.e3, 0.02 / 0.47); near(aus.parts.vwp, aus.parts.e3);
+  const sum = (x) => Object.values(x.groups).reduce((t, y) => t + y, 0);
+  for (const x of [only, two, aus]) near(sum(x), 1, 'group shares sum to 1');
+});
+
+check('nationality: a stated share is kept and the other ticked groups split the rest', () => {
+  const x = mixShares(model, 'nationality', { vwpOther: 'few', tn: true, other: true });
+  near(x.groups.vwpOther, 0.15); near(x.groups.tn, 0.85 * 0.06 / 0.51); near(x.groups.other, 0.85 * 0.45 / 0.51);
+  // Stated shares above 100% are scaled to sum to 100%.
+  const over = mixShares(model, 'nationality', { vwpOther: 'most', banFull: 'half' });
+  near(over.groups.vwpOther, 0.85 / 1.35); near(over.groups.banFull, 0.5 / 1.35);
+  // Stated shares below 100% with nothing else ticked: the rest is people on none of the lists.
+  const under = mixShares(model, 'nationality', { banFull: 'few' });
+  near(under.groups.banFull, 0.15); near(under.groups.other, 0.85); near(under.parts.vwp, 0);
+  // A number works like a level.
+  near(mixShares(model, 'nationality', { vwpOther: 0.5, other: true }).parts.vwp, 0.5);
+});
+
+check('nationality answers drive the routes', () => {
+  const res = (nat) => evaluate(model, { nationality: nat });
+  // Everyone from full-ban countries: every route is blocked.
+  assert.equal(res({ banFull: true }).routes.filter((r) => !r.blocked).length, 0);
+  // Nobody from a Visa Waiver country: ESTA is blocked; nobody from Canada or Mexico: TN is blocked.
+  const other = res({ other: true });
+  for (const id of ['esta', 'tn', 'e3', 'h1b1']) assert.ok(route(other, id).blocked, id);
+  assert.ok(!route(other, 'b1b2').blocked && !route(other, 'cenet').blocked);
+  // Only Australians: ESTA and E-3 are open at full share, TN is not.
+  const aus = res({ e3: true });
+  assert.ok(!route(aus, 'esta').blocked && !route(aus, 'e3').blocked && route(aus, 'tn').blocked);
+  // Partial-ban citizens lose B and J visas but not work visas.
+  const partial = res({ banPartial: true });
+  assert.ok(route(partial, 'b1b2').blocked && route(partial, 'cenet').blocked && !route(partial, 'o1a').blocked);
+});
+
+check('nationality: answers in the old shape, or naming nothing, are rejected', () => {
+  assert.throws(() => evaluate(model, { nationality: { vwp: 0.5, skillsList: 0.2 } }));   // old shares per list
+  assert.throws(() => evaluate(model, { nationality: {} }));
+  assert.throws(() => evaluate(model, { nationality: ['vwpOther'] }));
+  assert.throws(() => evaluate(model, { nationality: { vwpOther: 'lots' } }));
+});
+
+check('a mostly remote programme removes every J-1 route and no other', () => {
+  // "No US site" and "less than 60% of time on site" were two questions that cut the same routes; they are one answer now.
+  const res = evaluate(model, { hostWorkplace: 'remote' });
+  for (const r of res.routes) assert.equal(r.blocked, r.group === 'exchange', r.id);
+});
+
+check('questions that no longer exist are not asked and their old answers are rejected', () => {
+  const ids = premisesJson.premises.map((p) => p.id);
+  for (const id of ['earlyCareer', 'inPerson', 'govFunded', 'outsideFunding']) assert.ok(!ids.includes(id), id);
+  assert.equal(ids.length, 19);
+  assert.throws(() => evaluate(model, { hostStaff: 3 }));           // staff is a choice of range now
+  assert.throws(() => evaluate(model, { hostPay: 40000 }));         // so is host pay
+  assert.throws(() => evaluate(model, { hostWorkplace: 'none' }));  // merged into "remote"
+  assert.throws(() => evaluate(model, { hostForm: 'academicOrGov' }));
+});
+
+check('a host with no employees: scholar routes are lowered, not removed, except where a sponsor says so', () => {
+  const zero = evaluate(model, { hostStaff: 'zero' });
+  const five = evaluate(model, { hostStaff: '5plus' });
+  const ratio = (id) => route(zero, id).probability / route(five, id).probability;
+  near(ratio('ciee'), 0.7);            // the general judgment, from the tally of sponsor positions
+  near(ratio('cenet'), 0.6);           // "sufficient resources and staff"
+  near(ratio('culturalVistas'), 0.5);  // recommends five employees
+  assert.ok(route(zero, 'jInternTrainee').blocked);
+  assert.notEqual(route(zero, 'stageGlobal').category, 'jResearchScholar'); // one employee required for research scholars
+  // One to four employees is no handicap for scholar routes without a stated preference.
+  near(route(evaluate(model, { hostStaff: '1to4' }), 'ciee').probability, route(five, 'ciee').probability);
 });
 
 console.log(`\n${checks.length} checks passed`);

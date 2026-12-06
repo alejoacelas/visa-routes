@@ -6,25 +6,30 @@
 //
 // Answers: { premiseId: value }. Leave a premise out, or give null or "unknown", when unknown.
 //   binary / categorical : a value id, e.g. "yes", "residential"
-//   threshold            : a band id (e.g. "1to4") or an exact number (e.g. 3)
-//   fraction             : a number from 0 to 1
-//   multi                : { partId: fraction }, parts left out are unknown
+//   threshold            : a band id (e.g. "2000to4999") or an exact number (e.g. 3000)
+//   fraction             : a level id (e.g. "few") or a number from 0 to 1
+//   mix                  : { groupId: true | level id | number }: the groups expected, with a share
+//                          where one is stated. Groups left out count as nobody. See mixShares.
+// Any answer except a mix may be a list of possible answers: "one of these, not the others".
 
 const EPS = 1e-12;
 
 // ---------- model ----------
 
 export function loadModel(premisesJson, routesJson) {
-  const vars = {}; // every variable an answer can set; multi premises contribute one per part
+  const vars = {}; // every variable an answer can set; a mix premise contributes one per part
   const premises = premisesJson.premises;
+  const levels = premisesJson.levels || [];
   for (const p of premises) {
-    if (p.type === 'multi') {
+    if (p.type === 'mix') {
+      // Unanswered, each part takes the weight of the groups it belongs to.
       for (const part of p.parts) {
         const id = `${p.id}.${part.id}`;
-        vars[id] = { id, type: 'fraction', parent: p.id, part: part.id, label: part.label, mean: part.baseRate.mean };
+        const mean = p.groups.reduce((t, g) => t + (g.parts.includes(part.id) ? g.weight.value : 0), 0);
+        vars[id] = { id, type: 'fraction', parent: p.id, part: part.id, label: part.label, mean, levels };
       }
     } else if (p.type === 'fraction') {
-      vars[p.id] = { id: p.id, type: 'fraction', label: p.question, mean: p.baseRate.mean };
+      vars[p.id] = { id: p.id, type: 'fraction', label: p.question, mean: p.baseRate.mean, levels };
     } else if (p.type === 'threshold') {
       vars[p.id] = { id: p.id, type: 'threshold', label: p.question, bands: p.bands, dist: p.baseRate.dist };
     } else {
@@ -37,7 +42,7 @@ export function loadModel(premisesJson, routesJson) {
     ...route,
     variants: route.categories.map((catId) => resolveVariant(route, catId, categories, ruleSets, meta)),
   }));
-  return { vars, premises, routes, categories, effortLevels, meta };
+  return { vars, premises, levels, routes, categories, effortLevels, meta };
 }
 
 // One variant = one visa category the route can use. A sponsor that offers three J-1
@@ -74,12 +79,13 @@ function normalise(model, answers = {}) {
   const out = new Map();
   const known = (a) => a !== undefined && a !== null && a !== 'unknown';
   for (const p of model.premises) {
-    if (p.type === 'multi') {
-      const obj = known(answers[p.id]) ? answers[p.id] : {};
+    if (p.type === 'mix') {
+      const shares = known(answers[p.id]) ? mixShares(model, p.id, answers[p.id]) : null;
       for (const part of p.parts) {
         const id = `${p.id}.${part.id}`;
-        const a = known(obj[part.id]) ? obj[part.id] : answers[id];
-        if (known(a)) out.set(id, checkAnswer(model.vars[id], a));
+        // Without an answer to the whole question, one part may still be set on its own ("nationality.vwp").
+        if (shares) out.set(id, shares.parts[part.id]);
+        else if (known(answers[id])) out.set(id, checkAnswer(model.vars[id], answers[id]));
       }
     } else if (known(answers[p.id])) {
       out.set(p.id, checkAnswer(model.vars[p.id], answers[p.id]));
@@ -88,8 +94,56 @@ function normalise(model, answers = {}) {
   return out;
 }
 
+// A share given as a level id ("few") or a number from 0 to 1, as a number. Undefined if it is neither.
+function shareOf(levels, a) {
+  if (typeof a === 'number') return a >= 0 && a <= 1 ? a : undefined;
+  const l = levels.find((x) => x.id === a);
+  return l ? l.share : undefined;
+}
+
+// The answer to a mix question, as shares of participants.
+//   answer: { groupId: true | level id | number }. A group left out is not expected: nobody.
+//   - A group with a stated share (level or number) takes it. If stated shares sum to more than 1
+//     they are scaled down to sum to 1.
+//   - The groups marked true split what is left in proportion to their weights (the mix assumed
+//     when the question is unanswered).
+//   - If every group has a stated share and they sum to less than 1, the rest is taken as the
+//     group that belongs to no part (people on none of the lists), ticked or not.
+// Returns { groups: { groupId: share }, parts: { partId: share } }; a part's share is the sum over
+// the groups that contain it.
+export function mixShares(model, premiseId, answer) {
+  const p = model.premises.find((x) => x.id === premiseId);
+  const bad = () => { throw new Error(`Invalid answer for ${premiseId}: ${JSON.stringify(answer)}`); };
+  if (!p || p.type !== 'mix' || typeof answer !== 'object' || Array.isArray(answer)) bad();
+  for (const id of Object.keys(answer)) if (!p.groups.some((g) => g.id === id)) bad();
+  const stated = {};
+  const open = [];
+  for (const g of p.groups) {
+    const a = answer[g.id];
+    if (a === undefined || a === null || a === false) continue;
+    if (a === true) { open.push(g); continue; }
+    const x = shareOf(model.levels, a);
+    if (x === undefined) bad();
+    stated[g.id] = x;
+  }
+  if (!open.length && !Object.keys(stated).length) bad(); // nothing expected is not an answer: leave the question out
+  const sum = Object.values(stated).reduce((t, x) => t + x, 0);
+  const scale = sum > 1 ? 1 / sum : 1;
+  const rest = Math.max(0, 1 - sum * scale);
+  const weight = open.reduce((t, g) => t + g.weight.value, 0);
+  const groups = {};
+  for (const g of p.groups) {
+    groups[g.id] = g.id in stated ? stated[g.id] * scale : open.includes(g) && weight > 0 ? (rest * g.weight.value) / weight : 0;
+  }
+  if (!open.length) for (const g of p.groups) if (!g.parts.length) groups[g.id] += rest;
+  const parts = {};
+  for (const part of p.parts) parts[part.id] = Math.min(1, p.groups.reduce((t, g) => t + (g.parts.includes(part.id) ? groups[g.id] : 0), 0));
+  return { groups, parts };
+}
+
 // An answer may also be a list of possible answers ("one of these, not the others").
 // A list of shares is taken as their mean; a list of options keeps the base rates among them.
+// A share given as a level id is returned as its number.
 function checkAnswer(v, a) {
   const bad = () => { throw new Error(`Invalid answer for ${v.id}: ${JSON.stringify(a)}`); };
   if (Array.isArray(a)) {
@@ -100,8 +154,8 @@ function checkAnswer(v, a) {
     if (v.type === 'threshold' && list.some((x) => typeof x === 'number')) bad();
     return [...new Set(list)];
   }
-  if (v.type === 'fraction') { if (typeof a !== 'number' || a < 0 || a > 1) bad(); }
-  else if (v.type === 'threshold') {
+  if (v.type === 'fraction') { const x = shareOf(v.levels || [], a); if (x === undefined) bad(); return x; }
+  if (v.type === 'threshold') {
     if (typeof a === 'number') { if (!bandOf(v, a)) bad(); }
     else if (!v.bands.some((b) => b.id === a)) bad();
   } else if (!v.values.some((x) => x.id === a)) bad();

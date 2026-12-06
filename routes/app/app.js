@@ -1,11 +1,12 @@
 // Interface for the routes decision tool. What each element is for is in ../DESIGN.md.
 // Saved page text is shown as text only, never as markup.
 
-import { loadModel, evaluate, analyse } from '../engine.js';
+import { loadModel, evaluate, analyse, mixShares } from '../engine.js';
 import { example, exampleTitle } from '../example.js';
 import { locate } from './locate.js';
 
-const STORE = 'visa-routes.v1';
+const STORE = 'visa-routes.v2';
+const STORE_V1 = 'visa-routes.v1'; // answers saved before the questions were reshaped; read once and converted
 const VIEWS = ['questions', 'routes', 'blockers'];
 const $ = (sel, el = document) => el.querySelector(sel);
 
@@ -22,6 +23,8 @@ function h(tag, attrs, ...kids) {
   return el;
 }
 const kbd = (t) => h('kbd', null, t);
+// A term with a short definition, shown on hover or keyboard focus. Used sparingly, for terms that need one.
+const tip = (text, ...kids) => h('span', { class: 'tip', tabindex: '0', 'data-tip': text }, ...kids);
 
 // ---------- model ----------
 
@@ -30,22 +33,13 @@ const [premisesJson, routesJson, sourcesJson] = await Promise.all(
 );
 const model = loadModel(premisesJson, routesJson);
 const P = Object.fromEntries(model.premises.map((p) => [p.id, p]));
-// Shares of participants are asked as rough levels, not percentages. Each level stands for one share.
-const LEVELS = [
-  { id: 'none', label: 'None', short: 'none', num: 0 },
-  { id: 'few', label: 'A few', short: 'a few', num: 0.15 },
-  { id: 'half', label: 'About half', short: 'about half', num: 0.5 },
-  { id: 'most', label: 'Most or all', short: 'most', num: 0.9 },
-];
-const levelOf = (x) => LEVELS.reduce((best, l) => (Math.abs(l.num - x) < Math.abs(best.num - x) ? l : best));
+// Shares of participants are asked as rough levels, not percentages. Each level stands for one share (premises.json).
+const LEVELS = premisesJson.levels;
+// The level for a level id, or the level nearest to a share given as a number.
+const levelOf = (x) => (typeof x === 'number' ? LEVELS.reduce((best, l) => (Math.abs(l.share - x) < Math.abs(best.share - x) ? l : best)) : LEVELS.find((l) => l.id === x));
 for (const p of model.premises) if (p.type === 'fraction') p.values = LEVELS;
-// Nationality groups: those that open routes first, those that close or limit routes second.
-const OPENS = ['vwp', 'tn', 'e3', 'h1b1'];
-for (const p of model.premises) if (p.type === 'multi') {
-  p.parts.sort((a, b) => (OPENS.includes(b.id) - OPENS.includes(a.id)) || (OPENS.indexOf(a.id) - OPENS.indexOf(b.id)));
-  for (const part of p.parts) part.opens = OPENS.includes(part.id);
-}
-const optVal = (p, o) => (p.type === 'fraction' ? o.num : o.id);
+// What one option stands for as an answer. On the mix question an option is one group, taken alone.
+const optVal = (p, o) => (p.type === 'mix' ? { [o.id]: true } : o.id);
 const DEF = Object.fromEntries(model.routes.map((r) => [r.id, r]));
 const SRC = sourcesJson.sources;
 const GROUP = Object.fromEntries(premisesJson.groups.map((g) => [g.id, g.label]));
@@ -69,7 +63,7 @@ const state = {
   hiKeys: false,    // the highlight was set with the arrow keys, so digits type an exact number into that row
   preview: null,    // answers to preview, or null
   def: false,       // definition open
-  part: 0,          // active row of a multi question
+  mix: null,        // groups ticked on the mix question: { groupId: true | level id }, or null before the card is drawn
   open: new Set(),  // opened route ids
   last: null,       // { label, before } for the change shown since the last answer
   allQ: false,      // whole queue shown
@@ -92,11 +86,51 @@ const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue,
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current })); } catch { /* storage unavailable */ }
 }
+// Answers saved under the first version of the questions, converted to the current ones. What changed:
+// staff and host pay became choices of a range; "no US site" and "less than 60% of time on site" became
+// one answer; shares became levels; outside funding is asked as self-funding; government funding and the
+// Skills List became the two-year home rule; nationality became the groups expected. An answer that has
+// no counterpart (students and new graduates) is left out.
+function migrateV1(old) {
+  const a = old.answers || {};
+  const out = {};
+  const each = (v, f) => { if (v === 'unknown') return v; if (Array.isArray(v)) { const l = [...new Set(v.map(f).filter((x) => x !== undefined))]; return l.length > 1 ? l : l[0]; } return f(v); };
+  const level = (x) => (typeof x === 'number' ? levelOf(Math.min(1, Math.max(0, x))).id : x);
+  const num = (x) => (typeof x === 'number' ? x : undefined);
+  const rename = { outsideFunding: 'selfFunded', govFunded: 'homeRule' };
+  for (const [id, v] of Object.entries(a)) {
+    if (v === undefined || v === null) continue;
+    if (id === 'hostStaff') out.hostStaff = each(v, (x) => (typeof x === 'number' ? (x < 1 ? 'zero' : x < 5 ? '1to4' : '5plus') : { '5to24': '5plus', '25plus': '5plus' }[x] || x));
+    else if (id === 'hostPay') out.hostPay = each(v, (x) => (typeof x === 'number' ? (x < 1 ? 'zero' : x < 60000 ? 'under60k' : x < 100000 ? '60to100k' : '100kplus') : x));
+    else if (id === 'hostForm') out.hostForm = each(v, (x) => (x === 'academicOrGov' ? 'nonprofitDetermined' : x));
+    else if (id === 'hostWorkplace') { if (out.hostWorkplace !== 'remote') out.hostWorkplace = each(v, (x) => (x === 'none' ? 'remote' : x)); }
+    else if (id === 'inPerson') { if (v === 'under60' || (typeof v === 'number' && v < 60)) out.hostWorkplace = 'remote'; }
+    else if (id === 'outsideFunding') out.selfFunded = each(v, (x) => (typeof x === 'number' ? level(1 - x) : undefined));
+    else if (id === 'govFunded') { if (v === 'unknown') out.homeRule = out.homeRule || v; else out.homeRule = level(Math.min(1, (Array.isArray(v) ? v.reduce((t, x) => t + x, 0) / v.length : v) + (num(a.nationality && a.nationality.skillsList) || 0))); }
+    else if (id === 'earlyCareer') continue;
+    else if (id === 'nationality') {
+      if (v === 'unknown') { out.nationality = v; continue; }
+      const n = (k) => num(v[k]) || 0;
+      const shares = { vwpOther: Math.max(0, n('vwp') - n('e3') - n('h1b1')), e3: n('e3'), h1b1: n('h1b1'), tn: n('tn'), bondOnly: n('bondOnly'), banPartial: n('banPartial'), banFull: n('banFull') };
+      const mix = {};
+      for (const [g, x] of Object.entries(shares)) if (x > 0) mix[g] = levelOf(x).share > 0 ? levelOf(x).id : 'few';
+      if (Object.keys(v).some((k) => typeof v[k] === 'number')) { mix.other = true; out.nationality = mix; }
+      if (out.homeRule === undefined && num(v.skillsList) !== undefined && a.govFunded === undefined) out.homeRule = level(v.skillsList);
+    } else if (P[id] && P[id].type === 'fraction') out[id] = each(v, level);
+    else out[id] = v;
+  }
+  const order = [...new Set((old.order || []).map((id) => rename[id] || id))].filter((id) => out[id] !== undefined);
+  return { answers: out, order, current: rename[old.current] || old.current };
+}
+
 // Restores the saved answers. An answer that no longer fits the questions (the model changed)
 // is dropped, and the board says how many were.
 function load() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* unreadable: start empty */ }
+  try {
+    saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (!saved) { const old = JSON.parse(localStorage.getItem(STORE_V1) || 'null'); if (old) saved = migrateV1(old); }
+  } catch { /* unreadable: start empty */ }
   const answers = {};
   let dropped = 0;
   for (const [id, value] of Object.entries((saved && saved.answers) || {})) {
@@ -140,23 +174,18 @@ function answerText(p, a = state.answers[p.id]) {
     const b = p.bands.find((x) => x.id === a);
     return b.short || b.label;
   }
-  if (p.type === 'multi') {
-    const given = p.parts.filter((x) => typeof a[x.id] === 'number');
-    const shown = given.filter((x) => a[x.id] > 0).sort((x, y) => a[y.id] - a[x.id]).map((x) => `${x.short}: ${levelOf(a[x.id]).short}`);
-    return shown.length ? shown.join(', ') : given.length ? 'None from the listed groups' : 'Skipped';
-  }
+  if (p.type === 'mix') return p.groups.filter((g) => g.id in a).map((g) => (a[g.id] === true ? g.short : `${g.short} (${levelOf(a[g.id]).short})`)).join(', ');
   const v = p.values.find((x) => x.id === a);
   return v.short || v.label;
 }
-// A variable is a premise or one part of a multi premise ("nationality.vwp").
+// A variable is a premise or one part of the mix premise ("nationality.vwp"), whose share is derived from the groups ticked.
 function variable(id, answers = state.answers) {
   const [pid, partId] = id.split('.');
   const p = P[pid];
   if (!partId) return { p, short: p.short, text: answerText(p, answers[pid]), answered: answers[pid] !== undefined && answers[pid] !== 'unknown' };
   const part = p.parts.find((x) => x.id === partId);
-  const a = answers[pid] && answers[pid] !== 'unknown' ? answers[pid][partId] : undefined;
-  const known = typeof a === 'number';
-  return { p, part, short: part.short, text: known ? pct0(a) : `assumed ${pct0(part.baseRate.mean)}`, answered: known };
+  const known = answers[pid] !== undefined && answers[pid] !== 'unknown';
+  return { p, part, short: part.short, text: known ? pct0(mixShares(model, pid, answers[pid]).parts[partId]) : `assumed ${pct0(model.vars[id].mean)}`, answered: known };
 }
 const said = (id, answers) => { const v = variable(id, answers); return `${v.short}: ${v.text}`; };
 const BASIS = { law: 'law', guidance: 'guidance', sponsor: 'sponsor rule', practitioner: 'practice', reading: 'our reading', judgment: 'judgment', decision: 'budget' };
@@ -318,7 +347,7 @@ function renderKeys() {
     items = [
       m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'),
       m === 'options' && k(['↑', '↓'], shownOf(P[state.current]).exact ? 'preview, then type an exact number where a range offers it' : 'preview on the board'),
-      m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'multi' && k('1–4', 'set level'),
+      m === 'mix' && k('1–8', 'tick a group'), m === 'mix' && k(['↑', '↓'], 'move'), m === 'mix' && k('X', 'tick'), m === 'mix' && k('A', 'how many'),
       k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
@@ -419,7 +448,9 @@ const rows = new Map();
 function buildBoard() {
   board.append(
     h('div', { class: 'bh' }, h('span', { class: 'count' }),
-      h('span', { class: 'legend' }, h('span', null, h('i', { class: 'cov' }), 'covers if it works'), h('span', null, h('i'), 'expected'))),
+      h('span', { class: 'legend' },
+        h('span', null, h('i', { class: 'cov' }), tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covers if it works')),
+        h('span', null, h('i'), tip('The chance that the route works out, times what it covers. Routes are ranked by it, and it is the percentage at the end of each row.', 'expected')))),
     h('div', { class: 'status' }),
   );
   const KIND = { visitor: 'visitor', exchange: 'J-1', petition: 'work petition', nationality: 'by nationality' };
@@ -450,7 +481,7 @@ function paintBoard(details = false) {
   const status = $('.status', board);
   if (pv) {
     const pid = Object.keys(state.preview).find((id) => state.preview[id] !== state.answers[id]) || state.current;
-    status.replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'multi' ? 'as entered' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
+    status.replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'mix' ? 'as ticked' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
   } else if (state.last) {
     status.replaceChildren(h('b', null, state.last.label), state.last.before ? ` — ${changeText(compare(state.last.before, R))}` : '');
   } else status.replaceChildren();
@@ -506,9 +537,9 @@ function mode() {
   const p = P[state.current];
   if (state.view !== 'questions') return state.view;
   if (!p) return 'done';
-  return p.type === 'multi' ? 'multi' : 'options';
+  return p.type === 'mix' ? 'mix' : 'options';
 }
-const optionsOf = (p) => p.bands || p.values;
+const optionsOf = (p) => p.bands || p.values || p.groups;
 const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
 
 // The answers to a question as shown: best first, by the total expected value over all routes
@@ -591,7 +622,7 @@ function commit(pid, value) {
   if (!state.order.includes(pid)) state.order.push(pid);
   state.undo = null;
   recompute();
-  state.last = { label: p.type === 'multi' ? `${p.short} answered` : `${p.short}: ${answerText(p)}`, before };
+  state.last = { label: p.type === 'mix' && value !== 'unknown' ? `${p.short} answered` : `${p.short}: ${answerText(p)}`, before };
   state.preview = null;
   state.hi = -1;
   advance();
@@ -601,12 +632,13 @@ function advance() {
   state.current = openQs.length ? openQs[0].premise : null;
   resetCard();
 }
-function resetCard() { state.marks = null; state.hi = -1; state.hiKeys = false; state.def = false; state.part = 0; state.preview = null; }
+function resetCard() { state.marks = null; state.mix = null; state.hi = -1; state.hiKeys = false; state.def = false; state.preview = null; }
 // `exact` opens a range question on its stated range, ready for an exact number to be typed.
 function ask(pid, partId, exact) {
   state.current = pid;
   resetCard();
-  if (partId) state.part = Math.max(0, P[pid].parts.findIndex((x) => x.id === partId));
+  // Asked from one part of the mix ("Visa Waiver citizens"): open on the first group that holds it.
+  if (partId && P[pid].type === 'mix') { state.hi = shownOpts(P[pid]).findIndex((g) => g.parts.includes(partId)); keepHi = state.view !== 'questions'; }
   const a = state.answers[pid];
   if (exact && P[pid].type === 'threshold' && a !== undefined && a !== 'unknown' && !Array.isArray(a)) {
     state.hi = shownOpts(P[pid]).findIndex((o) => o.id === idOf(P[pid], a));
@@ -662,15 +694,15 @@ function confirmCard() {
     if (a !== undefined) { advance(); render(); }
     return;
   }
-  // multi
-  const value = multiValue(p);
-  commit(p.id, Object.values(value).some((x) => typeof x === 'number') ? value : 'unknown');
+  // mix: the groups ticked. With none ticked there is nothing to confirm.
+  const mix = mixOf(p);
+  if (Object.keys(mix).length) return commit(p.id, { ...mix });
+  if (state.answers[p.id] !== undefined) { advance(); render(); }
 }
 function dontKnow() {
   const p = P[state.current];
   const m = mode();
   if (m === 'done') return;
-  if (m === 'multi') return setPart(p, state.part, null);
   commit(p.id, 'unknown');
 }
 
@@ -689,7 +721,7 @@ function renderCard() {
   const cuts = new Set(A.blockers.filter((b) => b.premise === p.id).flatMap((b) => b.blocks));
   const hint = a !== undefined && a !== 'unknown'
     ? (cuts.size ? `your answer removes ${plural(cuts.size, 'route')}` : 'answered')
-    : q && q.couldBlock.length ? `could remove ${q.couldBlock.length} of the ${openCount} open routes` : q ? `moves ${plural(q.routesAffected, 'route')}` : '';
+    : q && q.couldBlock.length ? tip('Routes that at least one possible answer to this question would rule out.', `could remove ${q.couldBlock.length} of the ${openCount} open routes`) : q ? `moves ${plural(q.routesAffected, 'route')}` : '';
 
   const card = h('section', { class: 'card panel' },
     h('div', { class: 'top' }, h('span', { class: 'label' }, GROUP[p.group]), h('span', { class: 'hint' }, hint)),
@@ -697,7 +729,7 @@ function renderCard() {
     h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide definition' : 'Definition', kbd('D')),
     state.def && definition(p),
   );
-  card.append(...[].concat(p.type === 'multi' ? multiControl(p, a) : optionsControl(p, a)));
+  card.append(...[].concat(p.type === 'mix' ? mixControl(p, a) : optionsControl(p, a)));
   return card;
 }
 
@@ -705,7 +737,8 @@ function definition(p) {
   const [what, why] = p.detail.split(' Why it matters: ');
   return h('div', { class: 'def' },
     h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why[0].toUpperCase() + why.slice(1)),
-    chips(p.detailSources));
+    chips(p.detailSources),
+    (p.groups || []).map((g) => [h('p', { class: 'gdef' }, h('b', null, `${g.short}. `), g.detail), chips(g.detailSources)]));
 }
 
 // Marking several answers says "one of these, not the others". Marks are option ids.
@@ -765,60 +798,85 @@ function optionsControl(p, a) {
   h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
     kbd('space'), h('span', null, 'Skip for now')));
 
-  const out = [h('div', { class: 'cols' }, h('span', { title: 'One cell per route if that answer is given, best route first. The shading is stretched across these answers so their differences show; the board on the right shows the true values.' }, 'routes if so'), h('span', { class: 'rel-h' }, 'vs best')), list];
+  const out = [h('div', { class: 'cols' }, tip('One cell per route if that answer is given, best route first. A hollow cell is a route the answer removes. The shading is stretched across these answers so their differences show; the board shows the true values.', 'routes if so'),
+    h('span', { class: 'rel-h' }, tip('Points lost against the best answer. A point is one percentage point of one route’s expected value, summed over all routes.', 'vs best'))), list];
   if (shown.exact || typeof a === 'number') { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
-      h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
+      h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return p.type === 'fraction' ? o.label : o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
       h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')),
       h('button', { class: 'clr', onclick: () => { state.marks = []; state.preview = null; render(); } }, 'Clear')));
   } else if (!Array.isArray(a)) out.push(h('p', { class: 'mhint' }, 'Not sure? Tick every answer that could be true.'));
   return out;
 }
 
-function multiValue(p) {
-  const value = {};
-  document.querySelectorAll('.part').forEach((el, i) => { value[p.parts[i].id] = el.dataset.v === '' ? 'unknown' : Number(el.dataset.v); });
-  return value;
+// ---------- the mix question: which groups participants are expected from ----------
+
+// A ticked group can also say how many: one of these levels. Left unsaid, the engine shares the
+// participants among the ticked groups by weight.
+const HOW_MANY = ['few', 'half', 'most'];
+function mixOf(p) {
+  if (state.mix === null) { const a = state.answers[p.id]; state.mix = a && a !== 'unknown' ? { ...a } : {}; }
+  return state.mix;
 }
-function multiPreview(p) {
-  setPreview({ ...state.answers, [p.id]: multiValue(p) });
+function mixChanged(p) {
+  state.preview = Object.keys(state.mix).length ? { ...state.answers, [p.id]: { ...state.mix } } : null;
+  render();
 }
-function focusPart(i) {
-  const rows = [...document.querySelectorAll('.part')];
-  if (!rows[i]) return;
-  state.part = i;
-  rows.forEach((el, j) => el.classList.toggle('act', j === i));
-  const about = $('.card .def.part-def');
-  const part = P[state.current].parts[i];
-  if (about) about.replaceChildren(h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources));
+function toggleGroup(p, id) {
+  const mix = mixOf(p);
+  if (id in mix) delete mix[id]; else mix[id] = true;
+  mixChanged(p);
 }
-// Sets one group's level (or clears it with null) and moves to the next group.
-function setPart(p, i, level) {
-  const row = document.querySelectorAll('.part')[i];
-  if (!row) return;
-  row.dataset.v = level === null ? '' : String(level.num);
-  row.querySelectorAll('.lv').forEach((el) => el.classList.toggle('on', level !== null && el.dataset.l === level.id));
-  multiPreview(p);
-  focusPart(Math.min(p.parts.length - 1, i + 1));
+// Sets how many for a group (ticking it if needed); the level already set clears back to "not said".
+function setHowMany(p, id, level) {
+  const mix = mixOf(p);
+  mix[id] = mix[id] === level ? true : level;
+  mixChanged(p);
 }
-function multiControl(p, a) {
-  const stored = a && a !== 'unknown' ? a : {};
-  const row = (part, i) => {
-    const v = stored[part.id];
-    const cur = typeof v === 'number' ? levelOf(v).id : null;
-    return h('div', { class: `part${i === state.part ? ' act' : ''}`, 'data-v': typeof v === 'number' ? String(v) : '', onclick: () => focusPart(i) },
-      h('span', { class: 'pl' }, part.label),
-      h('span', { class: 'lvs' }, LEVELS.map((l, j) => h('button', { class: `lv${cur === l.id ? ' on' : ''}`, 'data-l': l.id, title: `${j + 1}`,
-        onclick: (e) => { e.stopPropagation(); setPart(p, i, cur === l.id && e.currentTarget.classList.contains('on') ? null : l); } }, l.label))));
-  };
-  const opens = p.parts.filter((x) => x.opens), closes = p.parts.filter((x) => !x.opens);
-  queueMicrotask(() => focusPart(state.part));
-  return h('div', { class: 'multi' },
-    h('div', { class: 'pg' }, h('span', { class: 'label up' }, 'Open routes'), ...opens.map((x) => row(x, p.parts.indexOf(x)))),
-    h('div', { class: 'pg' }, h('span', { class: 'label down' }, 'Close or limit routes'), ...closes.map((x) => row(x, p.parts.indexOf(x)))),
-    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'Leave a group blank to skip it.')),
-    h('div', { class: 'def part-def' }));
+function cycleHowMany(p, id) {
+  const mix = mixOf(p);
+  const i = HOW_MANY.indexOf(mix[id]);
+  mix[id] = id in mix && i === HOW_MANY.length - 1 ? true : HOW_MANY[i + 1];
+  mixChanged(p);
+}
+function setMixHi(i) {
+  state.hi = i;
+  document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
+}
+function mixControl(p, a) {
+  const shown = shownOf(p);
+  const mix = mixOf(p);
+  const ticked = Object.keys(mix).length > 0;
+  const differ = shown.spread > SAME;
+  const list = h('div', { class: 'opts mix' }, shown.list.map(({ o: g, by, rel }, i) => {
+    const on = g.id in mix;
+    return h('div', { class: `opt${on ? ' mk' : ''}${state.hi === i ? ' hi' : ''}`, onclick: () => { state.hi = i; toggleGroup(p, g.id); } },
+      h('span', { class: 'tk', role: 'checkbox', 'aria-checked': String(on) }),
+      kbd(i + 1),
+      h('span', { class: 'lb col' }, h('button', { class: 'pick' }, g.label, g.examples ? h('span', { class: 'eg' }, g.examples) : null),
+        on ? h('span', { class: 'how' }, h('span', { class: 'hq' }, 'How many?'), HOW_MANY.map((id) => h('button', { class: `lv${mix[g.id] === id ? ' on' : ''}`, onclick: (e) => { e.stopPropagation(); state.hi = i; setHowMany(p, g.id, id); } }, levelOf(id).short)), state.hi === i ? kbd('A') : null) : null),
+      strip(by, R, shown.shade),
+      h('span', { class: 'rel', title: differ ? `If every participant came from this group: ${rel > -SAME ? 'the best group' : `${pts(rel)} points against the best group`}, summed over all routes` : '' }, differ ? (rel > -SAME ? '+0' : pts(rel)) : ''));
+  }),
+  h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, 'Skip for now')));
+
+  // What the ticks count as: the share of participants the model gives each group.
+  let counts = null;
+  if (ticked) {
+    const shares = mixShares(model, p.id, mix).groups;
+    counts = p.groups.filter((g) => shares[g.id] > 0.004).sort((x, y) => shares[y.id] - shares[x.id]).map((g) => `${g.short} ${pct0(shares[g.id])}`).join(' · ');
+  }
+  return [
+    h('div', { class: 'cols' }, tip('One cell per route if every participant came from that group, best route first. A hollow cell is a route that group cannot use. The shading is stretched across these groups so their differences show.', 'routes if all came from there'),
+      h('span', { class: 'rel-h' }, tip('Points lost against the best group: the sum over all routes of expected value, in percentage points, if every participant came from that group.', 'vs best'))),
+    list,
+    h('div', { class: 'marks' },
+      ticked ? h('span', { class: 'counts' }, tip('Unticked groups count as nobody. Ticked groups share the participants in proportion to how common each is among visiting researchers, unless you say how many.', 'Counts as'), ` ${counts}`)
+        : h('span', { class: 'mute' }, 'Tick every group you expect someone from.'),
+      ticked ? h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')) : null,
+      ticked ? h('button', { class: 'clr', onclick: () => { state.mix = {}; mixChanged(p); } }, 'Clear') : null),
+  ];
 }
 
 function renderLists() {
@@ -828,7 +886,7 @@ function renderLists() {
     openQs.slice(0, state.allQ ? openQs.length : QUEUE).map((q) => h('button', { class: `qrow${q.premise === cur ? ' cur' : ''}`, title: P[q.premise].question, onclick: () => ask(q.premise) },
       h('span', null, P[q.premise].short),
       h('span', { class: 'imp' }, h('i', { style: `width:${Math.min(100, (q.score / TOP_SCORE) * 100)}%` })),
-      h('span', { class: 'cb' }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))),
+      h('span', { class: 'cb', 'data-tip': q.couldBlock.length ? 'Routes that at least one possible answer to this question would rule out.' : null }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))),
     openQs.length > QUEUE ? h('button', { class: 'qmore', onclick: () => { state.allQ = !state.allQ; render(); } }, state.allQ ? 'Show fewer' : `${openQs.length - QUEUE} more, each mattering less`) : null);
   const unknownScore = new Map(A.questions.filter((q) => state.answers[q.premise] === 'unknown').map((q) => [q.premise, q.score]));
   const done = h('section', { class: 'list' },
@@ -887,7 +945,7 @@ function planDetail(r) {
   const raise = { self: 'Weak points', lawyer: 'Put to the lawyer', search: 'Weak points' }[r.effort.channel] || 'Raise with them';
   return h('div', { class: 'pd' },
     h('h3', null, def.label, def.kind === 'sponsor' && h('span', { class: 'via' }, `as ${r.categoryLabel}`)),
-    h('p', { class: 'eq' }, `${pct0(r.probability)} chance × ${pct0(r.value)} covered = `, h('b', null, `${pct1(r.expectedValue)} expected`)),
+    h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The chance that the route works out and leads to visas, given your answers so far.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
     h('div', { class: 'next' },
       h('div', { class: 'k' }, 'Next step'),
       h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink)),
@@ -1006,9 +1064,6 @@ function renderView() {
     askEl.replaceChild(renderCard(), askEl.children[0]);
     askEl.replaceChild(renderLists(), askEl.children[1]);
     paintBoard(true);
-    if (!touch) {
-      if (mode() === 'multi') focusPart(state.part);
-    }
   } else {
     view.replaceChildren(state.view === 'routes' ? renderPlan() : renderBlockers());
     const sel = $('.sel', view);
@@ -1035,6 +1090,30 @@ addEventListener('hashchange', () => {
   window.scrollTo({ top: 0 });
 });
 
+// ---------- definitions on hover or focus ----------
+
+const tipEl = h('div', { id: 'tip', role: 'tooltip', hidden: true });
+document.body.append(tipEl);
+let tipFor = null;
+function showTip(el) {
+  if (tipFor === el) return;
+  tipFor = el;
+  tipEl.textContent = el.dataset.tip;
+  tipEl.hidden = false;
+  const r = el.getBoundingClientRect();
+  const w = tipEl.offsetWidth, hgt = tipEl.offsetHeight;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const above = r.top - hgt - 6;
+  tipEl.style.left = `${left}px`;
+  tipEl.style.top = `${above >= 4 ? above : r.bottom + 6}px`;
+}
+function hideTip() { tipFor = null; tipEl.hidden = true; }
+const tipOf = (e) => (e.target.closest ? e.target.closest('[data-tip]') : null);
+addEventListener('pointerover', (e) => { const el = tipOf(e); if (el) showTip(el); else hideTip(); });
+addEventListener('focusin', (e) => { const el = tipOf(e); if (el) showTip(el); else hideTip(); });
+addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, true);
+
 // ---------- pointer and keys ----------
 
 // A pointer event counts as movement only if the pointer really moved, so that a card
@@ -1049,6 +1128,7 @@ let keyNav = false;
 let keepHi = false;
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    hideTip();
     if (!drawer.hidden) { closeSource(); e.preventDefault(); }
     else if (e.target.classList && e.target.classList.contains('xn')) { e.target.value = e.target.dataset.stored || ''; e.target.blur(); setHi(-1); }
     return;
@@ -1109,9 +1189,12 @@ addEventListener('keydown', (e) => {
     if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1), true); }
     return;
   }
-  if (m === 'multi') {
-    if (k === 'ArrowDown' || k === 'ArrowUp') { done(); return focusPart(Math.max(0, Math.min(p.parts.length - 1, state.part + (k === 'ArrowDown' ? 1 : -1)))); }
-    if (/^[1-4]$/.test(k)) { done(); return setPart(p, state.part, LEVELS[Number(k) - 1]); }
+  if (m === 'mix') {
+    const groups = shownOpts(p);
+    if (k === 'ArrowDown' || k === 'ArrowUp') { done(); return setMixHi(Math.max(0, Math.min(groups.length - 1, state.hi + (k === 'ArrowDown' ? 1 : -1)))); }
+    if (/^[1-9]$/.test(k) && Number(k) <= groups.length) { done(); state.hi = Number(k) - 1; return toggleGroup(p, groups[state.hi].id); }
+    if (k === 'x' && groups[state.hi]) { done(); return toggleGroup(p, groups[state.hi].id); }
+    if (k === 'a' && groups[state.hi]) { done(); return cycleHowMany(p, groups[state.hi].id); }
   }
 });
 
