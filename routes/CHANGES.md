@@ -46,6 +46,17 @@ Interface: the nationality question is a list of tick boxes ordered best first, 
 
 Tests: 11 checks added for levels, several options, the nationality derivation, the merged remote answer, the dropped questions and the staff numbers. Three existing checks were changed: the question ranked first is now the site; the ideal host uses the new shapes; the route blocked for self-funded visitors names the new question.
 
+## Footnotes per statement, 6 Dec 2026
+
+Sources used to follow each text as a row of chips, so a reader could not tell which source backed which statement. Now each statement carries a footnote number that opens the source at its quote.
+
+- **In the build**, prose carries its sources inline: `{id}` after the statement the source supports, `{ours}` after a statement that is our own judgment, inference or a finding that something is absent from what we read, and `{?}` after a statement of fact that no source supports. Every sentence must carry one, or the build fails. The build strips the markers and writes each text's `cites` (offset and source ids) next to it. A source list is now exactly the sources its text cites, plus the source of a quoted rule (`quoteSource`); a source listed but cited by no statement fails the build.
+- **How the statements were matched.** All 199 texts with sources were annotated statement by statement against the quotes, strictly: a quote counts only if it says the statement or directly implies it. For sources copied from `visa-options`, the claim recorded there counts as well as the quote. I then reviewed every statement left without a source and every source left without a statement.
+- **34 source links removed** because the quote supported nothing the text says (for example the B-1 employment bar listed under "which activities fit a visit", or sponsor volumes listed under a text that states no volume). **40 added**, mostly sources that were already in the data but attached elsewhere: each sponsor's contact source on "has a request form", fee pages on "publishes fees", and the $185 visa-fee row in place of a source whose quote was the $315 E-visa row. Six new sources quote the sponsor scans for statements that had none (Cenet's AI-safety placements and its "accredited post-secondary institution" line, CIEE's size, Intrax's 2023 designation, an IA&A artist residency, Gravity's categories).
+- **20 statements have no source** and are marked "no source" in the interface. `node scripts/build-data.mjs --unsourced` lists them, and `sources.json` carries the list as `unsourced`.
+- **Engine**: rules and terms carry `cites` and `quoteSource` through to the results.
+- **Interface**: footnote numbers replace the chips in route details, definitions and the next step. One test checks that every footnote sits inside its text, names a known source, and that each source list matches what its text cites.
+
 ## Data (`scripts/build-data.mjs`)
 
 - **Short names.** Every premise, nationality group and route has a `short` name, and long answer labels have one too. The interface names premises and routes in chips, board rows and the blockers table, where the full question does not fit. The build fails if a premise or nationality group has none.

@@ -22,7 +22,7 @@ One question at a time on the left, the whole route space on the right, and two 
 
 | Element | Purpose |
 |---|---|
-| Question card | One direct question in one line, with a note of how many open routes it could remove. `Definition` opens the background, why it matters and its sources. |
+| Question card | One direct question in one line, with a note of how many open routes it could remove. `Definition` opens the background and why it matters, with a footnote number after each statement. |
 | Answer options, numbered, best first | Ordered by the total expected value over all routes if that answer is given, so the first option is the one that leaves the most open; answers that tie keep their natural order. Number keys follow the order shown. Each option shows its strip of 24 cells and its total against the best answer in points ("+0", "−4.4"), so the user sees what each answer costs before giving it. Removed routes show as hollow cells in the strip. |
 | Stretched shading in the answer strips | Within one question the strips share a scale that runs from the lowest to the highest expected value among the routes that differ between its answers, so a worse answer is visibly paler. The header strip and the board keep true values, and each cell's tooltip gives the true number. |
 | Highlighting an option (arrow keys or pointer) | Previews that answer on the board. Enter commits it. This is the main teaching interaction: move, watch the board, confirm. |
@@ -64,11 +64,11 @@ On a narrow screen the selected route opens under its row.
 
 ## Route detail (shared by the board and the plan)
 
-Chance is a column of multipliers: the starting probability, then one line per answered premise with the answer, the factor, whether it is a rule or a judgment, the reasoning, the quoted rule and source chips. Unanswered premises follow in one compact block with their averaged factor and the chance that each removes the route. Covers is shown the same way: stay coverage, then each participant-share term. Fees carry their parts and sources. Every premise named is a link to its question.
+Chance is a column of multipliers: the starting probability, then one line per answered premise with the answer, the factor, whether it is a rule or a judgment, the reasoning with a footnote number after each statement, and the quoted rule with the number of its source. Unanswered premises follow in one compact block with their averaged factor and the chance that each removes the route. Covers is shown the same way: stay coverage, then each participant-share term. Fees carry their parts, each with its footnote. Every premise named is a link to its question.
 
 ## Source drawer
 
-A source chip opens a drawer with the title, kind, link and quote, and the saved copy of the page scrolled to the quote, which is highlighted. This follows `../brief.html`. From a route it is two clicks: select the route, click the chip.
+A footnote number sits right after the statement its source supports. Hovering or focusing it names the source; clicking it opens a drawer with the title, kind, link and quote, and the saved copy of the page scrolled to the quote, which is highlighted. This follows `../brief.html`. Numbers run per panel, and a source keeps its number wherever the panel cites it again. A statement of fact that no source supports carries a small "no source" mark instead; statements that are our own judgment carry nothing, since the line is already tagged as a judgment. From a route it is two clicks: select the route, click the number.
 
 ## Keys
 

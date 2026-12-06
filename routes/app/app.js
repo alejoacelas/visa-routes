@@ -242,13 +242,38 @@ function exactMatters(p, bandId) {
 
 // ---------- sources ----------
 
-function chips(ids) {
-  if (!ids || !ids.length) return null;
-  return h('div', { class: 'srcs' }, ids.filter((id) => SRC[id]).map((id) => {
-    const t = SRC[id].title;
-    return h('button', { class: 'c', title: t, onclick: (e) => { e.stopPropagation(); openSource(id, e.currentTarget); } }, t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t);
-  }));
+// Footnotes. Prose carries a small number after each statement, linking to the source and quote
+// that support it. Numbers are per panel: a source keeps its number wherever the panel cites it.
+let fnNumbers = new Map();
+const newNotes = () => { fnNumbers = new Map(); };
+function fnMark(id) {
+  if (id === '?') return h('span', { class: 'fn none', tabindex: '0', 'data-tip': 'No source is attached to this statement yet.' }, 'no source');
+  if (!SRC[id]) return null;
+  if (!fnNumbers.has(id)) fnNumbers.set(id, fnNumbers.size + 1);
+  return h('button', { class: 'fn', 'data-tip': SRC[id].title, 'aria-label': `Source ${fnNumbers.get(id)}: ${SRC[id].title}`, onclick: (e) => { e.stopPropagation(); hideTip(); openSource(id, e.currentTarget); } }, String(fnNumbers.get(id)));
 }
+const marks = (ids) => (ids || []).map(fnMark);
+// The text from `from` to `to`, with the marks that fall inside it.
+function prose(text, cites, from = 0, to = text ? text.length : 0, cap = false) {
+  if (!text) return null;
+  const out = [];
+  let at = from;
+  const push = (s) => { if (s) out.push(cap && !out.length ? s[0].toUpperCase() + s.slice(1) : s); };
+  for (const [off, ids] of cites || []) {
+    if (off <= from || off > to) continue;
+    // the number stays on the line of the word it follows
+    const seg = text.slice(at, off);
+    const sp = seg.lastIndexOf(' ') + 1;
+    push(seg.slice(0, sp));
+    out.push(h('span', { class: 'nb' }, cap && !out.length && sp === 0 ? seg[0].toUpperCase() + seg.slice(1) : seg.slice(sp), marks(ids)));
+    at = off;
+  }
+  push(text.slice(at, to));
+  return out;
+}
+const cited = (o, field) => prose(o[field], o.cites && o.cites[field]);
+// Sources of an entry that has no prose of its own follow its label.
+const lone = (o) => (o.cites ? null : marks(o.sources));
 const drawer = $('#drawer');
 let drawerChip = null;
 const KIND = { law: 'Law', guidance: 'Government guidance', sponsor: 'Sponsor page', practitioner: 'Practitioner source', unverified: 'Unverified', reading: 'Our reading' };
@@ -362,14 +387,17 @@ function premiseLink(id, answers) {
   const v = variable(id, answers);
   return h('button', { class: `pr${v.answered ? '' : ' open-p'}`, title: 'Open this question', onclick: (e) => { e.stopPropagation(); ask(v.p.id, v.part && v.part.id); } }, `${v.short}: ${v.text}`);
 }
-function step(f, what, why, quote, sources, cls = '') {
+// `quoted` is a rule or term whose quote is shown, with the number of the source it is from.
+function step(f, what, why, quoted, cls = '') {
   return h('div', { class: `step ${cls}` },
     h('span', { class: `f${f === '×0' ? ' zero' : ''}` }, f), h('span', { class: 'what' }, what),
-    why && h('div', { class: 'why' }, why), quote && h('blockquote', null, quote), sources && sources.length ? chips(sources) : null);
+    why && h('div', { class: 'why' }, why), quoted && quoted.quote && h('blockquote', null, quoted.quote, quoted.quoteSource ? fnMark(quoted.quoteSource) : null));
 }
+const costWhy = (rule, cost) => [rule.reason, ' ', cited(cost, 'parts')];
 const times = (x) => (x <= 1e-12 ? '×0' : `×${x.toFixed(2)}`);
 
-function routeDetail(r) {
+function routeDetail(r, fresh = true) {
+  if (fresh) newNotes();
   const def = DEF[r.id];
   const cat = model.categories[r.category];
   const cost = def.perVisaCost || cat.perVisaCost;
@@ -389,7 +417,7 @@ function routeDetail(r) {
         const c = DEF[r.id].perVisaCost || model.categories[b.category].perVisaCost;
         return step('×0',
           [b.premises.map((id) => premiseLink(id)), tag(b.basis || (isCost ? 'decision' : 'law'), true), def.categories.length > 1 && h('span', { class: 'mute' }, `as ${model.categories[b.category].label}`)],
-          isCost ? `${b.reason} ${c.parts}` : b.reason, b.quote, isCost ? c.sources : b.sources);
+          isCost ? costWhy(b, c) : cited(b, 'reason'), b);
       })));
     return out;
   }
@@ -405,7 +433,7 @@ function routeDetail(r) {
   const unanswered = r.factors.filter((f) => !f.answered).sort((a, b) => a.factor - b.factor);
   const chance = h('div', { class: 'chain' },
     h('h4', null, 'Chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
-    step(pct0(r.base), ['Starting point', tag(def.base.basis)], def.base.reason, null, def.base.sources),
+    step(pct0(r.base), ['Starting point', tag(def.base.basis)], cited(def.base, 'reason')),
     answered.map((f) => {
       const rules = f.rules.filter((x) => x.kind !== 'allow' || f.factor === 1);
       const hard = rules.some((x) => x.kind === 'hard');
@@ -413,12 +441,11 @@ function routeDetail(r) {
       return step(times(f.factor),
         [premiseLink(f.premise), rules.map((x) => (x.kind === 'allow' ? h('span', { class: 'tag' }, 'allowed') : null)), tag(isCost ? 'decision' : rules[0] ? rules[0].basis : 'judgment', hard),
           r.needsExact.includes(f.premise) && h('span', { class: 'mute' }, 'an exact number would settle this')],
-        rules.map((x) => h('div', null, x.id === 'cost' ? `${x.reason} ${cost.parts}` : x.reason)),
-        (rules.find((x) => x.quote) || {}).quote,
-        [...new Set(rules.flatMap((x) => (x.id === 'cost' ? cost.sources : x.sources)))]);
+        rules.map((x) => h('div', null, x.id === 'cost' ? costWhy(x, cost) : cited(x, 'reason'))),
+        rules.find((x) => x.quote));
     }),
     unanswered.length ? h('div', { class: 'sub-h' }, 'Not answered yet: averaged over the base rates') : null,
-    unanswered.map((f) => step(times(f.factor), [premiseLink(f.premise), f.blockRisk > 1e-9 && h('span', { class: 'chip cut' }, `${pct0(f.blockRisk)} chance this removes it`)], null, null, null, 'open-q')),
+    unanswered.map((f) => step(times(f.factor), [premiseLink(f.premise), f.blockRisk > 1e-9 && h('span', { class: 'chip cut' }, `${pct0(f.blockRisk)} chance this removes it`)], null, null, 'open-q')),
   );
 
   // Covers
@@ -426,13 +453,13 @@ function routeDetail(r) {
   const terms = r.terms.filter((t) => t.allow || t.value < 0.9995);
   const covers = h('div', { class: 'chain' },
     h('h4', null, 'Covers', h('span', { class: 'v' }, pct1(r.value)), h('span', { class: 'of' }, 'of the participants and their stay, if it works')),
-    step(times(r.stayCoverage), [`Longest stay ${months(r.maxStayMonths)}`, premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cat.maxStayMonths.note, null, cat.maxStayMonths.sources),
-    terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], t.reason, t.quote, t.sources)),
+    step(times(r.stayCoverage), [h('span', null, `Longest stay ${months(r.maxStayMonths)}`, lone(cat.maxStayMonths)), premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cited(cat.maxStayMonths, 'note')),
+    terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], cited(t, 'reason'), t)),
   );
 
   const fees = h('div', { class: 'chain' },
     h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, 'a person, for a six-month stay')),
-    step('', [cost.parts, tag(cost.basis)], cost.reason, null, cost.sources));
+    step('', [h('span', null, cited(cost, 'parts'), lone(cost)), tag(cost.basis)], cited(cost, 'reason')));
 
   out.append(chance, covers, fees);
   return out;
@@ -734,11 +761,14 @@ function renderCard() {
 }
 
 function definition(p) {
-  const [what, why] = p.detail.split(' Why it matters: ');
+  newNotes();
+  const sep = ' Why it matters: ';
+  const i = p.detail.indexOf(sep);
+  const c = p.cites && p.cites.detail;
   return h('div', { class: 'def' },
-    h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why[0].toUpperCase() + why.slice(1)),
-    chips(p.detailSources),
-    (p.groups || []).map((g) => [h('p', { class: 'gdef' }, h('b', null, `${g.short}. `), g.detail), chips(g.detailSources)]));
+    h('p', null, prose(p.detail, c, 0, i < 0 ? p.detail.length : i)),
+    i >= 0 && h('p', null, h('b', null, 'Why it matters. '), prose(p.detail, c, i + sep.length, p.detail.length, true)),
+    (p.groups || []).map((g) => h('p', { class: 'gdef' }, h('b', null, `${g.short}. `), cited(g, 'detail'))));
 }
 
 // Marking several answers says "one of these, not the others". Marks are option ids.
@@ -931,12 +961,13 @@ const jumpTo = (id) => { const v = variable(id); ask(v.p.id, v.part && v.part.id
 
 // Everything about one route: what to do next, what to raise, what could still remove it, and the chain.
 function planDetail(r) {
+  newNotes();
   const def = DEF[r.id];
   if (r.blocked) {
     return h('div', { class: 'pd' },
       h('h3', { class: 'gone' }, def.label),
       h('p', { class: 'eq' }, 'Removed. Change an answer below to bring it back.'),
-      routeDetail(r));
+      routeDetail(r, false));
   }
   const contacts = def.effort.contacts || [];
   const notes = [def.effort.note, ...contacts.map((c) => c.note)].filter(Boolean).join(' ');
@@ -948,16 +979,15 @@ function planDetail(r) {
     h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The chance that the route works out and leads to visas, given your answers so far.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
     h('div', { class: 'next' },
       h('div', { class: 'k' }, 'Next step'),
-      h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink)),
-      notes && h('div', { class: 'mute' }, notes),
-      chips(def.effort.sources)),
+      h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
+      notes && h('div', { class: 'mute' }, notes, marks(def.effort.sources))),
     weak.length ? h('div', null, h('div', { class: 'k' }, raise),
       h('div', { class: 'chips' }, weak.map((f) => h('span', { class: 'chip' }, said(f.premise), h('span', { class: 'x' }, times(f.factor)))))) : null,
     risks.length || r.needsExact.length ? h('div', null, h('div', { class: 'k' }, 'Could still remove it'),
       h('div', { class: 'chips' },
         risks.map((x) => h('button', { class: 'chip cut', title: 'Answer this question', onclick: () => ask(x.premise) }, P[x.premise].short, h('span', { class: 'x' }, pct0(x.blockRisk)))),
         r.needsExact.map((id) => h('button', { class: 'chip cut', onclick: () => ask(id, null, true) }, `${P[id].short}: an exact number would settle it`)))) : null,
-    routeDetail(r));
+    routeDetail(r, false));
 }
 
 function planList() { return [...A.routes.filter((r) => !r.blocked), ...A.routes.filter((r) => r.blocked)]; }

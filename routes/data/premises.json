@@ -105,7 +105,42 @@
     "basis": "judgment",
     "reason": "No data on who hosts short research and fellowship stays outside universities. Assumes established nonprofits, universities and companies are most common and one host in ten has no US entity yet."
    },
-   "short": "Legal form"
+   "short": "Legal form",
+   "cites": {
+    "detail": [
+     [
+      315,
+      [
+       "h1b-irs-determination"
+      ]
+     ],
+     [
+      439,
+      [
+       "h1b-irs-determination"
+      ]
+     ],
+     [
+      495,
+      [
+       "h1b-cap-exempt-statute"
+      ]
+     ],
+     [
+      544,
+      [
+       "state-stem"
+      ]
+     ],
+     [
+      578,
+      [
+       "cfr62.22ein",
+       "scan-ciee-ein"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostResearch",
@@ -116,8 +151,8 @@
    "detailSources": [
     "h1b-fundamental-activity",
     "cfr62.4f",
-    "state-stem",
-    "scan-shrm-rd"
+    "scan-shrm-rd",
+    "h1b-cap-exempt-statute"
    ],
    "values": [
     {
@@ -137,7 +172,35 @@
     "basis": "judgment",
     "reason": "Organisations bringing researchers and fellows mostly do research, but residencies, accelerators and convening organisations often do not."
    },
-   "short": "Host does research"
+   "short": "Host does research",
+   "cites": {
+    "detail": [
+     [
+      204,
+      [
+       "h1b-fundamental-activity"
+      ]
+     ],
+     [
+      441,
+      [
+       "cfr62.4f"
+      ]
+     ],
+     [
+      488,
+      [
+       "scan-shrm-rd"
+      ]
+     ],
+     [
+      563,
+      [
+       "h1b-cap-exempt-statute"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostStaff",
@@ -150,9 +213,9 @@
     "aic-host-it",
     "scan-cv-it",
     "scan-aifs-it",
-    "cfr62.22g4",
+    "scan-iie-staff",
     "scan-sg-staff",
-    "scan-iie-staff"
+    "cfr62.22g4"
    ],
    "values": [
     {
@@ -178,7 +241,43 @@
     "basis": "judgment",
     "reason": "No data. Assumes most hosts outside universities are small, and about one in seven has no payroll staff."
    },
-   "short": "Staff at the site"
+   "short": "Staff at the site",
+   "cites": {
+    "detail": [
+     [
+      161,
+      [
+       "scan-cv-count"
+      ]
+     ],
+     [
+      302,
+      [
+       "aic-host-it",
+       "scan-cv-it",
+       "scan-aifs-it"
+      ]
+     ],
+     [
+      396,
+      [
+       "scan-iie-staff"
+      ]
+     ],
+     [
+      438,
+      [
+       "scan-sg-staff"
+      ]
+     ],
+     [
+      499,
+      [
+       "cfr62.22g4"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostYears",
@@ -188,8 +287,8 @@
    "question": "How long has the host operated in the US?",
    "detail": "Count from when the organisation began operating in the US, not from incorporation alone. Why it matters: Intern and Trainee sponsors ask for one or two years; one arts sponsor asks two years for scholars; another asks six months; others weigh \"host organization history\".",
    "detailSources": [
-    "aic-host-it",
     "scan-cv-it",
+    "aic-host-it",
     "scan-iaa-host",
     "scan-gravity-host",
     "scan-intrax-assess"
@@ -227,7 +326,36 @@
     "basis": "judgment",
     "reason": "No data. Assumes most hosts are established and about three in ten are under two years old."
    },
-   "short": "Years operating"
+   "short": "Years operating",
+   "cites": {
+    "detail": [
+     [
+      159,
+      [
+       "scan-cv-it",
+       "aic-host-it"
+      ]
+     ],
+     [
+      205,
+      [
+       "scan-iaa-host"
+      ]
+     ],
+     [
+      230,
+      [
+       "scan-gravity-host"
+      ]
+     ],
+     [
+      272,
+      [
+       "scan-intrax-assess"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostWorkplace",
@@ -237,14 +365,14 @@
    "detail": "The site is the address a J-1 sponsor lists on the DS-2019 form and may visit. Choose the last answer if the host has no US site, or if participants would take part remotely for more than 40% of programme time. Why it matters: every J-1 category ties the visitor to a listed site, State accepts at most 40% remote participation, sponsors ask for a physical US location, and several exclude home offices. No sponsor publishes whether a house where participants live and work is acceptable. Visitor and work-visa routes do not depend on the site.",
    "detailSources": [
     "cfr62.26h",
+    "aic-sitevisit",
     "cfr62.20f",
     "gd2023-01",
     "scan-cv-host",
+    "scan-gravity-host",
     "scan-ciee-homeoffice",
     "scan-sg-homeoffice",
-    "scan-gravity-host",
-    "scan-aifs-residential",
-    "scan-irex-hosts"
+    "scan-aifs-residential"
    ],
    "values": [
     {
@@ -278,7 +406,52 @@
     "basis": "judgment",
     "reason": "No data. Assumes most hosts have their own premises, residential programmes are a small minority, and about one programme in six has no US site or is mostly remote."
    },
-   "short": "Site"
+   "short": "Site",
+   "cites": {
+    "detail": [
+     [
+      63,
+      [
+       "cfr62.26h"
+      ]
+     ],
+     [
+      78,
+      [
+       "aic-sitevisit"
+      ]
+     ],
+     [
+      280,
+      [
+       "cfr62.26h",
+       "cfr62.20f"
+      ]
+     ],
+     [
+      328,
+      [
+       "gd2023-01"
+      ]
+     ],
+     [
+      369,
+      [
+       "scan-cv-host",
+       "scan-gravity-host"
+      ]
+     ],
+     [
+      403,
+      [
+       "scan-ciee-homeoffice",
+       "scan-sg-homeoffice",
+       "scan-gravity-host",
+       "scan-aifs-residential"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostSupervisor",
@@ -287,11 +460,11 @@
    "question": "Will a named person at the site supervise each participant?",
    "detail": "A person qualified in the participant's field, based at the site, who meets the participant regularly, signs evaluations and answers to the sponsor. An employee clearly counts. Whether an unpaid founder or a senior fellow counts is each sponsor's call; answer yes if that person is reliably on site. Why it matters: the regulation requires continuous on-site supervision for Interns and Trainees, and scholar and specialist sponsors ask for a supervisor at the site.",
    "detailSources": [
-    "cfr62.22f-supervision",
+    "cfr62.9staff",
     "scan-cv-supervisor",
     "scan-ciee-supervision",
-    "scan-irex-supervise",
-    "cfr62.9staff"
+    "cfr62.22f-supervision",
+    "scan-irex-supervise"
    ],
    "values": [
     {
@@ -311,7 +484,43 @@
     "basis": "judgment",
     "reason": "Most hosts can name someone; the exceptions are peer-run residencies with nobody senior on site."
    },
-   "short": "On-site supervisor"
+   "short": "On-site supervisor",
+   "cites": {
+    "detail": [
+     [
+      46,
+      [
+       "cfr62.9staff"
+      ]
+     ],
+     [
+      65,
+      [
+       "scan-cv-supervisor"
+      ]
+     ],
+     [
+      120,
+      [
+       "scan-ciee-supervision"
+      ]
+     ],
+     [
+      396,
+      [
+       "cfr62.22f-supervision"
+      ]
+     ],
+     [
+      466,
+      [
+       "scan-cv-supervisor",
+       "scan-ciee-supervision",
+       "scan-irex-supervise"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "hostPay",
@@ -322,9 +531,9 @@
    "detailSources": [
     "V32",
     "V27",
+    "lca-02",
     "tn-10",
     "h1b-lca-wage",
-    "lca-02",
     "lca-04"
    ],
    "values": [
@@ -359,7 +568,42 @@
     "basis": "judgment",
     "reason": "No data. Assumes about a third of programmes pay nothing, a third pay a stipend below a professional salary and a third pay a salary."
    },
-   "short": "Host pay"
+   "short": "Host pay",
+   "cites": {
+    "detail": [
+     [
+      249,
+      [
+       "V32",
+       "V27"
+      ]
+     ],
+     [
+      275,
+      [
+       "lca-02"
+      ]
+     ],
+     [
+      306,
+      [
+       "tn-10"
+      ]
+     ],
+     [
+      364,
+      [
+       "h1b-lca-wage"
+      ]
+     ],
+     [
+      459,
+      [
+       "lca-04"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "feeBudget",
@@ -423,7 +667,37 @@
     "basis": "judgment",
     "reason": "No data. J-1 fees are about one month of living costs in a US city, so few programmes that fund or recruit for a multi-month stay cannot bear them; about a third cannot bear a lawyer-led petition."
    },
-   "short": "Fee budget"
+   "short": "Fee budget",
+   "cites": {
+    "detail": [
+     [
+      254,
+      [
+       "esta-fee-fy2027"
+      ]
+     ],
+     [
+      272,
+      [
+       "V39",
+       "vif-statute"
+      ]
+     ],
+     [
+      311,
+      [
+       "cv-fees",
+       "shrm-fees"
+      ]
+     ],
+     [
+      357,
+      [
+       "o1-attorney-fees"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "nationality",
@@ -434,7 +708,6 @@
    "detailSources": [
     "ban-full-list",
     "ban-partial-list",
-    "ban-partial-classes",
     "V42",
     "V07"
    ],
@@ -487,8 +760,8 @@
      "detail": "The 42 countries whose citizens can visit for up to 90 days without a visa, except Australia, Chile and Singapore, which have their own rows: most of Europe, the UK, New Zealand, Japan, South Korea, Taiwan, Israel and Qatar. Leave out dual nationals of Cuba, Iran, Iraq, North Korea, Sudan or Syria and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011 (Cuba since 2021); they need a visa.",
      "detailSources": [
       "V07",
-      "V12",
-      "V13"
+      "V13",
+      "V12"
      ],
      "weight": {
       "value": 0.37,
@@ -496,9 +769,66 @@
       "reason": "China and India, which are not Visa Waiver countries, supply about 39% of the 116,540 international scholars at US universities; South Korea, Germany, Japan, France, Italy, the UK and Spain make up much of the rest.",
       "sources": [
        "data-open-doors-origin"
-      ]
+      ],
+      "cites": {
+       "reason": [
+        [
+         128,
+         [
+          "data-open-doors-origin"
+         ]
+        ],
+        [
+         215,
+         [
+          "?"
+         ]
+        ]
+       ]
+      }
      },
-     "short": "Visa Waiver countries"
+     "short": "Visa Waiver countries",
+     "cites": {
+      "detail": [
+       [
+        75,
+        [
+         "V07"
+        ]
+       ],
+       [
+        224,
+        [
+         "V07"
+        ]
+       ],
+       [
+        298,
+        [
+         "V13"
+        ]
+       ],
+       [
+        388,
+        [
+         "?"
+        ]
+       ],
+       [
+        407,
+        [
+         "V12"
+        ]
+       ],
+       [
+        425,
+        [
+         "V12",
+         "V13"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "e3",
@@ -518,7 +848,23 @@
       "basis": "judgment",
       "reason": "Australia is a small sender of researchers by headcount."
      },
-     "short": "Australia"
+     "short": "Australia",
+     "cites": {
+      "detail": [
+       [
+        78,
+        [
+         "e3-01"
+        ]
+       ],
+       [
+        120,
+        [
+         "V07"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "h1b1",
@@ -538,7 +884,23 @@
       "basis": "judgment",
       "reason": "Chile and Singapore are small senders of researchers."
      },
-     "short": "Chile or Singapore"
+     "short": "Chile or Singapore",
+     "cites": {
+      "detail": [
+       [
+        92,
+        [
+         "h1b1-01"
+        ]
+       ],
+       [
+        134,
+        [
+         "V07"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "tn",
@@ -557,7 +919,29 @@
       "basis": "judgment",
       "reason": "Canada and Mexico are mid-sized senders of researchers."
      },
-     "short": "Canada or Mexico"
+     "short": "Canada or Mexico",
+     "cites": {
+      "detail": [
+       [
+        77,
+        [
+         "?"
+        ]
+       ],
+       [
+        121,
+        [
+         "tn-13"
+        ]
+       ],
+       [
+        143,
+        [
+         "tn-14"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "other",
@@ -567,8 +951,7 @@
      "effect": "none",
      "detail": "Every country on none of the other lists, including China, India, Brazil, Colombia, the Philippines, Kenya and Pakistan. Their citizens need a visa for every route and face no ban or bond.",
      "detailSources": [
-      "V07",
-      "V53"
+      "V07"
      ],
      "weight": {
       "value": 0.45,
@@ -576,9 +959,29 @@
       "reason": "What is left after the other groups. China and India alone supply about 39% of international scholars at US universities.",
       "sources": [
        "data-open-doors-origin"
-      ]
+      ],
+      "cites": {
+       "reason": [
+        [
+         121,
+         [
+          "data-open-doors-origin"
+         ]
+        ]
+       ]
+      }
      },
-     "short": "Other countries"
+     "short": "Other countries",
+     "cites": {
+      "detail": [
+       [
+        163,
+        [
+         "V07"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "bondOnly",
@@ -592,15 +995,36 @@
      "detailSources": [
       "V42",
       "V43",
-      "V44",
-      "V53"
+      "V44"
      ],
      "weight": {
       "value": 0.04,
       "basis": "judgment",
       "reason": "The list is mostly low-volume senders of researchers."
      },
-     "short": "Bond countries"
+     "short": "Bond countries",
+     "cites": {
+      "detail": [
+       [
+        100,
+        [
+         "V42"
+        ]
+       ],
+       [
+        120,
+        [
+         "V43"
+        ]
+       ],
+       [
+        207,
+        [
+         "V44"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "banPartial",
@@ -621,7 +1045,35 @@
       "basis": "judgment",
       "reason": "Nigeria is the main sender of researchers on the list."
      },
-     "short": "Partial-ban countries"
+     "short": "Partial-ban countries",
+     "cites": {
+      "detail": [
+       [
+        184,
+        [
+         "ban-partial-list"
+        ]
+       ],
+       [
+        233,
+        [
+         "ban-partial-classes"
+        ]
+       ],
+       [
+        257,
+        [
+         "ban-partial-classes"
+        ]
+       ],
+       [
+        308,
+        [
+         "ban-turkmenistan"
+        ]
+       ]
+      ]
+     }
     },
     {
      "id": "banFull",
@@ -641,10 +1093,51 @@
       "basis": "judgment",
       "reason": "Iran is the only large sender of researchers on the list; the rest send few."
      },
-     "short": "Full-ban countries"
+     "short": "Full-ban countries",
+     "cites": {
+      "detail": [
+       [
+        241,
+        [
+         "ban-full-list"
+        ]
+       ],
+       [
+        296,
+        [
+         "ban-full-list"
+        ]
+       ],
+       [
+        355,
+        [
+         "ban-valid-visa-exempt"
+        ]
+       ]
+      ]
+     }
     }
    ],
-   "short": "Nationalities"
+   "short": "Nationalities",
+   "cites": {
+    "detail": [
+     [
+      118,
+      [
+       "ban-full-list",
+       "ban-partial-list",
+       "V42",
+       "V07"
+      ]
+     ],
+     [
+      481,
+      [
+       "?"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "degree",
@@ -656,15 +1149,44 @@
     "h1b-specialty-occupation",
     "tn-01",
     "cv-rs",
-    "shrm-specialist",
-    "cfr62.26d"
+    "cfr62.26d",
+    "shrm-specialist"
    ],
    "baseRate": {
     "mean": 0.9,
     "basis": "judgment",
     "reason": "Researchers and fellows nearly all hold a degree; the exceptions are self-taught practitioners and current undergraduates."
    },
-   "short": "Degree holders"
+   "short": "Degree holders",
+   "cites": {
+    "detail": [
+     [
+      151,
+      [
+       "h1b-specialty-occupation",
+       "tn-01"
+      ]
+     ],
+     [
+      209,
+      [
+       "cv-rs"
+      ]
+     ],
+     [
+      252,
+      [
+       "cfr62.26d"
+      ]
+     ],
+     [
+      329,
+      [
+       "shrm-specialist"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "priorJ",
@@ -681,7 +1203,36 @@
     "basis": "judgment",
     "reason": "Recent J-1 stays are uncommon among people applying from abroad."
    },
-   "short": "Recent J visa"
+   "short": "Recent J visa",
+   "cites": {
+    "detail": [
+     [
+      66,
+      [
+       "cfr62.20d"
+      ]
+     ],
+     [
+      151,
+      [
+       "cfr62.20i2"
+      ]
+     ],
+     [
+      251,
+      [
+       "?"
+      ]
+     ],
+     [
+      319,
+      [
+       "cfr62.20d",
+       "cfr62.20i2"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "homeRule",
@@ -692,8 +1243,8 @@
    "detailSources": [
     "usc1182e",
     "skills2024",
-    "fragomen-skills",
     "data-skills-list-size",
+    "fragomen-skills",
     "data-212e-waivers"
    ],
    "baseRate": {
@@ -701,7 +1252,41 @@
     "basis": "judgment",
     "reason": "No data for non-university hosts. Assumes about one participant in ten holds government funding and about one in ten is from a country whose Skills List covers their field."
    },
-   "short": "Two-year home rule"
+   "short": "Two-year home rule",
+   "cites": {
+    "detail": [
+     [
+      191,
+      [
+       "usc1182e"
+      ]
+     ],
+     [
+      263,
+      [
+       "skills2024"
+      ]
+     ],
+     [
+      297,
+      [
+       "data-skills-list-size"
+      ]
+     ],
+     [
+      347,
+      [
+       "fragomen-skills"
+      ]
+     ],
+     [
+      492,
+      [
+       "data-212e-waivers"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "stayIntent",
@@ -713,15 +1298,27 @@
     "tsg-214b",
     "usc1101j",
     "o1-dual-intent",
-    "h1b-dual-intent",
-    "usc1182e"
+    "h1b-dual-intent"
    ],
    "baseRate": {
     "mean": 0.3,
     "basis": "judgment",
     "reason": "A substantial minority of visiting researchers hope to stay; no data for non-university hosts."
    },
-   "short": "Intend to stay"
+   "short": "Intend to stay",
+   "cites": {
+    "detail": [
+     [
+      178,
+      [
+       "tsg-214b",
+       "usc1101j",
+       "o1-dual-intent",
+       "h1b-dual-intent"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "extraordinary",
@@ -730,7 +1327,6 @@
    "question": "How many participants could meet the O-1A extraordinary-ability standard?",
    "detail": "The standard is a major international award, or evidence for at least three of eight criteria: lesser national or international awards, membership of associations that require outstanding achievement, published material about the person, judging the work of others, original contributions of major significance, scholarly articles, a critical role at a distinguished organisation, and a high salary. USCIS then weighs the evidence as a whole.",
    "detailSources": [
-    "o1-standard",
     "o1-three-of-eight",
     "o1-final-merits"
    ],
@@ -739,7 +1335,29 @@
     "basis": "judgment",
     "reason": "Few early- and mid-career researchers meet three criteria with documents in hand."
    },
-   "short": "Extraordinary ability"
+   "short": "Extraordinary ability",
+   "cites": {
+    "detail": [
+     [
+      44,
+      [
+       "?"
+      ]
+     ],
+     [
+      399,
+      [
+       "o1-three-of-eight"
+      ]
+     ],
+     [
+      442,
+      [
+       "o1-final-merits"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "selfFunded",
@@ -749,15 +1367,32 @@
    "detail": "Count participants with no pay from the host and no salary from a home employer, fellowship, grant, scholarship or government funding. A participant the host pays is not counted. Why it matters: every J-1 sponsor checks that the visitor has funds for the stay, and some refuse visitors funded only by themselves. The model uses this answer only when the host pays nothing.",
    "detailSources": [
     "cfr62.10funds",
-    "iie-selffund",
-    "cenet-funds"
+    "cenet-funds",
+    "iie-selffund"
    ],
    "baseRate": {
     "mean": 0.5,
     "basis": "judgment",
     "reason": "No data. Assumes half of the participants in unpaid programmes pay their own way and half bring a grant, fellowship or employer salary."
    },
-   "short": "Self-funded"
+   "short": "Self-funded",
+   "cites": {
+    "detail": [
+     [
+      260,
+      [
+       "cfr62.10funds",
+       "cenet-funds"
+      ]
+     ],
+     [
+      312,
+      [
+       "iie-selffund"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "stayMonths",
@@ -814,9 +1449,48 @@
     "reason": "The tool is built for stays of roughly 3 to 12 months; 35% of university scholar appointments are under a year.",
     "sources": [
      "data-open-doors-length"
-    ]
+    ],
+    "cites": {
+     "reason": [
+      [
+       111,
+       [
+        "data-open-doors-length"
+       ]
+      ]
+     ]
+    }
    },
-   "short": "Length of stay"
+   "short": "Length of stay",
+   "cites": {
+    "detail": [
+     [
+      180,
+      [
+       "V02"
+      ]
+     ],
+     [
+      212,
+      [
+       "V22"
+      ]
+     ],
+     [
+      248,
+      [
+       "cfr62.21g"
+      ]
+     ],
+     [
+      282,
+      [
+       "cfr62.26i",
+       "cfr62.22k"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "workForHost",
@@ -825,9 +1499,9 @@
    "question": "Will participants do work for the host?",
    "detail": "Work means services that benefit the host, whether paid in money or in kind, such as a free or cheaper room, or board. Unpaid help counts when something is given in return or when it replaces work the host would otherwise pay for. Why it matters: visitors may do no work at all, and help in exchange for room and board counts. J-1 visitors may be compensated only for activities that are part of their approved programme. Work visas are the opposite: they exist only for a job with the host.",
    "detailSources": [
+    "V60",
     "V28",
     "V54",
-    "V60",
     "cfr62.16",
     "read-househelp-j",
     "tn-07"
@@ -858,7 +1532,42 @@
     "basis": "judgment",
     "reason": "No data. Assumes fellowships and residencies split between self-directed stays and stays that contribute to the host, with a quarter asking for general help."
    },
-   "short": "Work for the host"
+   "short": "Work for the host",
+   "cites": {
+    "detail": [
+     [
+      118,
+      [
+       "V60"
+      ]
+     ],
+     [
+      278,
+      [
+       "V28"
+      ]
+     ],
+     [
+      326,
+      [
+       "V54"
+      ]
+     ],
+     [
+      421,
+      [
+       "cfr62.16",
+       "read-househelp-j"
+      ]
+     ],
+     [
+      491,
+      [
+       "tn-07"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "activity",
@@ -871,7 +1580,8 @@
     "cfr62.4b",
     "cfr62.26d",
     "cfr62.22b-purpose",
-    "V26"
+    "V26",
+    "V27"
    ],
    "values": [
     {
@@ -906,9 +1616,54 @@
     "reason": "75% of scholars at US universities mainly do research; hosts outside universities are more mixed.",
     "sources": [
      "data-open-doors"
-    ]
+    ],
+    "cites": {
+     "reason": [
+      [
+       54,
+       [
+        "data-open-doors"
+       ]
+      ]
+     ]
+    }
    },
-   "short": "Main activity"
+   "short": "Main activity",
+   "cites": {
+    "detail": [
+     [
+      122,
+      [
+       "cfr62.4f"
+      ]
+     ],
+     [
+      213,
+      [
+       "cfr62.4b",
+       "cfr62.26d"
+      ]
+     ],
+     [
+      266,
+      [
+       "cfr62.22b-purpose"
+      ]
+     ],
+     [
+      324,
+      [
+       "V26"
+      ]
+     ],
+     [
+      360,
+      [
+       "V27"
+      ]
+     ]
+    ]
+   }
   },
   {
    "id": "field",
@@ -955,9 +1710,47 @@
     "reason": "78% of scholars at US universities are in STEM; hosts outside universities include more policy, arts and business programmes.",
     "sources": [
      "data-open-doors"
-    ]
+    ],
+    "cites": {
+     "reason": [
+      [
+       47,
+       [
+        "data-open-doors"
+       ]
+      ]
+     ]
+    }
    },
-   "short": "Field"
+   "short": "Field",
+   "cites": {
+    "detail": [
+     [
+      69,
+      [
+       "state-stem"
+      ]
+     ],
+     [
+      116,
+      [
+       "scan-iaa-dedicated"
+      ]
+     ],
+     [
+      155,
+      [
+       "tn-02"
+      ]
+     ],
+     [
+      262,
+      [
+       "o1-standard"
+      ]
+     ]
+    ]
+   }
   }
  ]
 }

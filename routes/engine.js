@@ -255,14 +255,14 @@ function scoreVariant(model, variant, ans) {
     probability *= expected;
     const answered = a !== undefined;
     const active = [...hits].map(([r, p]) => ({
-      id: r.id, kind: r.kind, p, reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote,
+      id: r.id, kind: r.kind, p, reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote, quoteSource: r.quoteSource, cites: r.cites,
     }));
     const allowed = rules.filter((r) => r.kind === 'allow').map((r) => ({
-      id: r.id, kind: 'allow', reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote,
+      id: r.id, kind: 'allow', reason: r.reason, basis: r.basis, sources: r.sources || [], quote: r.quote, quoteSource: r.quoteSource, cites: r.cites,
     }));
     if (expected !== 1 || allowed.length) factors.push({ premise: pid, answered, factor: expected, blockRisk, rules: [...active, ...allowed] });
     if (answered && blockRisk >= 1 - EPS) {
-      for (const r of active.filter((x) => x.kind === 'hard')) blockedBy.push({ premise: pid, rule: r.id, reason: r.reason, basis: r.basis, sources: r.sources, quote: r.quote });
+      for (const r of active.filter((x) => x.kind === 'hard')) blockedBy.push({ premise: pid, rule: r.id, reason: r.reason, basis: r.basis, sources: r.sources, quote: r.quote, quoteSource: r.quoteSource, cites: r.cites });
     }
     if (answered && typeof a === 'string' && v.type === 'threshold') {
       const b = v.bands.find((x) => x.id === a);
@@ -290,9 +290,9 @@ function scoreVariant(model, variant, ans) {
     }
     const answered = ids.length > 0 && ids.every((id) => ans.has(id));
     participantShare *= value;
-    terms.push({ id: t.id, label: t.label, value, premises: ids, answered, allow: Boolean(t.allow), reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
+    terms.push({ id: t.id, label: t.label, value, premises: ids, answered, allow: Boolean(t.allow), reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote, quoteSource: t.quoteSource, cites: t.cites });
     if (value <= EPS && answered) {
-      for (const pid of ids) blockedBy.push({ premise: pid, rule: t.id, reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote });
+      for (const pid of ids) blockedBy.push({ premise: pid, rule: t.id, reason: t.reason, basis: t.basis, sources: t.sources || [], quote: t.quote, quoteSource: t.quoteSource, cites: t.cites });
     }
   }
 

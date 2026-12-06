@@ -2,8 +2,90 @@
  "meta": {
   "checked": "2026-12-05",
   "generatedBy": "routes/scripts/build-data.mjs",
-  "note": "Sources with origin \"visa-options\" are copied from visa-options/data; those with origin \"routes\" were added here and their quotes checked against localFile. A source with localFileMatchedBy had no saved copy in visa-options; its localFile is the file in sources/ saved from the same URL that contains the quote (paths are relative to the project folder)."
+  "note": "Sources with origin \"visa-options\" are copied from visa-options/data; those with origin \"routes\" were added here and their quotes checked against localFile. A source with localFileMatchedBy had no saved copy in visa-options; its localFile is the file in sources/ saved from the same URL that contains the quote (paths are relative to the project folder). `unsourced` lists the factual statements in the prose that no source here supports; the interface marks them."
  },
+ "unsourced": [
+  {
+   "where": "ruleSets/jScholar/rules/j.staff.reason",
+   "statement": "All of them vet the host's resources"
+  },
+  {
+   "where": "categories/b1b2/perVisaCost.parts",
+   "statement": "collection reports conflict"
+  },
+  {
+   "where": "categories/jShortTermScholar/maxStayMonths.note",
+   "statement": "The section's introduction still says four months"
+  },
+  {
+   "where": "categories/jInternTrainee/rules/it.pay.reason",
+   "statement": "others allow unpaid placements if the participant shows funds"
+  },
+  {
+   "where": "categories/o1a/perVisaCost.parts",
+   "statement": "Premium processing ($2,965)"
+  },
+  {
+   "where": "categories/o1a/rules/o1.field.reason",
+   "statement": "artists use O-1B, which has a different standard"
+  },
+  {
+   "where": "categories/e3/rules/e3.entity.reason",
+   "statement": "The labour condition application is filed by a US employer"
+  },
+  {
+   "where": "categories/h1b1/rules/h1b1.entity.reason",
+   "statement": "The labour condition application is filed by a US employer"
+  },
+  {
+   "where": "routes/esta/base.reason",
+   "statement": "Nobody has to agree: an eligible person applies online"
+  },
+  {
+   "where": "routes/h1bCapExempt/base.reason",
+   "statement": "small research nonprofits do file"
+  },
+  {
+   "where": "routes/tn/base.reason",
+   "statement": "No petition or sponsor: the host writes a job letter"
+  },
+  {
+   "where": "routes/irex/base.reason",
+   "statement": "and Specialist appears only on its 2026 hub page"
+  },
+  {
+   "where": "routes/aic/perVisaCost.parts",
+   "statement": "export screening $150"
+  },
+  {
+   "where": "routes/intrax/base.reason",
+   "statement": "is used to small hosts"
+  },
+  {
+   "where": "premises/nationality.detail",
+   "statement": "The travel-ban lists are reviewed every 180 days and the bond list can change on 15 days' notice"
+  },
+  {
+   "where": "premises/nationality/groups/vwpOther.detail",
+   "statement": "and people who have travelled to those countries or to Libya, Somalia or Yemen since 2011"
+  },
+  {
+   "where": "premises/nationality/groups/vwpOther/weight.reason",
+   "statement": "South Korea, Germany, Japan, France, Italy, the UK and Spain make up much of the rest"
+  },
+  {
+   "where": "premises/nationality/groups/tn.detail",
+   "statement": "Citizens of Canada and Mexico can take TN status for a paid professional job"
+  },
+  {
+   "where": "premises/priorJ.detail",
+   "statement": "J stays of under six months and stays as a Short-term Scholar do not count toward the 12-month bar"
+  },
+  {
+   "where": "premises/extraordinary.detail",
+   "statement": "The standard is a major international award"
+  }
+ ],
  "sources": {
   "V02": {
    "id": "V02",
@@ -56,17 +138,6 @@
    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html",
    "quote": "Nationals of VWP countries who are also nationals of Cuba, Democratic People's Republic of Korea, Iran, Iraq, Sudan, or Syria.",
    "claim": "Dual nationals of Cuba, North Korea, Iran, Iraq, Sudan or Syria cannot use the VWP.",
-   "checked": "2026-12-05",
-   "localFile": "visa-options/sources/visitor/tsg-vwp.md",
-   "origin": "visa-options"
-  },
-  "V15": {
-   "id": "V15",
-   "kind": "guidance",
-   "title": "Visa Waiver Program (travel.state.gov)",
-   "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html",
-   "quote": "A recent visa refusal for any reason could result in denial of ESTA authorization, additional review at the port of entry, or denial of admission to the United States.",
-   "claim": "A recent visa refusal (including under 214(b)) can lead to ESTA denial or extra scrutiny at the border.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sources/visitor/tsg-vwp.md",
    "origin": "visa-options"
@@ -1182,17 +1253,6 @@
    "localFile": "sources/sponsors/irex-application.md",
    "localFileMatchedBy": "url and quote"
   },
-  "j1-flyer-2025-intern": {
-   "id": "j1-flyer-2025-intern",
-   "kind": "guidance",
-   "title": "State Department: 2025 Intern Exchange Visitors flyer",
-   "url": "https://j1visa.state.gov/wp-content/uploads/2026/04/2025-Intern-Exchange-Visitors-CY-Flyer.pdf",
-   "quote": "2025 New Intern Exchange Visitors – 16,877",
-   "claim": "State's own 2025 flyer: 16,877 new J-1 Interns in 2025.",
-   "checked": "2026-12-05",
-   "localFile": "visa-options/sources/crosscutting/state-flyer-2025-intern.md",
-   "origin": "visa-options"
-  },
   "j1-flyer-2025-specialist": {
    "id": "j1-flyer-2025-specialist",
    "kind": "guidance",
@@ -1267,17 +1327,6 @@
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/LIST-NOTES.md",
    "origin": "routes"
-  },
-  "mrv-fees": {
-   "id": "mrv-fees",
-   "kind": "guidance",
-   "title": "Fees for Visa Services",
-   "url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html",
-   "quote": "E - Treaty Trader/Investor, Australian Professional Specialty category visa: $315.00",
-   "claim": "State's visa application fees: $185 for B, J and TN; $205 for petition-based H, L and O; $315 for E (including E-3). The J fee is waived for US-government-sponsored exchanges. (This is Exa's cached copy; the live page returned HTTP 403.)",
-   "checked": "2026-12-05",
-   "localFile": "visa-options/sources/crosscutting/travel-state-fees-visa-services.md",
-   "origin": "visa-options"
   },
   "niv-fy2024-e3-h1b1": {
    "id": "niv-fy2024-e3-h1b1",
@@ -1589,6 +1638,26 @@
    "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
    "origin": "routes"
   },
+  "scan-cenet-accredited": {
+   "id": "scan-cenet-accredited",
+   "kind": "sponsor",
+   "title": "Cenet: researcher and specialist programme page (host requirements)",
+   "url": "https://www.cenet.org/programs/researcher-specialist-short-term-scholar-professor-exchange-usa",
+   "quote": "Be an accredited post-secondary institution",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
+   "origin": "routes"
+  },
+  "scan-cenet-aisafety": {
+   "id": "scan-cenet-aisafety",
+   "kind": "sponsor",
+   "title": "Cenet: how international researchers are shaping AI innovation (placements)",
+   "url": "https://www.cenet.org/impact/how-international-researchers-are-shaping-the-future-of-ai-innovation",
+   "quote": "Esben K.C. is working in AI safety, including research into model behavior and benchmarks for how AI models may influence users.",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
+   "origin": "routes"
+  },
   "scan-cenet-contact": {
    "id": "scan-cenet-contact",
    "kind": "sponsor",
@@ -1665,6 +1734,16 @@
    "title": "CIEE: host organisation requirements (prohibited hosts)",
    "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements",
    "quote": "home offices generally are prohibited from hosting",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
+   "origin": "routes"
+  },
+  "scan-ciee-largest": {
+   "id": "scan-ciee-largest",
+   "kind": "sponsor",
+   "title": "CIEE: size (our scan summary)",
+   "url": "https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists",
+   "quote": "CIEE is the largest J-1 sponsor (30,000+ participants a year",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
    "origin": "routes"
@@ -1799,6 +1878,16 @@
    "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
    "origin": "routes"
   },
+  "scan-gravity-designated": {
+   "id": "scan-gravity-designated",
+   "kind": "sponsor",
+   "title": "Gravity International Programs: categories claimed (scan frontmatter)",
+   "url": "http://www.gravityintprog.com/",
+   "quote": "in Specialist, Training and Intern categories",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
+   "origin": "routes"
+  },
   "scan-gravity-fees": {
    "id": "scan-gravity-fees",
    "kind": "sponsor",
@@ -1885,6 +1974,16 @@
    "title": "International Arts & Artists: insurance (scan frontmatter)",
    "url": "https://artsandartists.org/cultural-exchange-programs/",
    "quote": "Seven Corners from $71/month",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
+   "origin": "routes"
+  },
+  "scan-iaa-residency": {
+   "id": "scan-iaa-residency",
+   "kind": "sponsor",
+   "title": "International Arts & Artists: known hosts (our scan summary)",
+   "url": "https://www.artsandartists.org/",
+   "quote": "Artpace San Antonio (artist residency)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
    "origin": "routes"
@@ -2045,6 +2144,16 @@
    "title": "Intrax Global Internships: intern and trainee host office (our scan summary)",
    "url": "https://www.globalinternships.com/partners/attorneys",
    "quote": "suitable office (not a supervisor's residence)",
+   "checked": "2026-12-05",
+   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
+   "origin": "routes"
+  },
+  "scan-intrax-rs2023": {
+   "id": "scan-intrax-rs2023",
+   "kind": "sponsor",
+   "title": "Intrax Global Internships: Research Scholar designation",
+   "url": "https://www.globalinternships.com/programs/research-scholar",
+   "quote": "Intrax has been a U.S. Department of State-designated J-1 Research Scholar sponsor since 2023",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
    "origin": "routes"

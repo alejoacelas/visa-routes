@@ -358,4 +358,38 @@ check('a host with no employees: scholar routes are lowered, not removed, except
   near(route(evaluate(model, { hostStaff: '1to4' }), 'ciee').probability, route(five, 'ciee').probability);
 });
 
+// Footnotes: every number in the prose must sit inside its text and open a real source, and a
+// source list must be exactly what its text cites (plus the source of a quoted rule).
+check('every footnote sits inside its text and names a known source', () => {
+  let marks = 0;
+  const visit = (o, where) => {
+    if (Array.isArray(o)) { o.forEach((x, i) => visit(x, `${where}/${(x && x.id) || i}`)); return; }
+    if (!o || typeof o !== 'object') return;
+    if (o.cites) {
+      const cited = new Set();
+      for (const [field, list] of Object.entries(o.cites)) {
+        assert.equal(typeof o[field], 'string', `${where}.${field}`);
+        assert.ok(!/[{}]/.test(o[field]), `${where}.${field} still has a marker`);
+        for (const [at, ids] of list) {
+          assert.ok(at > 0 && at <= o[field].length, `${where}.${field} offset ${at}`);
+          for (const id of ids) { marks++; if (id !== '?') { assert.ok(sourcesJson.sources[id], `${where}: unknown source ${id}`); cited.add(id); } }
+        }
+      }
+      if (o.quoteSource) cited.add(o.quoteSource);
+      assert.deepEqual([...(o.sources || o.detailSources)].sort(), [...cited].sort(), where);
+    }
+    if (o.quote !== undefined) assert.equal(sourcesJson.sources[o.quoteSource].quote, o.quote, `${where}: quote and its source`);
+    for (const [k, v] of Object.entries(o)) if (k !== 'cites') visit(v, `${where}/${k}`);
+  };
+  visit(routesJson, 'routes');
+  visit(premisesJson, 'premises');
+  assert.ok(marks > 400, `only ${marks} footnotes`);
+  // The statements flagged as having no source are the ones marked in the prose.
+  const flagged = JSON.stringify([routesJson, premisesJson]).split('"?"').length - 1;
+  assert.equal(sourcesJson.unsourced.length, flagged);
+  // A blocked route carries the footnotes of the rule that blocked it.
+  const b = route(evaluate(model, { hostWorkplace: 'remote' }), 'ciee').blockedBy[0];
+  assert.ok(b.cites.reason.length && b.quoteSource);
+});
+
 console.log(`\n${checks.length} checks passed`);
