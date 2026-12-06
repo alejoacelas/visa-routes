@@ -1,0 +1,995 @@
+// Interface for the routes decision tool. What each element is for is in ../DESIGN.md.
+// Saved page text is shown as text only, never as markup.
+
+import { loadModel, evaluate, analyse } from '../engine.js';
+import { example, exampleTitle } from '../example.js';
+import { locate } from './locate.js';
+
+const STORE = 'visa-routes.v1';
+const VIEWS = ['questions', 'routes', 'blockers'];
+const $ = (sel, el = document) => el.querySelector(sel);
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false && kid !== '') el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const kbd = (t) => h('kbd', null, t);
+
+// ---------- model ----------
+
+const [premisesJson, routesJson, sourcesJson] = await Promise.all(
+  ['premises', 'routes', 'sources'].map((n) => fetch(new URL(`../data/${n}.json`, import.meta.url)).then((r) => r.json())),
+);
+const model = loadModel(premisesJson, routesJson);
+const P = Object.fromEntries(model.premises.map((p) => [p.id, p]));
+const DEF = Object.fromEntries(model.routes.map((r) => [r.id, r]));
+const SRC = sourcesJson.sources;
+const GROUP = Object.fromEntries(premisesJson.groups.map((g) => [g.id, g.label]));
+
+// Fixed order for the board and the strips: by kind of route, named sponsors before whole categories.
+const ORDER = routesJson.groups.flatMap((g) => {
+  const rs = model.routes.filter((r) => r.group === g.id);
+  return [...rs.filter((r) => r.kind === 'sponsor'), ...rs.filter((r) => r.kind !== 'sponsor')];
+});
+const FIRST_OF_GROUP = new Set(routesJson.groups.map((g) => ORDER.find((r) => r.group === g.id).id));
+const TOP_SCORE = analyse(model, {}).questions[0].score;
+
+// ---------- state ----------
+
+const state = {
+  answers: {},      // premise id -> value, 'unknown', or { part: value | 'unknown' }
+  order: [],        // premise ids in the order they were answered
+  current: null,    // the question in the card; null when none is left
+  view: 'questions',
+  hi: -1,           // highlighted option, previewed on the board
+  preview: null,    // answers to preview, or null
+  step: 'choose',   // 'exact' while the exact-number field has the keys
+  def: false,       // definition open
+  part: 0,          // active row of a multi question
+  open: new Set(),  // opened route ids
+  last: null,       // { label, before } for the change shown since the last answer
+  sel: 0,           // selected card in the routes view
+  selB: 0,          // selected row in the blockers view
+  undo: null,
+};
+let A;       // analysis of the stored answers
+let R;       // route id -> scored route
+let openQs;  // unanswered questions, most informative first
+
+function recompute() {
+  A = analyse(model, state.answers);
+  R = new Map(A.routes.map((r) => [r.id, r]));
+  openQs = A.questions.filter((q) => state.answers[q.premise] === undefined);
+}
+const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue, blocked: r.blocked }]));
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current })); } catch { /* storage unavailable */ }
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s && s.answers) {
+      evaluate(model, s.answers); // throws if a stored answer no longer fits the model
+      state.answers = s.answers;
+      state.order = (s.order || []).filter((id) => P[id] && s.answers[id] !== undefined);
+      for (const id of Object.keys(s.answers)) if (P[id] && !state.order.includes(id)) state.order.push(id);
+      recompute();
+      state.current = P[s.current] ? s.current : s.current === null && !openQs.length ? null : (openQs[0] || {}).premise || null;
+      return;
+    }
+  } catch { /* fall through to an empty start */ }
+  state.answers = {}; state.order = [];
+  recompute();
+  state.current = openQs[0].premise;
+}
+
+// ---------- formatting ----------
+
+const pct0 = (x) => `${Math.round(x * 100)}%`;
+const pct1 = (x) => `${(x * 100).toFixed(1)}%`;
+const pts = (d) => `${d > 0 ? '+' : '−'}${Math.abs(d * 100).toFixed(1)}`;
+const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+const months = (n) => (n >= 24 && n % 12 === 0 ? `${n / 12} years` : `${n} months`);
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const UNIT = {
+  'full-time employees': (n) => plural(n, 'employee'),
+  years: (n) => plural(n, 'year'),
+  'USD per year': (n) => `${usd(n)} a year`,
+  'USD per participant': (n) => usd(n),
+  months: (n) => plural(n, 'month'),
+  'percent of programme time': (n) => `${n}%`,
+};
+const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
+
+// The answer to a premise in a few words. `a` defaults to the stored answer.
+function answerText(p, a = state.answers[p.id]) {
+  if (a === undefined) return 'not answered';
+  if (a === 'unknown') return "Don't know";
+  if (p.type === 'fraction') return pct0(a);
+  if (p.type === 'threshold') {
+    if (typeof a === 'number') return UNIT[p.unit](a);
+    const b = p.bands.find((x) => x.id === a);
+    return b.short || b.label;
+  }
+  if (p.type === 'multi') {
+    const given = p.parts.filter((x) => typeof a[x.id] === 'number');
+    const shown = given.filter((x) => a[x.id] > 0).sort((x, y) => a[y.id] - a[x.id]).map((x) => `${x.short} ${pct0(a[x.id])}`);
+    return shown.length ? shown.join(', ') : given.length ? 'None from the listed groups' : "Don't know";
+  }
+  const v = p.values.find((x) => x.id === a);
+  return v.short || v.label;
+}
+// A variable is a premise or one part of a multi premise ("nationality.vwp").
+function variable(id, answers = state.answers) {
+  const [pid, partId] = id.split('.');
+  const p = P[pid];
+  if (!partId) return { p, short: p.short, text: answerText(p, answers[pid]), answered: answers[pid] !== undefined && answers[pid] !== 'unknown' };
+  const part = p.parts.find((x) => x.id === partId);
+  const a = answers[pid] && answers[pid] !== 'unknown' ? answers[pid][partId] : undefined;
+  const known = typeof a === 'number';
+  return { p, part, short: part.short, text: known ? pct0(a) : `assumed ${pct0(part.baseRate.mean)}`, answered: known };
+}
+const said = (id, answers) => { const v = variable(id, answers); return `${v.short}: ${v.text}`; };
+const BASIS = { law: 'law', guidance: 'guidance', sponsor: 'sponsor rule', practitioner: 'practice', reading: 'our reading', judgment: 'judgment', decision: 'budget' };
+const tag = (basis, hard) => h('span', { class: `tag${hard ? ' hard' : ''}` }, BASIS[basis] || basis);
+
+// ---------- effects of an answer ----------
+
+function effectOf(answers, base = R) {
+  const by = new Map(evaluate(model, answers).routes.map((r) => [r.id, r]));
+  return { by, ...compare(base, by) };
+}
+function compare(before, after) {
+  const out = { removed: [], back: [], up: 0, down: 0, net: 0 };
+  for (const def of ORDER) {
+    const o = before.get(def.id);
+    const n = after.get(def.id);
+    const d = (n.expectedValue ?? n.ev) - (o.expectedValue ?? o.ev);
+    out.net += d;
+    if (n.blocked && !o.blocked) out.removed.push(def.id);
+    else if (!n.blocked && o.blocked) out.back.push(def.id);
+    else if (d > 5e-4) out.up++;
+    else if (d < -5e-4) out.down++;
+  }
+  return out;
+}
+const changeText = (c) => [
+  c.removed.length && `${c.removed.length} removed`, c.back.length && `${c.back.length} back`,
+  c.down && `${c.down} lower`, c.up && `${c.up} higher`,
+].filter(Boolean).join(' · ') || 'no route changes';
+
+// The routes whose expected value depends on where in the band the exact number falls.
+function exactMatters(p, bandId) {
+  const b = p.bands.find((x) => x.id === bandId);
+  const cuts = new Set();
+  for (const r of model.routes) for (const v of r.variants) {
+    for (const rule of v.rules) if (rule.premise === p.id && rule.when) [rule.when.lt, rule.when.gte].forEach((c) => c !== undefined && cuts.add(c));
+    if (v.stayPremise === p.id) cuts.add(v.maxStayMonths);
+  }
+  const step = p.exact.integer ? 1 : 0.01;
+  const edges = [b.lo, ...[...cuts].filter((c) => c > b.lo && c < b.hi).sort((x, y) => x - y), b.hi];
+  const points = new Set([b.lo, b.hi - step]);
+  for (let i = 0; i < edges.length - 1; i++) points.add(p.exact.integer ? Math.floor((edges[i] + edges[i + 1] - step) / 2) : (edges[i] + edges[i + 1]) / 2);
+  const seen = new Map();
+  for (const x of points) {
+    if (!(x >= b.lo && x < b.hi)) continue;
+    for (const r of evaluate(model, { ...state.answers, [p.id]: x }).routes) {
+      const s = seen.get(r.id) || { lo: Infinity, hi: -Infinity };
+      s.lo = Math.min(s.lo, r.expectedValue); s.hi = Math.max(s.hi, r.expectedValue);
+      seen.set(r.id, s);
+    }
+  }
+  return ORDER.filter((def) => { const s = seen.get(def.id); return s && s.hi - s.lo > 5e-4; }).map((def) => def.id);
+}
+
+// ---------- sources ----------
+
+function chips(ids) {
+  if (!ids || !ids.length) return null;
+  return h('div', { class: 'srcs' }, ids.filter((id) => SRC[id]).map((id) => {
+    const t = SRC[id].title;
+    return h('button', { class: 'c', title: t, onclick: (e) => { e.stopPropagation(); openSource(id, e.currentTarget); } }, t.length > 38 ? `${t.slice(0, 36).trimEnd()}…` : t);
+  }));
+}
+const drawer = $('#drawer');
+let drawerChip = null;
+const KIND = { law: 'Law', guidance: 'Government guidance', sponsor: 'Sponsor page', practitioner: 'Practitioner source', unverified: 'Unverified', reading: 'Our reading' };
+
+async function openSource(id, chip) {
+  const s = SRC[id];
+  if (drawerChip) drawerChip.classList.remove('on');
+  drawerChip = chip || null;
+  if (drawerChip) drawerChip.classList.add('on');
+  const body = h('div', { class: 'pb' }, s.localFile ? 'Loading the saved copy…' : '');
+  drawer.replaceChildren(
+    h('div', { class: 'ph' },
+      h('button', { class: 'x', onclick: closeSource }, 'Close', kbd('esc')),
+      h('div', { class: 't' }, s.title),
+      h('div', { class: 'm' }, h('span', { class: 'tag' }, KIND[s.kind] || s.kind), h('span', null, `checked ${s.checked}`), h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.url)),
+      s.quote && h('blockquote', { class: 'q' }, s.quote),
+      s.claim && h('p', { class: 'claim' }, s.claim),
+      s.note && h('p', { class: 'claim' }, s.note),
+    ),
+    h('div', { class: 'rawh' }, s.localFile ? ['Saved copy', h('span', null, s.localFile)] : 'No saved copy: follow the link'),
+    body,
+  );
+  drawer.hidden = false;
+  renderKeys();
+  if (!s.localFile) return;
+  let text;
+  try {
+    const res = await fetch(new URL(`../../${s.localFile}`, import.meta.url));
+    if (!res.ok) throw new Error(res.status);
+    text = await res.text();
+  } catch {
+    body.textContent = 'The saved copy could not be loaded. Serve the project folder (one level above routes/) so that it is reachable.';
+    return;
+  }
+  if (drawerChip !== (chip || null)) return; // another source was opened meanwhile
+  const ranges = locate(text, s.quote);
+  body.replaceChildren();
+  let at = 0;
+  let first = null;
+  for (const [a, b] of ranges || []) {
+    body.append(text.slice(at, a));
+    const m = h('mark', null, text.slice(a, b));
+    first = first || m;
+    body.append(m);
+    at = b;
+  }
+  body.append(text.slice(at));
+  if (first) body.scrollTop = Math.max(0, first.offsetTop - body.offsetTop - 80);
+}
+function closeSource() {
+  drawer.hidden = true;
+  if (drawerChip) { drawerChip.classList.remove('on'); drawerChip = null; }
+  renderKeys();
+}
+
+// ---------- strips ----------
+
+const alpha = (ev) => (0.16 + 0.84 * Math.min(1, Math.sqrt(ev / 0.3))).toFixed(2);
+function strip(by, base) {
+  return h('span', { class: 'strip' }, ORDER.map((def) => {
+    const r = by.get(def.id);
+    const cls = [FIRST_OF_GROUP.has(def.id) && def !== ORDER[0] && 'g', r.blocked && 'out', r.blocked && base && !base.get(def.id).blocked && 'new'].filter(Boolean).join(' ');
+    return h('i', { class: cls, style: r.blocked ? null : `--a:${alpha(r.expectedValue)}`, title: `${def.short}: ${r.blocked ? 'removed' : pct1(r.expectedValue)}` });
+  }));
+}
+
+// ---------- header ----------
+
+function renderHeader() {
+  const openCount = A.routes.filter((r) => !r.blocked).length;
+  const tabs = [
+    ['questions', 'Questions', `${state.order.length}/${model.premises.length}`, 'Q'],
+    ['routes', 'Routes', `${openCount} open`, 'R'],
+    ['blockers', 'Blockers', `${A.routes.length - openCount} removed`, 'B'],
+  ];
+  $('#tabs').replaceChildren(...tabs.map(([id, name, n, key]) => h('button', { role: 'tab', 'aria-selected': String(state.view === id), id: `tab-${id}`, onclick: () => go(id) }, name, h('span', { class: 'n' }, n), kbd(key))));
+  $('#space').replaceChildren(strip(R));
+  $('#asof').textContent = `as of ${new Date(`${routesJson.meta.checked}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · not legal advice`;
+}
+
+function renderKeys() {
+  const k = (keys, what) => h('span', null, ...[].concat(keys).map((x) => [kbd(x), ' ']), what);
+  let items;
+  $('#keys').hidden = !drawer.hidden; // the drawer shows its own key
+  if (state.view === 'questions') {
+    const m = mode();
+    items = [
+      m === 'options' && k('1–9', 'answer'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
+      m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'fraction' && k(['↑', '↓'], 'five points up or down'),
+      m !== 'options' && m !== 'done' && k('0–9', 'type a number'),
+      k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', "don't know"),
+      k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
+    ];
+  } else if (state.view === 'routes') items = [k(['↑', '↓'], 'select a route'), k('Q', 'questions'), k('B', 'blockers')];
+  else items = [k(['↑', '↓'], 'select'), k('⏎', 'change that answer'), k('Q', 'questions'), k('R', 'routes')];
+  $('#keys').replaceChildren(...items.filter(Boolean));
+}
+
+// ---------- route detail: the chain behind a route's numbers ----------
+
+function premiseLink(id, answers) {
+  const v = variable(id, answers);
+  return h('button', { class: `pr${v.answered ? '' : ' open-p'}`, title: 'Open this question', onclick: (e) => { e.stopPropagation(); ask(v.p.id, v.part && v.part.id); } }, `${v.short}: ${v.text}`);
+}
+function step(f, what, why, quote, sources, cls = '') {
+  return h('div', { class: `step ${cls}` },
+    h('span', { class: `f${f === '×0' ? ' zero' : ''}` }, f), h('span', { class: 'what' }, what),
+    why && h('div', { class: 'why' }, why), quote && h('blockquote', null, quote), sources && sources.length ? chips(sources) : null);
+}
+const times = (x) => (x <= 1e-12 ? '×0' : `×${x.toFixed(2)}`);
+
+function routeDetail(r) {
+  const def = DEF[r.id];
+  const cat = model.categories[r.category];
+  const cost = def.perVisaCost || cat.perVisaCost;
+  const out = h('div', { class: 'det' });
+
+  if (r.blocked) {
+    const rules = new Map();
+    for (const b of r.blockedBy) {
+      const key = b.rule;
+      if (!rules.has(key)) rules.set(key, { ...b, premises: [] });
+      if (!rules.get(key).premises.includes(b.premise)) rules.get(key).premises.push(b.premise);
+    }
+    out.append(h('div', { class: 'chain' },
+      h('h4', null, 'Removed by'),
+      [...rules.values()].map((b) => {
+        const isCost = b.rule === 'cost';
+        const c = DEF[r.id].perVisaCost || model.categories[b.category].perVisaCost;
+        return step('×0',
+          [b.premises.map((id) => premiseLink(id)), tag(b.basis || (isCost ? 'decision' : 'law'), true), def.categories.length > 1 && h('span', { class: 'mute' }, `as ${model.categories[b.category].label}`)],
+          isCost ? `${b.reason} ${c.parts}` : b.reason, b.quote, isCost ? c.sources : b.sources);
+      })));
+    return out;
+  }
+
+  out.append(h('div', { class: 'facts' },
+    def.kind === 'sponsor' && h('span', null, `as ${r.categoryLabel}`),
+    h('span', null, `up to ${months(r.maxStayMonths)}`),
+    h('span', null, `about ${usd(r.perVisaCostUsd)} a person in fees`),
+  ));
+
+  // Chance
+  const answered = r.factors.filter((f) => f.answered).sort((a, b) => a.factor - b.factor);
+  const unanswered = r.factors.filter((f) => !f.answered).sort((a, b) => a.factor - b.factor);
+  const chance = h('div', { class: 'chain' },
+    h('h4', null, 'Chance', h('span', { class: 'v' }, pct1(r.probability)), h('span', { class: 'of' }, 'that it works out and leads to visas')),
+    step(pct0(r.base), ['Starting point', tag(def.base.basis)], def.base.reason, null, def.base.sources),
+    answered.map((f) => {
+      const rules = f.rules.filter((x) => x.kind !== 'allow' || f.factor === 1);
+      const hard = rules.some((x) => x.kind === 'hard');
+      const isCost = rules.some((x) => x.id === 'cost');
+      return step(times(f.factor),
+        [premiseLink(f.premise), rules.map((x) => (x.kind === 'allow' ? h('span', { class: 'tag' }, 'allowed') : null)), tag(isCost ? 'decision' : rules[0] ? rules[0].basis : 'judgment', hard),
+          r.needsExact.includes(f.premise) && h('span', { class: 'mute' }, 'an exact number would settle this')],
+        rules.map((x) => h('div', null, x.id === 'cost' ? `${x.reason} ${cost.parts}` : x.reason)),
+        (rules.find((x) => x.quote) || {}).quote,
+        [...new Set(rules.flatMap((x) => (x.id === 'cost' ? cost.sources : x.sources)))]);
+    }),
+    unanswered.length ? h('div', { class: 'sub-h' }, 'Not answered yet: averaged over the base rates') : null,
+    unanswered.map((f) => step(times(f.factor), [premiseLink(f.premise), f.blockRisk > 1e-9 && h('span', { class: 'chip cut' }, `${pct0(f.blockRisk)} chance this removes it`)], null, null, null, 'open-q')),
+  );
+
+  // Covers
+  const stayP = P[model.meta.stayPremise];
+  const terms = r.terms.filter((t) => t.allow || t.value < 0.9995);
+  const covers = h('div', { class: 'chain' },
+    h('h4', null, 'Covers', h('span', { class: 'v' }, pct1(r.value)), h('span', { class: 'of' }, 'of the participants and their stay, if it works')),
+    step(times(r.stayCoverage), [`Longest stay ${months(r.maxStayMonths)}`, premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cat.maxStayMonths.note, null, cat.maxStayMonths.sources),
+    terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], t.reason, t.quote, t.sources)),
+  );
+
+  const fees = h('div', { class: 'chain' },
+    h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, 'a person, for a six-month stay')),
+    step('', [cost.parts, tag(cost.basis)], cost.reason, null, cost.sources));
+
+  out.append(chance, covers, fees);
+  return out;
+}
+
+const removedBy = (r, answers) => [...new Set(r.blockedBy.map((b) => b.premise))].map((id) => said(id, answers)).join(' + ');
+
+// ---------- board ----------
+
+const board = h('section', { class: 'board panel', 'aria-label': 'All routes' });
+const askEl = h('div', { class: 'ask' }, h('div'), h('div'), board);
+const rows = new Map();
+function buildBoard() {
+  board.append(
+    h('div', { class: 'bh' }, h('span', { class: 'count' }),
+      h('span', { class: 'legend' }, h('span', null, h('i', { class: 'cov' }), 'covers if it works'), h('span', null, h('i'), 'expected'))),
+    h('div', { class: 'status' }),
+  );
+  for (const def of ORDER) {
+    if (FIRST_OF_GROUP.has(def.id)) board.append(h('div', { class: 'grp' }, routesJson.groups.find((g) => g.id === def.group).label));
+    const el = h('div', { class: 'row' },
+      h('button', { 'aria-expanded': 'false', title: def.label, onclick: () => toggleRoute(def.id) },
+        h('span', { class: 'car' }), h('span', { class: 'nm' }, def.short),
+        h('span', { class: 'barw' }, h('i', { class: 'cov' }), h('i', { class: 'ev' }), h('i', { class: 'was', hidden: true })),
+        h('span', { class: 'why' }), h('span', { class: 'ev-n' }), h('span', { class: 'dl' })),
+    );
+    rows.set(def.id, el);
+    board.append(el);
+  }
+}
+function toggleRoute(id) {
+  if (state.open.has(id)) state.open.delete(id); else state.open.add(id);
+  paintBoard(true);
+}
+
+// Paints the board from the stored answers, or from the previewed answers when there are any.
+function paintBoard(details = false) {
+  const pv = state.preview ? effectOf(state.preview) : null;
+  const shown = pv ? pv.by : R;
+  const answers = state.preview || state.answers;
+  board.classList.toggle('pv', Boolean(pv));
+  $('.count', board).textContent = `${[...shown.values()].filter((r) => !r.blocked).length} of ${ORDER.length} routes open`;
+
+  const status = $('.status', board);
+  if (pv) {
+    const pid = Object.keys(state.preview).find((id) => state.preview[id] !== state.answers[id]) || state.current;
+    status.replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'multi' ? 'as entered' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
+  } else if (state.last) {
+    status.replaceChildren(h('b', null, state.last.label), ` — ${changeText(compare(state.last.before, R))}`);
+  } else status.replaceChildren();
+
+  for (const def of ORDER) {
+    const el = rows.get(def.id);
+    const r = shown.get(def.id);
+    const now = R.get(def.id);
+    const before = pv ? { ev: now.expectedValue, blocked: now.blocked } : state.last ? state.last.before.get(def.id) : null;
+    el.classList.toggle('out', r.blocked);
+    $('.cov', el).style.width = `${r.blocked ? 0 : r.value * 100}%`;
+    $('.ev', el).style.width = `${r.blocked ? 0 : r.expectedValue * 100}%`;
+    const was = $('.was', el);
+    was.hidden = !(pv && !now.blocked && !r.blocked && Math.abs(r.expectedValue - now.expectedValue) > 5e-4);
+    was.style.left = `${now.expectedValue * 100}%`;
+    $('.ev-n', el).textContent = r.blocked ? '' : pct1(r.expectedValue);
+    $('.why', el).textContent = r.blocked ? removedBy(r, answers) : '';
+    const dl = $('.dl', el);
+    const d = before ? r.expectedValue - before.ev : 0;
+    dl.className = 'dl';
+    if (before && r.blocked && !before.blocked) { dl.textContent = 'removed'; dl.classList.add('down'); }
+    else if (before && !r.blocked && before.blocked) { dl.textContent = 'back'; dl.classList.add('up'); }
+    else if (Math.abs(d) > 5e-4) { dl.textContent = pts(d); dl.classList.add(d > 0 ? 'up' : 'down'); }
+    else dl.textContent = '';
+
+    const isOpen = state.open.has(def.id);
+    el.classList.toggle('open', isOpen);
+    $('button', el).setAttribute('aria-expanded', String(isOpen));
+    const det = $('.det', el);
+    if (!isOpen) { if (det) det.remove(); } else if (details || !det) { if (det) det.remove(); el.append(routeDetail(now)); }
+  }
+}
+
+// ---------- questions view ----------
+
+function mode() {
+  const p = P[state.current];
+  if (state.view !== 'questions') return state.view;
+  if (!p) return 'done';
+  if (p.type === 'fraction' || p.type === 'multi') return p.type;
+  return state.step === 'exact' ? 'exact' : 'options';
+}
+const optionsOf = (p) => p.bands || p.values;
+const touch = matchMedia('(hover: none)').matches;
+
+function setPreview(answers) {
+  state.preview = answers;
+  paintBoard();
+}
+function setHi(i) {
+  if (state.hi === i) return;
+  state.hi = i;
+  const p = P[state.current];
+  const opts = optionsOf(p);
+  document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
+  setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : opts[i].id });
+}
+
+function commit(pid, value, { askExact = true } = {}) {
+  const p = P[pid];
+  const before = snapshot();
+  state.answers[pid] = value;
+  if (!state.order.includes(pid)) state.order.push(pid);
+  state.undo = null;
+  recompute();
+  state.last = { label: p.type === 'multi' ? `${p.short} answered` : `${p.short}: ${answerText(p)}`, before };
+  state.preview = null;
+  state.hi = -1;
+  // After a range is chosen, stay on the question when an exact number would change a route.
+  if (askExact && p.type === 'threshold' && typeof value === 'string' && value !== 'unknown' && exactMatters(p, value).length > 0) state.step = 'exact';
+  else advance();
+  render();
+}
+function advance() {
+  state.current = openQs.length ? openQs[0].premise : null;
+  resetCard();
+}
+function resetCard() { state.step = 'choose'; state.hi = -1; state.def = false; state.part = 0; state.preview = null; }
+function ask(pid, partId) {
+  state.current = pid;
+  resetCard();
+  if (partId) state.part = Math.max(0, P[pid].parts.findIndex((x) => x.id === partId));
+  if (state.view !== 'questions') go('questions'); else render();
+  window.scrollTo({ top: 0 });
+}
+function nav(dir) {
+  const seq = [...state.order, ...openQs.map((q) => q.premise)];
+  if (!seq.length) return;
+  const i = state.current === null ? seq.length : seq.indexOf(state.current);
+  const j = Math.min(seq.length, Math.max(0, i + dir));
+  if (j === i) return;
+  state.current = j === seq.length ? (openQs.length ? seq[seq.length - 1] : null) : seq[j];
+  resetCard();
+  render();
+}
+
+const parsePct = (s) => { const t = s.trim().replace('%', ''); if (t === '') return undefined; const n = Number(t); return Number.isFinite(n) && n >= 0 && n <= 100 ? n / 100 : NaN; };
+function parseExact(p, s) {
+  const t = s.trim().replace(/[$,%\s]/g, '');
+  if (t === '') return undefined;
+  const n = Number(t);
+  const top = p.bands[p.bands.length - 1];
+  return Number.isFinite(n) && n >= p.bands[0].lo && n < top.hi && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
+}
+const field = () => $('.card input.n');
+
+function confirmCard() {
+  const p = P[state.current];
+  const m = mode();
+  if (m === 'done') return go('routes');
+  if (m === 'options') {
+    const opts = optionsOf(p);
+    if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : opts[state.hi].id);
+    if (state.answers[p.id] !== undefined) { advance(); render(); }
+    return;
+  }
+  if (m === 'exact') {
+    const el = field();
+    const n = parseExact(p, el.value);
+    if (Number.isNaN(n)) return el.classList.add('bad');
+    const a = state.answers[p.id];
+    if (n === undefined) {
+      if (typeof a === 'number') return commit(p.id, bandOf(p, a).id, { askExact: false });
+      advance(); return render();
+    }
+    state.step = 'choose';
+    return commit(p.id, n);
+  }
+  if (m === 'fraction') {
+    const el = field();
+    const x = parsePct(el.value);
+    if (Number.isNaN(x)) return el.classList.add('bad');
+    return commit(p.id, x === undefined ? 'unknown' : x);
+  }
+  // multi
+  const value = {};
+  let bad = false;
+  let any = false;
+  document.querySelectorAll('.part input').forEach((el, i) => {
+    const x = parsePct(el.value);
+    if (Number.isNaN(x)) { el.classList.add('bad'); bad = true; }
+    value[p.parts[i].id] = x === undefined ? 'unknown' : x;
+    any = any || x !== undefined;
+  });
+  if (!bad) commit(p.id, any ? value : 'unknown');
+}
+function dontKnow() {
+  const p = P[state.current];
+  const m = mode();
+  if (m === 'done') return;
+  if (m === 'exact') { field().value = ''; return confirmCard(); }
+  if (m === 'multi') {
+    const inputs = [...document.querySelectorAll('.part input')];
+    inputs[state.part].value = '';
+    multiPreview(p);
+    if (state.part < inputs.length - 1) focusPart(state.part + 1);
+    return;
+  }
+  commit(p.id, 'unknown');
+}
+
+function renderCard() {
+  const p = P[state.current];
+  if (!p) {
+    return h('section', { class: 'card panel done' },
+      h('div', { class: 'top' }, h('span', { class: 'label' }, 'All questions answered')),
+      h('h2', null, `${A.routes.filter((r) => !r.blocked).length} routes are open.`),
+      h('p', null, 'Any answer below can still be changed.'),
+      h('button', { class: 'go', onclick: () => go('routes') }, 'See the routes', kbd('⏎')));
+  }
+  const a = state.answers[p.id];
+  const q = A.questions.find((x) => x.premise === p.id);
+  const openCount = A.routes.filter((r) => !r.blocked).length;
+  const cuts = new Set(A.blockers.filter((b) => b.premise === p.id).flatMap((b) => b.blocks));
+  const hint = a !== undefined && a !== 'unknown'
+    ? (cuts.size ? `your answer removes ${plural(cuts.size, 'route')}` : 'answered')
+    : q && q.couldBlock.length ? `could remove ${q.couldBlock.length} of the ${openCount} open routes` : q ? `moves ${plural(q.routesAffected, 'route')}` : '';
+
+  const card = h('section', { class: 'card panel' },
+    h('div', { class: 'top' }, h('span', { class: 'label' }, GROUP[p.group]), h('span', { class: 'hint' }, hint)),
+    h('h2', null, p.question),
+    h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide the definition' : 'Definition and why it matters', kbd('D')),
+    state.def && definition(p),
+  );
+  card.append(...[].concat(p.type === 'fraction' ? fractionControl(p, a) : p.type === 'multi' ? multiControl(p, a) : optionsControl(p, a)));
+  return card;
+}
+
+function definition(p) {
+  const [what, why] = p.detail.split(' Why it matters: ');
+  const br = p.baseRate;
+  return h('div', { class: 'def' },
+    h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why),
+    chips(p.detailSources),
+    br && h('p', { style: 'margin-top:8px' }, h('b', null, "If you don't know. "), br.mean !== undefined ? `${pct0(br.mean)} is assumed. ` : 'The percentages beside the answers are assumed. ', br.reason, ' ', tag(br.basis)),
+    br && chips(br.sources));
+}
+
+function optionsControl(p, a) {
+  const opts = optionsOf(p);
+  const stored = typeof a === 'number' ? bandOf(p, a).id : a;
+  const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, opts.map((o, i) => {
+    const eff = effectOf({ ...state.answers, [p.id]: o.id });
+    const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
+    return h('button', {
+      class: `opt${stored === o.id ? ' on' : ''}${state.hi === i ? ' hi' : ''}`, onclick: () => commit(p.id, o.id), onpointermove: (e) => pointerMoved(e) && setHi(i),
+    }, kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
+    h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
+      eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
+    h('span', { class: 'br' }, pct0(p.baseRate.dist[o.id])));
+  }),
+  h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
+    kbd('space'), h('span', null, "Don't know", h('span', { class: 'note' }, 'the percentages on the right are used'))));
+
+  const out = [h('div', { class: 'cols' }, h('span', null, 'the routes if so'), h('span', null, 'if unknown')), list];
+  if (p.type === 'threshold' && stored && stored !== 'unknown') {
+    const settles = exactMatters(p, stored);
+    if (settles.length || typeof a === 'number') {
+      const input = h('input', { class: `n`, inputmode: 'decimal', autocomplete: 'off', id: 'exact', value: typeof a === 'number' ? String(a) : '',
+        onfocus: () => { if (state.step !== 'exact') { state.step = 'exact'; setHiQuiet(); renderKeys(); } },
+        oninput: (e) => { e.target.classList.remove('bad'); const n = parseExact(p, e.target.value); setPreview(typeof n === 'number' && !Number.isNaN(n) ? { ...state.answers, [p.id]: n } : null); } });
+      out.push(h('div', { class: 'exact' },
+        h('div', { class: 'field' }, h('label', { for: 'exact' }, p.exact.prompt), input, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎'))),
+        h('p', { class: 'settle' }, settles.length
+          ? ['An exact number would settle ', h('b', null, plural(settles.length, 'route')), `: ${settles.slice(0, 4).map((id) => DEF[id].short).join(', ')}${settles.length > 4 ? ` and ${settles.length - 4} more` : ''}. Leave it empty to keep the range.`]
+          : 'No route depends on the exact number within this range.')));
+    }
+  }
+  return out;
+}
+function setHiQuiet() { state.hi = -1; document.querySelectorAll('.opts .opt.hi').forEach((el) => el.classList.remove('hi')); }
+
+function fractionControl(p, a) {
+  const mean = p.baseRate.mean;
+  const start = typeof a === 'number' ? String(Math.round(a * 1000) / 10) : '';
+  const range = h('input', { type: 'range', min: 0, max: 100, step: 1, value: start === '' ? Math.round(mean * 100) : start, 'aria-label': 'Percentage', tabindex: -1 });
+  const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: 'frac', placeholder: String(Math.round(mean * 100)), value: start });
+  const sync = () => {
+    input.classList.remove('bad');
+    const x = parsePct(input.value);
+    if (typeof x === 'number' && !Number.isNaN(x)) range.value = x * 100;
+    setPreview(typeof x === 'number' && !Number.isNaN(x) ? { ...state.answers, [p.id]: x } : null);
+  };
+  input.addEventListener('input', sync);
+  range.addEventListener('input', () => { input.value = range.value; sync(); });
+  return h('div', { class: 'frac' },
+    h('div', { class: 'field' }, input, h('span', { class: 'unit' }, '% of participants'), h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎'))),
+    h('div', { class: 'slide' }, range, h('span', { class: 'tick', style: `left:calc(8px + (100% - 16px) * ${mean})` }, `${pct0(mean)} if unknown`)),
+    h('div', { class: 'opts' }, h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, "Don't know", h('span', { class: 'note' }, `${pct0(mean)} is assumed`)))));
+}
+
+function multiPreview(p) {
+  const value = {};
+  let ok = true;
+  document.querySelectorAll('.part input').forEach((el, i) => {
+    const x = parsePct(el.value);
+    if (Number.isNaN(x)) ok = false;
+    value[p.parts[i].id] = x === undefined || Number.isNaN(x) ? 'unknown' : x;
+  });
+  setPreview(ok ? { ...state.answers, [p.id]: value } : null);
+}
+function focusPart(i) {
+  const inputs = document.querySelectorAll('.part input');
+  if (inputs[i]) { inputs[i].focus(); inputs[i].select(); }
+}
+function multiControl(p, a) {
+  const stored = a && a !== 'unknown' ? a : {};
+  const about = h('div', { class: 'def' });
+  const showPart = (i) => {
+    state.part = i;
+    const part = p.parts[i];
+    document.querySelectorAll('.part').forEach((el, j) => el.classList.toggle('act', j === i));
+    about.replaceChildren(...[h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources),
+      h('p', { style: 'margin-top:8px' }, h('b', null, "If you don't know. "), `${pct0(part.baseRate.mean)} is assumed. `, part.baseRate.reason, ' ', tag(part.baseRate.basis)), chips(part.baseRate.sources)].filter(Boolean));
+  };
+  const list = h('div', { class: 'parts' }, p.parts.map((part, i) => {
+    const v = stored[part.id];
+    const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: `part-${part.id}`, placeholder: String(Math.round(part.baseRate.mean * 100)), value: typeof v === 'number' ? String(Math.round(v * 1000) / 10) : '',
+      onfocus: () => showPart(i), oninput: (e) => { e.target.classList.remove('bad'); multiPreview(p); } });
+    return h('div', { class: `part${i === state.part ? ' act' : ''}` }, h('label', { for: `part-${part.id}` }, part.label), input, h('span', { class: 'unit' }, '%'));
+  }));
+  queueMicrotask(() => showPart(state.part));
+  return h('div', { class: 'frac' }, list,
+    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'An empty row means unknown: the grey number is assumed.')),
+    about);
+}
+
+function renderLists() {
+  const cur = state.current;
+  const next = h('section', { class: 'list' },
+    h('h3', { class: 'label' }, `Up next · ${openQs.length}`, h('span', { class: 'sub' }, 'ordered by how much the answer could change the routes')),
+    openQs.map((q) => h('button', { class: `qrow${q.premise === cur ? ' cur' : ''}`, title: P[q.premise].question, onclick: () => ask(q.premise) },
+      h('span', null, P[q.premise].short),
+      h('span', { class: 'imp' }, h('i', { style: `width:${Math.min(100, (q.score / TOP_SCORE) * 100)}%` })),
+      h('span', { class: 'cb' }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))));
+  const done = h('section', { class: 'list' },
+    h('h3', { class: 'label' }, `Answered · ${state.order.length}`, state.order.length ? h('span', { class: 'sub' }, 'click one to change it') : null),
+    state.order.map((id) => {
+      const p = P[id];
+      const cuts = new Set(A.blockers.filter((b) => b.premise === id).flatMap((b) => b.blocks));
+      return h('button', { class: `arow${id === cur ? ' cur' : ''}`, title: p.question, onclick: () => ask(id) },
+        h('span', null, p.short), h('span', { class: `ans${state.answers[id] === 'unknown' ? ' unk' : ''}` }, answerText(p)),
+        h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
+    }));
+  const tools = h('div', { class: 'tools' },
+    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone') }, 'Undo'),
+    h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle.toLowerCase()}`),
+    state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared', true) }, 'Clear all answers') : null);
+  return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
+}
+function replaceAnswers(answers, order, label, keepUndo) {
+  const undo = keepUndo ? { answers: state.answers, order: state.order } : null;
+  const before = snapshot();
+  state.answers = answers;
+  state.order = [...order];
+  recompute();
+  state.undo = undo;
+  state.last = { label, before };
+  advance();
+  render();
+}
+
+// ---------- routes view: the plan ----------
+
+function contactLink(c) {
+  if (c.type === 'email') return h('a', { href: `mailto:${c.value}` }, c.value);
+  if (c.type === 'phone') return h('a', { href: `tel:${c.value.replace(/[^\d+]/g, '')}` }, c.value);
+  let text = c.value;
+  try { const u = new URL(c.value); text = (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, ''); } catch { /* keep the raw value */ }
+  return h('a', { href: c.value, target: '_blank', rel: 'noopener', title: c.value }, `${c.type === 'form' ? 'Form' : 'Page'}: ${text.length > 44 ? `${text.slice(0, 42)}…` : text} ↗`);
+}
+const jumpTo = (id) => { const v = variable(id); ask(v.p.id, v.part && v.part.id); };
+
+// Everything about one route: what to do next, what to raise, what could still remove it, and the chain.
+function planDetail(r) {
+  const def = DEF[r.id];
+  if (r.blocked) {
+    return h('div', { class: 'pd' },
+      h('h3', { class: 'gone' }, def.label),
+      h('p', { class: 'eq' }, 'Removed. Change an answer below to bring it back.'),
+      routeDetail(r));
+  }
+  const contacts = def.effort.contacts || [];
+  const notes = [def.effort.note, ...contacts.map((c) => c.note)].filter(Boolean).join(' ');
+  const weak = r.factors.filter((f) => f.answered && f.factor < 0.9995).sort((a, b) => a.factor - b.factor);
+  const risks = r.openRisks.slice().sort((a, b) => b.blockRisk - a.blockRisk);
+  const raise = { self: 'Weak points', lawyer: 'Put to the lawyer', search: 'Weak points' }[r.effort.channel] || 'Raise with them';
+  return h('div', { class: 'pd' },
+    h('h3', null, def.label, def.kind === 'sponsor' && h('span', { class: 'via' }, `as ${r.categoryLabel}`)),
+    h('p', { class: 'eq' }, `${pct0(r.probability)} chance × ${pct0(r.value)} covered = `, h('b', null, `${pct1(r.expectedValue)} expected`)),
+    h('div', { class: 'next' },
+      h('div', { class: 'k' }, 'Next step'),
+      h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink)),
+      notes && h('div', { class: 'mute' }, notes),
+      chips(def.effort.sources)),
+    weak.length ? h('div', null, h('div', { class: 'k' }, raise),
+      h('div', { class: 'chips' }, weak.map((f) => h('span', { class: 'chip' }, said(f.premise), h('span', { class: 'x' }, times(f.factor)))))) : null,
+    risks.length || r.needsExact.length ? h('div', null, h('div', { class: 'k' }, 'Could still remove it'),
+      h('div', { class: 'chips' },
+        risks.map((x) => h('button', { class: 'chip cut', title: 'Answer this question', onclick: () => ask(x.premise) }, P[x.premise].short, h('span', { class: 'x' }, pct0(x.blockRisk)))),
+        r.needsExact.map((id) => h('button', { class: 'chip cut', onclick: () => ask(id) }, `${P[id].short}: an exact number would settle it`)))) : null,
+    routeDetail(r));
+}
+
+function planList() { return [...A.routes.filter((r) => !r.blocked), ...A.routes.filter((r) => r.blocked)]; }
+const narrow = matchMedia('(max-width: 920px)');
+narrow.addEventListener('change', () => { if (state.view === 'routes') renderView(); });
+
+function renderPlan() {
+  const list = planList();
+  const openN = list.filter((r) => !r.blocked).length;
+  state.sel = Math.max(0, Math.min(state.sel, list.length - 1));
+  const detail = h('section', { class: 'pdetail panel' }, planDetail(list[state.sel]));
+  const row = (r, i) => {
+    const def = DEF[r.id];
+    const el = h('button', { class: `prow${r.blocked ? ' gone' : ''}${state.sel === i ? ' sel' : ''}`, 'aria-current': state.sel === i ? 'true' : null, title: def.label, onclick: () => { state.sel = i; keyNav = false; renderView(); } },
+      h('span', { class: 'rk' }, r.blocked ? '✕' : i + 1), h('span', { class: 'nm' }, def.short),
+      r.blocked ? h('span', { class: 'why' }, removedBy(r)) : [
+        h('span', { class: 'barw' }, h('i', { class: 'cov', style: `width:${r.value * 100}%` }), h('i', { class: 'ev', style: `width:${r.expectedValue * 100}%` })),
+        h('span', { class: 'ev-n' }, pct1(r.expectedValue)), h('span', { class: 'do' }, r.effort.action)]);
+    return narrow.matches && state.sel === i ? [el, detail] : el;
+  };
+  return h('div', { class: 'plan' },
+    h('div', { class: 'plist' },
+      h('div', { class: 'lede' }, h('h2', null, `${plural(openN, 'route')} to approach`),
+        h('span', { class: 'sub' }, 'Approach all of them, in this order: expected value divided by the effort of finding out.')),
+      list.slice(0, openN).map(row),
+      list.length > openN ? h('div', { class: 'sect' }, h('h3', null, `Removed · ${list.length - openN}`), h('span', { class: 'sub' }, 'by the answer shown')) : null,
+      list.slice(openN).map((r, i) => row(r, openN + i))),
+    narrow.matches ? null : detail);
+}
+
+// ---------- blockers view ----------
+
+// Routes that come back are always listed; of the routes that only rise, the six largest, with the rest behind a button.
+function gainChips(rs) {
+  const chip = (r) => h('span', { class: `chip${r.unblocked ? ' gain' : ''}`, title: r.label }, r.unblocked ? 'back: ' : '', DEF[r.id].short, h('span', { class: 'x' }, pts(r.gain)));
+  const back = rs.filter((r) => r.unblocked);
+  const up = rs.filter((r) => !r.unblocked);
+  const box = h('div', { class: 'chips' }, back.map(chip), up.slice(0, 6).map(chip));
+  if (up.length > 6) {
+    const rest = up.slice(6);
+    box.append(h('button', { class: 'chip', onclick: (e) => { e.currentTarget.replaceWith(...rest.map(chip)); } }, `and ${rest.length} more, ${pts(rest.reduce((t, r) => t + r.gain, 0))}`));
+  }
+  return box;
+}
+
+function blockerRows() { return A.blockers.filter((b) => b.regain > 5e-4 || b.blocks.length); }
+function renderBlockers() {
+  const rowsB = blockerRows();
+  const free = A.blockers.filter((b) => !(b.regain > 5e-4 || b.blocks.length));
+  const max = Math.max(...rowsB.map((b) => b.regain), 0.01);
+  state.selB = Math.max(0, Math.min(state.selB, rowsB.length - 1));
+  if (!state.order.length) return h('div', { class: 'cost' }, h('div', { class: 'lede' }, h('h2', null, 'Nothing stated yet')), h('p', { class: 'empty' }, 'Each answer you give appears here with the routes it removes and what a different answer would regain.'));
+  return h('div', { class: 'cost' },
+    h('div', { class: 'lede' }, h('h2', null, 'What each answer costs'),
+      h('span', { class: 'sub' }, 'Ordered by what a different answer would regain. One point is one percentage point of one route’s expected value.')),
+    rowsB.length ? null : h('p', { class: 'empty' }, 'None of the answers so far removes a route or lowers one.'),
+    rowsB.map((b, i) => {
+      const v = variable(b.variable);
+      const jump = () => jumpTo(b.variable);
+      const byAnswer = new Map();
+      for (const r of b.routes.filter((x) => x.unblocked || x.gain > 5e-4)) {
+        const label = v.part ? r.answerLabel : answerText(v.p, r.answer);
+        if (!byAnswer.has(label)) byAnswer.set(label, []);
+        byAnswer.get(label).push(r);
+      }
+      const alts = [...byAnswer].sort((x, y) => y[1].reduce((s, r) => s + r.gain, 0) - x[1].reduce((s, r) => s + r.gain, 0));
+      const regained = new Set(b.routes.filter((r) => r.unblocked).map((r) => r.id));
+      return h('article', { class: `br-row panel${state.selB === i ? ' sel' : ''}` },
+        h('div', { class: 'said' },
+          h('span', { class: 'p' }, v.short), h('span', { class: 'a' }, v.text),
+          h('button', { class: 'chg', onclick: jump }, 'Change this answer', state.selB === i ? kbd('⏎') : null),
+          b.blocks.length ? h('div', null, h('div', { class: 'k' }, `Removes ${plural(b.blocks.length, 'route')}`),
+            h('div', { class: 'chips' }, b.blocks.map((id) => {
+              const also = [...new Set(R.get(id).blockedBy.map((x) => x.premise))].filter((x) => x !== b.variable);
+              return h('span', { class: 'chip cut', title: regained.has(id) ? 'Comes back if this answer changes' : `Also removed by ${also.map((x) => variable(x).short).join(', ')}` },
+                DEF[id].short, !regained.has(id) && also.length ? h('span', { class: 'x' }, `also ${also.map((x) => variable(x).short).join(', ')}`) : null);
+            }))) : null),
+        h('div', null,
+          h('div', { class: 'k' }, 'A different answer would regain'),
+          h('div', { class: 'regain' }, h('div', { class: 'rb' }, h('i', { style: `width:${(b.regain / max) * 100}%` })), h('span', { class: 'pts' }, `${pts(b.regain)} points`)),
+          h('div', { class: 'alt' }, alts.map(([label, rs]) => h('div', null,
+            h('div', { class: 'if' }, 'If ', h('b', null, label), `: ${pts(rs.reduce((s, r) => s + r.gain, 0))}`),
+            gainChips(rs)))),
+          !b.routes.length ? h('p', { class: 'mute', style: 'margin:6px 0 0;font-size:13.5px' }, 'Nothing by itself: every route it removes is also removed by another answer.') : null));
+    }),
+    free.length ? h('p', { class: 'nocost' }, `${plural(free.length, 'answer')} that cost nothing: `, free.map((b) => h('button', { class: 'chip', style: 'margin-right:4px', onclick: () => jumpTo(b.variable) }, said(b.variable)))) : null);
+}
+
+// ---------- render ----------
+
+function renderView() {
+  const view = $('#view');
+  if (state.view === 'questions') {
+    // The board stays in the page between answers so that its bars move instead of being redrawn.
+    if (askEl.parentNode !== view) view.replaceChildren(askEl);
+    askEl.replaceChild(renderCard(), askEl.children[0]);
+    askEl.replaceChild(renderLists(), askEl.children[1]);
+    paintBoard(true);
+    if (!touch) {
+      const m = mode();
+      if (m === 'fraction' || m === 'exact') { const el = field(); if (el) { el.focus(); el.select(); } }
+      if (m === 'multi') focusPart(state.part);
+    }
+  } else {
+    view.replaceChildren(state.view === 'routes' ? renderPlan() : renderBlockers());
+    const sel = $('.sel', view);
+    if (sel && keyNav) sel.scrollIntoView({ block: 'nearest' });
+  }
+}
+function render() {
+  renderHeader();
+  renderView();
+  renderKeys();
+  save();
+}
+function go(view) {
+  if (location.hash !== `#${view}`) location.hash = view; // hashchange renders
+  else { state.view = view; render(); }
+}
+addEventListener('hashchange', () => {
+  const v = location.hash.slice(1);
+  state.view = VIEWS.includes(v) ? v : 'questions';
+  state.preview = null; state.hi = -1; keyNav = false;
+  render();
+  window.scrollTo({ top: 0 });
+});
+
+// ---------- pointer and keys ----------
+
+// A pointer event counts as movement only if the pointer really moved, so that a card
+// redrawn under a resting pointer does not start a preview.
+let lastXY = '';
+addEventListener('pointermove', (e) => { lastXY = `${e.clientX},${e.clientY}`; }); // runs after the handlers on the options
+const pointerMoved = (e) => `${e.clientX},${e.clientY}` !== lastXY;
+// A button clicked with the pointer gives the keys back to the page.
+addEventListener('click', (e) => { if (e.detail > 0 && document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); });
+
+let keyNav = false;
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (!drawer.hidden) { closeSource(); e.preventDefault(); } return; }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { if (state.view === 'questions') { e.preventDefault(); go('routes'); } return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || !drawer.hidden) return;
+  const t = e.target;
+  const typing = t.tagName === 'INPUT' && t.type !== 'range';
+  const onControl = t.tagName === 'BUTTON' || t.tagName === 'A';
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (onControl && (k === 'Enter' || k === ' ')) return; // the focused control handles it
+  const done = () => e.preventDefault();
+
+  if (k === 'q') { done(); return go('questions'); }
+  if (k === 'r') { done(); return go('routes'); }
+  if (k === 'b') { done(); return go('blockers'); }
+
+  if (state.view === 'routes' || state.view === 'blockers') {
+    const isRoutes = state.view === 'routes';
+    const n = isRoutes ? planList().length : blockerRows().length;
+    const key = isRoutes ? 'sel' : 'selB';
+    if (k === 'ArrowDown' || k === 'ArrowUp') { done(); keyNav = true; state[key] = Math.max(0, Math.min(n - 1, state[key] + (k === 'ArrowDown' ? 1 : -1))); return renderView(); }
+    if (!isRoutes && k === 'Enter') { const b = blockerRows()[state.selB]; if (b) { done(); jumpTo(b.variable); } }
+    return;
+  }
+
+  // questions view
+  const m = mode();
+  const p = P[state.current];
+  if (k === 'ArrowLeft') { done(); return nav(-1); }
+  if (k === 'ArrowRight') { done(); return nav(1); }
+  if (k === 'd' && p) { done(); state.def = !state.def; return render(); }
+  if (k === 'Enter') { done(); return confirmCard(); }
+  if (k === ' ') { done(); return dontKnow(); }
+  if (m === 'options') {
+    const opts = optionsOf(p);
+    if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, opts[Number(k) - 1].id); }
+    if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1)); }
+    if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1)); }
+    return;
+  }
+  if (m === 'exact') {
+    const el = field();
+    if (k === 'ArrowUp' || (k === 'Backspace' && el.value === '')) { done(); state.step = 'choose'; state.preview = null; el.blur(); renderKeys(); return setHi(optionsOf(p).findIndex((o) => o.id === (typeof state.answers[p.id] === 'number' ? bandOf(p, state.answers[p.id]).id : state.answers[p.id]))); }
+    if (!typing && /^[0-9.]$/.test(k)) el.focus();
+    return;
+  }
+  if (m === 'fraction') {
+    const el = field();
+    if (k === 'ArrowUp' || k === 'ArrowDown') {
+      done();
+      const now = parsePct(el.value);
+      const from = typeof now === 'number' && !Number.isNaN(now) ? now * 100 : p.baseRate.mean * 100;
+      const next = k === 'ArrowUp' ? Math.floor(from / 5 + 1 + 1e-9) * 5 : Math.ceil(from / 5 - 1 - 1e-9) * 5;
+      el.value = String(Math.max(0, Math.min(100, next)));
+      el.dispatchEvent(new Event('input'));
+      return;
+    }
+    if (!typing && /^[0-9.]$/.test(k)) el.focus();
+    return;
+  }
+  if (m === 'multi') {
+    if (k === 'ArrowDown' || k === 'ArrowUp') { done(); return focusPart(Math.max(0, Math.min(p.parts.length - 1, state.part + (k === 'ArrowDown' ? 1 : -1)))); }
+    if (!typing && /^[0-9.]$/.test(k)) focusPart(state.part);
+  }
+});
+
+// ---------- start ----------
+
+load();
+buildBoard();
+state.view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'questions';
+render();

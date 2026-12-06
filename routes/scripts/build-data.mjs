@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { locate } from '../app/locate.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.resolve(HERE, '../..');
@@ -963,8 +964,8 @@ for (const p of premises) {
   }
 }
 const ROUTE_SHORT = {
-  esta: 'ESTA', b1b2: 'B-1/B-2', jResearchScholarOther: 'Research Scholar, other sponsor', jShortTermScholarOther: 'Short-term Scholar, other sponsor',
-  jSpecialistOther: 'Specialist, other sponsor', jInternTrainee: 'Intern / Trainee', o1a: 'O-1A', h1bCapExempt: 'H-1B cap-exempt', tn: 'TN', e3: 'E-3', h1b1: 'H-1B1',
+  esta: 'ESTA', b1b2: 'B-1/B-2', jResearchScholarOther: 'Research Scholar (other sponsors)', jShortTermScholarOther: 'Short-term Scholar (other sponsors)',
+  jSpecialistOther: 'Specialist (other sponsors)', jInternTrainee: 'Intern / Trainee', o1a: 'O-1A', h1bCapExempt: 'H-1B cap-exempt', tn: 'TN', e3: 'E-3', h1b1: 'H-1B1',
   cenet: 'Cenet', iie: 'IIE', aic: 'AIC', aifs: 'AIFS', iaa: 'IA&A', gravity: 'Gravity', intrax: 'Intrax', panAtlantic: 'Pan Atlantic',
 };
 for (const r of routes) r.short = ROUTE_SHORT[r.id] || r.label;
@@ -1064,17 +1065,48 @@ for (const id of Object.keys(varType)) if (!usedVars.has(id)) fail(`Premise ${id
 // Source checks: every quote added here must appear in its saved copy.
 const squash = (s) => s.replace(/\s+/g, ' ');
 const sources = {};
+
+// A source copied from visa-options without a saved copy gets one from the project's own
+// sources/ folder when a file there was saved from the same URL and contains the quote.
+const sameUrl = (u) => u.replace(/#.*$/, '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').toLowerCase();
+const savedByUrl = new Map();
+for (const dir of ['sources/law', 'sources/policy', 'sources/sponsors']) {
+  for (const name of fs.readdirSync(path.join(PROJECT, dir)).filter((n) => n.endsWith('.md')).sort()) {
+    const text = read(`${dir}/${name}`);
+    const m = text.slice(0, 2000).match(/^(?:- )?URL:\s*(\S+)/m);
+    if (!m) continue;
+    const key = sameUrl(m[1]);
+    if (!savedByUrl.has(key)) savedByUrl.set(key, []);
+    savedByUrl.get(key).push({ file: `${dir}/${name}`, text });
+  }
+}
+// Corrections to sources copied from visa-options, which this folder does not edit.
+const CORRECTED = {
+  // The quoted sentence is in section 62.12(b)(1)(ii) (verification before issuing a DS-2019), not in 62.10(a)(1).
+  'cfr62.10funds': { title: '22 CFR 62.12(b)(1)(ii) Sponsor must verify finances', url: 'https://www.ecfr.gov/current/title-22/section-62.12' },
+};
+const savedCopy = (s) => {
+  const saved = savedByUrl.get(sameUrl(s.url)) || [];
+  if (!s.quote) return saved.length ? saved[0].file : null; // a reading of ours: the text it reads
+  const pieces = s.quote.split(/\s*(?:\.\.\.|\u2026)\s*/).filter(Boolean);
+  const hit = saved.find(({ text }) => pieces.every((q) => locate(text, q)));
+  return hit ? hit.file : null;
+};
 for (const id of [...usedSources].sort()) {
   if (own[id]) {
     const { file, ...rest } = own[id];
     if (!squash(read(file)).includes(squash(rest.quote))) fail(`Quote of ${id} not found in ${file}`);
     sources[id] = { id, ...rest, checked: CHECKED, localFile: file, origin: 'routes' };
   } else {
-    const s = upstream[id];
+    const s = { ...upstream[id], ...(CORRECTED[id] || {}) };
     sources[id] = {
       id, kind: s.kind, title: s.title, url: s.url, quote: s.quote, ...(s.note ? { note: s.note } : {}), ...(s.claim ? { claim: s.claim } : {}),
       checked: s.checked, ...(s.localFile ? { localFile: path.posix.normalize(`visa-options/${s.localFile}`) } : {}), origin: 'visa-options',
     };
+    if (!s.localFile) {
+      const file = savedCopy(s);
+      if (file) Object.assign(sources[id], { localFile: file, localFileMatchedBy: 'url and quote' });
+    }
   }
 }
 
@@ -1124,7 +1156,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const write = (name, obj) => fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(obj, null, 1)}\n`);
 write('premises.json', premisesOut);
 write('routes.json', routesOut);
-write('sources.json', { meta: { checked: CHECKED, generatedBy: 'routes/scripts/build-data.mjs', note: 'Sources with origin "visa-options" are copied from visa-options/data; those with origin "routes" were added here and their quotes checked against localFile (paths are relative to the project folder).' }, sources });
+write('sources.json', { meta: { checked: CHECKED, generatedBy: 'routes/scripts/build-data.mjs', note: 'Sources with origin "visa-options" are copied from visa-options/data; those with origin "routes" were added here and their quotes checked against localFile. A source with localFileMatchedBy had no saved copy in visa-options; its localFile is the file in sources/ saved from the same URL that contains the quote (paths are relative to the project folder).' }, sources });
 
 const nVars = Object.keys(varType).length;
 console.log(`premises: ${premises.length} (${nVars} variables), categories: ${Object.keys(categories).length}, routes: ${routes.length} (${routes.filter((r) => r.kind === 'sponsor').length} sponsor), sources: ${Object.keys(sources).length}`);

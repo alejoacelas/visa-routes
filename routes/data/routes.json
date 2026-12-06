@@ -1962,7 +1962,7 @@
     ],
     "note": "No known contact: find a sponsor first."
    },
-   "short": "Research Scholar, other sponsor"
+   "short": "Research Scholar (other sponsors)"
   },
   {
    "id": "jShortTermScholarOther",
@@ -1992,7 +1992,7 @@
     ],
     "note": "No known contact: find a sponsor first."
    },
-   "short": "Short-term Scholar, other sponsor"
+   "short": "Short-term Scholar (other sponsors)"
   },
   {
    "id": "jSpecialistOther",
@@ -2022,7 +2022,7 @@
     ],
     "note": "No known contact: find a sponsor first."
    },
-   "short": "Specialist, other sponsor"
+   "short": "Specialist (other sponsors)"
   },
   {
    "id": "jInternTrainee",

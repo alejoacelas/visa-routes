@@ -252,7 +252,7 @@ function scoreRoute(model, route, ans) {
   return {
     id: route.id, label: route.label, kind: route.kind, group: route.group, categories: route.categories,
     blocked, blockedBy, ...best, blocked, blockedBy,
-    effort: { ...route.effort, weight: level.weight, label: level.label },
+    effort: { ...route.effort, weight: level.weight, label: level.label, action: level.action },
     priority: best.expectedValue / level.weight,
     variants: variants.map((v) => ({ category: v.category, blocked: v.blocked, probability: v.probability, value: v.value, expectedValue: v.expectedValue })),
   };

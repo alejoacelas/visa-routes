@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visa routes</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Visa routes <span class="asof" id="asof"></span></h1>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="space" id="space" title="Each cell is one route. Filled: open, darker when its expected value is higher. Hollow: removed."></div>
+  </div>
+</header>
+<main id="view"><p class="loading">Loading the model…</p></main>
+<aside id="drawer" hidden aria-label="Source"></aside>
+<footer id="keys"></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
