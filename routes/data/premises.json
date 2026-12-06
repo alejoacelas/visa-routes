@@ -1513,13 +1513,14 @@
    "type": "threshold",
    "unit": "months",
    "question": "How long will each participant stay?",
-   "detail": "The intended stay in the US for one participant. A route that allows a shorter stay is worth the share of the intended stay it covers. Maximums: 90 days on the Visa Waiver Program, usually six months on a B visa, six months as a Short-term Scholar, twelve as a Specialist or Intern.",
+   "detail": "The intended stay in the US for one participant. A route that allows a shorter stay is worth the share of the intended stay it covers. Maximums: 90 days on the Visa Waiver Program, usually six months on a B visa, six months as a Short-term Scholar, normally twelve as a Specialist or Intern. Confirmed Japanese language Specialist placements under the Laurasian or IIE program numbers below can run up to three years.",
    "detailSources": [
     "V02",
     "V22",
     "cfr62.21g",
     "cfr62.26i",
-    "cfr62.22k"
+    "cfr62.22k",
+    "fam-japanese-specialists"
    ],
    "exact": {
     "prompt": "Exact length in months",
@@ -1548,7 +1549,8 @@
      "id": "over12",
      "label": "Over 12 months",
      "lo": 12.5,
-     "hi": 24
+     "hi": 24,
+     "openEnded": true
     }
    ],
    "baseRate": {
@@ -1596,10 +1598,16 @@
       ]
      ],
      [
-      282,
+      291,
       [
        "cfr62.26i",
        "cfr62.22k"
+      ]
+     ],
+     [
+      417,
+      [
+       "fam-japanese-specialists"
       ]
      ]
     ]

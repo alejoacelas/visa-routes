@@ -1,7 +1,7 @@
 // Interface for the routes decision tool. What each element is for is in ../DESIGN.md.
 // Saved page text is shown as text only, never as markup.
 
-import { loadModel, evaluate, analyse, mixShares } from '../engine.js';
+import { bandOf, loadModel, evaluate, analyse, mixShares } from '../engine.js';
 import { example, exampleTitle } from '../example.js';
 import { locate } from './locate.js';
 import { refusalRates, applicantScenario, applyApplicantScenario } from '../b-applicants.js';
@@ -36,9 +36,11 @@ const [premisesJson, routesJson, sourcesJson] = await Promise.all(
 const rates = refusalRates(await fetch(new URL('../data/fy2025-b-refusals.csv', import.meta.url)).then(r => r.text()));
 let applicantText = '';
 let bondPercent = '';
-function setApplicants(text, bond) {
+let specialistProgram = '';
+function setApplicants(text, bond, program = specialistProgram) {
   const scenario = applicantScenario(text, bond, rates);
-  model = loadModel(premisesJson, routesJson);
+  model = loadModel(premisesJson, routesJson, { specialistProgram: program });
+  specialistProgram = program;
   applyApplicantScenario(model, scenario);
   applicantText = text;
   bondPercent = bond;
@@ -96,7 +98,7 @@ function recompute() {
 const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue, blocked: r.blocked }]));
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current, applicantText, bondPercent })); } catch { /* storage unavailable */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current, applicantText, bondPercent, specialistProgram })); } catch { /* storage unavailable */ }
 }
 // Answers saved under the first version of the questions, converted to the current ones. What changed:
 // staff and host pay became choices of a range; "no US site" and "less than 60% of time on site" became
@@ -148,7 +150,7 @@ function load() {
   for (const [id, value] of Object.entries((saved && saved.answers) || {})) {
     try { if (!P[id]) throw new Error('unknown premise'); evaluate(model, { [id]: value }); answers[id] = value; } catch { dropped++; }
   }
-  try { setApplicants(saved?.applicantText || '', saved?.bondPercent || ''); } catch { dropped++; }
+  try { setApplicants(saved?.applicantText || '', saved?.bondPercent || '', saved?.specialistProgram || ''); } catch { dropped++; }
   state.answers = answers;
   state.order = ((saved && saved.order) || []).filter((id) => answers[id] !== undefined);
   for (const id of Object.keys(answers)) if (!state.order.includes(id)) state.order.push(id);
@@ -174,7 +176,7 @@ const UNIT = {
   months: (n) => plural(n, 'month'),
   'percent of programme time': (n) => `${n}%`,
 };
-const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
+
 
 // The answer to a premise in a few words. `a` defaults to the stored answer.
 function answerText(p, a = state.answers[p.id]) {
@@ -478,7 +480,7 @@ function routeDetail(r, fresh = true) {
   const terms = r.terms.filter((t) => t.allow || t.value < 0.9995);
   const covers = h('div', { class: 'chain' },
     h('h4', null, 'Covers', h('span', { class: 'v' }, pct1(r.value)), h('span', { class: 'of' }, 'of the participants and their stay, if it works')),
-    step(times(r.stayCoverage), [h('span', null, `Longest stay ${months(r.maxStayMonths)}`, lone(cat.maxStayMonths)), premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cited(cat.maxStayMonths, 'note')),
+    step(times(r.stayCoverage), [h('span', null, `Longest stay ${months(r.maxStayMonths)}`, lone(r.specialistProgram ? { sources: ['fam-japanese-specialists'] } : cat.maxStayMonths)), premiseLink(stayP.id), tag(r.specialistProgram ? 'guidance' : cat.maxStayMonths.basis)], r.specialistProgram ? 'Confirmed Japanese language Specialist placement under ' + r.specialistProgram + '.' : cited(cat.maxStayMonths, 'note')),
     terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], cited(t, 'reason'), t)),
   );
 
@@ -601,7 +603,7 @@ const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
 // stretched over the routes this question moves, so the difference between answers is plain.
 let shownMemo = { key: null };
 function shownOf(p) {
-  const key = `${p.id}|${JSON.stringify(state.answers)}|${applicantText}|${bondPercent}`;
+  const key = `${p.id}|${JSON.stringify(state.answers)}|${applicantText}|${bondPercent}|${specialistProgram}`;
   if (shownMemo.key === key) return shownMemo;
   const rest = { ...state.answers };
   delete rest[p.id];
@@ -716,8 +718,7 @@ function parseExact(p, s) {
   const t = s.trim().replace(/[$,%\s]/g, '');
   if (t === '') return undefined;
   const n = Number(t);
-  const top = p.bands[p.bands.length - 1];
-  return Number.isFinite(n) && n >= p.bands[0].lo && n < top.hi && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
+  return bandOf(p, n) && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
 }
 // The exact-number field in use: the focused one, or the highlighted row's.
 function exactField() {
@@ -825,7 +826,7 @@ function optionsControl(p, a) {
   // one is already held). It shows on the highlighted row; picking the range without it answers at once.
   const exact = (o, i, settles) => {
     const held = typeof a === 'number' && stored === o.id ? String(a) : '';
-    if (!settles.length && !held) return null;
+    if (!settles.length && !held && !o.openEnded) return null;
     return h('input', { class: `xn${held ? ' has' : ''}`, inputmode: 'decimal', autocomplete: 'off', placeholder: 'exact number', 'aria-label': `${p.exact.prompt}, optional`, value: held, 'data-stored': held,
       onclick: (e) => e.stopPropagation(),
       onfocus: () => { if (state.hi !== i) setHi(i, true); else { state.hiKeys = true; renderKeys(); } },
@@ -857,6 +858,21 @@ function optionsControl(p, a) {
   const out = [h('div', { class: 'cols' }, tip('One cell per route if that answer is given, best route first. A hollow cell is a route the answer removes. The shading is stretched across these answers so their differences show; the board shows the true values.', 'routes if so'),
     h('span', { class: 'rel-h' }, tip('Points lost against the best answer. A point is one percentage point of one route’s expected value, summed over all routes.', 'vs best'))), list];
   if (shown.exact || typeof a === 'number') { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
+  if (p.id === 'stayMonths') {
+    const select = h('select', {
+      'aria-label': 'Confirmed Japanese language Specialist program',
+      onkeydown: e => e.stopPropagation(),
+      onchange: e => {
+        setApplicants(applicantText, bondPercent, e.target.value);
+        state.preview = null;
+        recompute(); render();
+      },
+    }, h('option', { value: '' }, 'None confirmed'),
+    model.meta.specialistPrograms.map(program => h('option', { value: program.number }, program.sponsor + ' · ' + program.number)));
+    select.value = specialistProgram;
+    out.push(h('label', null, 'Confirmed Japanese language Specialist program ', select),
+      h('p', { class: 'mhint' }, 'Select a program only if the sponsor has confirmed this placement under that number. The Specialist limit for that program is three years.', lone({ sources: ['fam-japanese-specialists'] })));
+  }
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
       h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return p.type === 'fraction' ? o.label : o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
@@ -957,15 +973,15 @@ function renderLists() {
           : h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
     }));
   const tools = h('div', { class: 'tools' },
-    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone', false, state.undo.applicantText, state.undo.bondPercent) }, 'Undo'),
+    state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone', false, state.undo.applicantText, state.undo.bondPercent, state.undo.specialistProgram) }, 'Undo'),
     h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle}`),
     state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared', true) }, 'Clear all answers') : null);
   return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
 }
-function replaceAnswers(answers, order, label, keepUndo, text = '', bond = '') {
-  const undo = keepUndo ? { answers: state.answers, order: state.order, applicantText, bondPercent } : null;
+function replaceAnswers(answers, order, label, keepUndo, text = '', bond = '', program = '') {
+  const undo = keepUndo ? { answers: state.answers, order: state.order, applicantText, bondPercent, specialistProgram } : null;
   const before = snapshot();
-  setApplicants(text, bond);
+  setApplicants(text, bond, program);
   state.answers = answers;
   state.order = [...order];
   recompute();

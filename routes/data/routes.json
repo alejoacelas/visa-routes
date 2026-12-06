@@ -5,6 +5,20 @@
   "note": "A route uses one or more categories; it is scored on the category that gives the highest expected value. Category rules and shared rule sets apply to every route that uses the category; a route rule or term with `overrides` replaces the named one. Source ids resolve in sources.json.",
   "costPremise": "feeBudget",
   "stayPremise": "stayMonths",
+  "specialistPrograms": [
+   {
+    "number": "P-3-05588",
+    "sponsor": "Laurasian",
+    "route": "jSpecialistOther",
+    "maxStayMonths": 36
+   },
+   {
+    "number": "P-3-14039",
+    "sponsor": "IIE",
+    "route": "iie",
+    "maxStayMonths": 36
+   }
+  ],
   "ruleKinds": {
    "hard": "A stated premise contradicts a sourced rule: the route (or that category of it) is blocked. Carries the quoted rule.",
    "soft": "A judgment: the probability is multiplied by the factor for the given answer. Sources say what the judgment leans on.",

@@ -16,7 +16,7 @@ const EPS = 1e-12;
 
 // ---------- model ----------
 
-export function loadModel(premisesJson, routesJson) {
+export function loadModel(premisesJson, routesJson, { specialistProgram } = {}) {
   const vars = {}; // every variable an answer can set; a mix premise contributes one per part
   const premises = premisesJson.premises;
   const levels = premisesJson.levels || [];
@@ -42,6 +42,13 @@ export function loadModel(premisesJson, routesJson) {
     ...route,
     variants: route.categories.map((catId) => resolveVariant(route, catId, categories, ruleSets, meta)),
   }));
+  if (specialistProgram) {
+    const program = meta.specialistPrograms.find(p => p.number === specialistProgram);
+    if (!program) throw new Error('Unknown Japanese language Specialist program');
+    const variant = routes.find(r => r.id === program.route).variants.find(v => v.category === 'jSpecialist');
+    variant.maxStayMonths = program.maxStayMonths;
+    variant.specialistProgram = program.number;
+  }
   return { vars, premises, levels, routes, categories, effortLevels, meta };
 }
 
@@ -163,7 +170,8 @@ function checkAnswer(v, a) {
   return a;
 }
 
-const bandOf = (v, x) => v.bands.find((b) => x >= b.lo && x < b.hi);
+// Open-ended exact answers share the last band; its finite hi still bounds the unanswered prior.
+export const bandOf = (v, x) => Number.isFinite(x) && v.bands.find(b => x >= b.lo && (b.openEnded || x < b.hi));
 
 // The possible values of a variable given its answer, as weighted points.
 // Unknown categorical: the base rates. Threshold given as a band (or unknown): the number is
@@ -349,7 +357,7 @@ function scoreVariant(model, variant, ans) {
     category: variant.category, categoryLabel: variant.categoryLabel, blocked, blockedBy,
     probability: blocked ? 0 : probability, value, stayCoverage, participantShare,
     expectedValue: blocked ? 0 : probability * value,
-    perVisaCostUsd: cost, costLabel, maxStayMonths: variant.maxStayMonths, base: variant.base,
+    perVisaCostUsd: cost, costLabel, specialistProgram: variant.specialistProgram, maxStayMonths: variant.maxStayMonths, base: variant.base,
     factors, terms, needsExact,
     openRisks: factors.filter((f) => !f.answered && f.blockRisk > EPS).map((f) => ({ premise: f.premise, blockRisk: f.blockRisk })),
   };

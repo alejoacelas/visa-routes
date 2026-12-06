@@ -514,4 +514,30 @@ check('B applicant rates use the remaining applicant mix and bond losses occur o
   assert.throws(() => applicantScenario('1 MONACO', '', rates), /no adjudications/);
   assert.throws(() => applicantScenario('3 Missing', '', rates), /Unknown reporting/);
 });
+check('long exact stays and the two confirmed Japanese language Specialist programs', () => {
+  const stay = premisesJson.premises.find(p => p.id === 'stayMonths');
+  const before = structuredClone(premisesJson);
+  delete before.premises.find(p => p.id === 'stayMonths').bands.at(-1).openEnded;
+  const oldModel = loadModel(before, routesJson);
+  for (const stayMonths of [undefined, 'over12']) {
+    assert.equal(evaluate(model, {stayMonths}).total, evaluate(oldModel, {stayMonths}).total);
+  }
+  assert.equal(stay.bands.at(-1).hi, 24);
+  assert.doesNotThrow(() => analyse(model, {stayMonths: 48}));
+  assert.throws(() => evaluate(model, {stayMonths: Infinity}));
+  for (const program of routesJson.meta.specialistPrograms) {
+    const scoped = loadModel(premisesJson, routesJson, {specialistProgram: program.number});
+    const specialist = r => r.variants.find(v => v.category === 'jSpecialist');
+    for (const route of scoped.routes.filter(specialist)) {
+      assert.equal(specialist(route).maxStayMonths, route.id === program.route ? 36 : 12);
+    }
+    const ans = {stayMonths: 24, activity: 'expertise', field: 'business'};
+    const confirmed = route(evaluate(scoped, ans), program.route);
+    assert.equal(confirmed.specialistProgram, program.number);
+    assert.equal(confirmed.stayCoverage, 1);
+    assert.equal(route(evaluate(scoped, {...ans, stayMonths: 48}), 'jSpecialistOther').stayCoverage,
+      program.route === 'jSpecialistOther' ? 0.75 : 0.25);
+  }
+  assert.equal(route(evaluate(model, {stayMonths: 24}), 'jSpecialistOther').stayCoverage, 0.5);
+});
 console.log(`\n${checks.length} checks passed`);

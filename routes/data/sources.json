@@ -960,6 +960,16 @@
    "localFile": "visa-options/sources/crosscutting/fr-2026-20185-hr1-fees-fy2027.md",
    "origin": "visa-options"
   },
+  "fam-japanese-specialists": {
+   "id": "fam-japanese-specialists",
+   "kind": "guidance",
+   "title": "State Department Foreign Affairs Manual: Japanese language Specialist program numbers",
+   "url": "https://fam.state.gov/FAM/09FAM/09FAM040205.html",
+   "quote": "Japanese language Specialists under the Laurasian Institute (P-3-05588) and the Institute of International Education (P-3-14039)",
+   "checked": "2026-12-05",
+   "localFile": "routes/backtest/evidence/fam-specialist.txt",
+   "origin": "routes"
+  },
   "fee-asylum": {
    "id": "fee-asylum",
    "kind": "guidance",

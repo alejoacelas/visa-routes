@@ -41,6 +41,7 @@ const own = {
   'visitor-entry-exceptions': { kind: 'law', title: 'Proclamation 10998, section 6: scope and exceptions', url: 'https://www.whitehouse.gov/presidential-actions/2025/12/restricting-and-limiting-the-entry-of-foreign-nationals-to-protect-the-security-of-the-united-states/', quote: 'traveling on a passport issued by a country not so designated', file: 'routes/challenges/eligibility/entry.txt', checked: '2026-12-06' },
   'visitor-existing': { kind: 'guidance', title: 'State Department: using a valid visa with entries remaining', url: 'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-expiration-date.html', quote: 'Multiple uses of a visa must be for the same purpose of travel allowable on the type of visa you have.', file: 'sources/law/visitor-existing.md', checked: '2026-12-06' },
   'visitor-passport': { kind: 'guidance', title: 'State Department: visa-exempt business visitors', url: 'https://travel.state.gov/content/travel/en/us-visas/business.html', quote: 'citizens of Canada and Bermuda generally do not need visas to conduct temporary business', file: 'sources/law/visitor-passport.md', checked: '2026-12-06' },
+  'fam-japanese-specialists': { kind: 'guidance', title: 'State Department Foreign Affairs Manual: Japanese language Specialist program numbers', url: 'https://fam.state.gov/FAM/09FAM/09FAM040205.html', file: 'routes/backtest/evidence/fam-specialist.txt', quote: 'Japanese language Specialists under the Laurasian Institute (P-3-05588) and the Institute of International Education (P-3-14039)' },
   // law, from sources/law
   'ciee-scholar-host': { kind: 'sponsor', title: 'CIEE: Research Scholar and Short-Term Scholar host requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'Needs to be an organization with a clear focus on research.', file: 'sources/sponsors/ciee-program-comparison.md' },
   'ciee-research-degree': { kind: 'sponsor', title: 'CIEE: Research Scholar participant requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'at least a bachelor’s degree in their field of research and experience as a researcher in their field', file: 'sources/sponsors/ciee-program-comparison.md' },
@@ -417,14 +418,14 @@ const premises = [
   {
     id: 'stayMonths', group: 'programme', type: 'threshold', unit: 'months',
     question: 'How long will each participant stay?',
-    detail: 'The intended stay in the US for one participant{ours}. A route that allows a shorter stay is worth the share of the intended stay it covers{ours}. Maximums: 90 days on the Visa Waiver Program{V02}, usually six months on a B visa{V22}, six months as a Short-term Scholar{cfr62.21g}, twelve as a Specialist or Intern{cfr62.26i,cfr62.22k}.',
-    detailSources: src('V02', 'V22', 'cfr62.21g', 'cfr62.26i', 'cfr62.22k'),
+    detail: 'The intended stay in the US for one participant{ours}. A route that allows a shorter stay is worth the share of the intended stay it covers{ours}. Maximums: 90 days on the Visa Waiver Program{V02}, usually six months on a B visa{V22}, six months as a Short-term Scholar{cfr62.21g}, normally twelve as a Specialist or Intern{cfr62.26i,cfr62.22k}. Confirmed Japanese language Specialist placements under the Laurasian or IIE program numbers below can run up to three years{fam-japanese-specialists}.',
+    detailSources: src('V02', 'V22', 'cfr62.21g', 'cfr62.26i', 'cfr62.22k', 'fam-japanese-specialists'),
     exact: { prompt: 'Exact length in months', integer: false },
     bands: [
       { id: 'upTo3', label: 'Up to 3 months', lo: 0.75, hi: 3.5 },
       { id: '4to6', label: '4 to 6 months', lo: 3.5, hi: 6.5 },
       { id: '7to12', label: '7 to 12 months', lo: 6.5, hi: 12.5 },
-      { id: 'over12', label: 'Over 12 months', lo: 12.5, hi: 24 },
+      { id: 'over12', label: 'Over 12 months', lo: 12.5, hi: 24, openEnded: true },
     ],
     baseRate: { dist: { upTo3: 0.15, '4to6': 0.4, '7to12': 0.35, over12: 0.1 }, ...judged('The tool is built for stays of roughly 3 to 12 months{ours}; 35% of university scholar appointments are under a year{data-open-doors-length}.', 'data-open-doors-length') },
   },
@@ -1313,6 +1314,10 @@ const routesOut = {
     checked: CHECKED, generatedBy: 'routes/scripts/build-data.mjs',
     note: 'A route uses one or more categories; it is scored on the category that gives the highest expected value. Category rules and shared rule sets apply to every route that uses the category; a route rule or term with `overrides` replaces the named one. Source ids resolve in sources.json.',
     costPremise: 'feeBudget', stayPremise: 'stayMonths',
+    specialistPrograms: [
+      { number: 'P-3-05588', sponsor: 'Laurasian', route: 'jSpecialistOther', maxStayMonths: 36 },
+      { number: 'P-3-14039', sponsor: 'IIE', route: 'iie', maxStayMonths: 36 },
+    ],
     ruleKinds: {
       hard: 'A stated premise contradicts a sourced rule: the route (or that category of it) is blocked. Carries the quoted rule.',
       soft: 'A judgment: the probability is multiplied by the factor for the given answer. Sources say what the judgment leans on.',
