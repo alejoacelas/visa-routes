@@ -416,7 +416,7 @@ function closeSource(refocus = true) {
   renderKeys();
   if (refocus && drawerKeys && chip && chip.isConnected) chip.focus({ preventScroll: true });
 }
-addEventListener('resize', () => { if (!drawer.hidden) placeDrawer(); });
+addEventListener('resize', () => { if (!drawer.hidden) { placeDrawer(); revealCited(); } });
 // The header wraps onto two lines on a narrow screen. Everything pinned under it (the board, the
 // selected route, the drawer, the scroll offset) follows its real height.
 new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${$('header').offsetHeight}px`)).observe($('header'));
@@ -1207,7 +1207,7 @@ function planDetail(r) {
 }
 
 function planList() { return [...A.routes.filter((r) => !r.blocked), ...A.routes.filter((r) => r.blocked)]; }
-narrow.addEventListener('change', () => { if (state.view === 'routes') keepFocus(renderView); if (!drawer.hidden) placeDrawer(); });
+narrow.addEventListener('change', () => { if (state.view === 'routes') keepFocus(renderView); if (!drawer.hidden) { placeDrawer(); revealCited(); } });
 
 function renderPlan() {
   const list = planList();
