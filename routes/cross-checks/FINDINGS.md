@@ -17,3 +17,18 @@ No residency or fellowship on the list has a Research Scholar or Specialist plac
 Six of the 14 make no public visa statement, and three name only visitor visas, so a host's public statement is a poor guide to whether it has ever hosted on J-1. Per-organiser rows are in [organisers-in-j1.csv](organisers-in-j1.csv).
 
 Run `python3 -I cross-checks/hosts_in_j1.py .` from the routes directory.
+
+# Do sponsors' stated staff minimums show up in their placements?
+
+Not strictly. Sponsors that publish a minimum number of staff for intern hosts still placed interns at nonprofits reporting fewer employees.
+
+| Sponsor | Stated minimum for intern hosts | Matched nonprofit intern hosts | Reporting 0 / 1–4 employees |
+|---|---|---:|---:|
+| Cultural Vistas | 5 full-time on site | 406 | 8 / 44 |
+| InterExchange | 3 full-time on site | 157 | 4 / 8 |
+| Greenheart | 5 full-time on site | 110 | 1 / 5 |
+| American Immigration Council | 6 on payroll | 53 | 1 / 3 |
+| CIEE | none stated | 1,192 | 21 / 96 |
+| Intrax | 1 intern per 5 employees | 313 | 3 / 25 |
+
+This does not show the rules are waived today. The placements span FY2007–2023 and the rules are quoted from current pages; we do not know when each rule began. The employee count comes from the host's tax return nearest the placement, which can differ from staff on site that day. Only about 5% of intern hosts match an IRS record at all, since most are companies. What it does show is that a published minimum has not been an absolute bar. Sources: [stated rules](../datasets/vetting/), [counts](../sevis/hosts/sponsor-hosts.csv).
