@@ -32,3 +32,9 @@ Not strictly. Sponsors that publish a minimum number of staff for intern hosts s
 | Intrax | 1 intern per 5 employees | 313 | 3 / 25 |
 
 This does not show the rules are waived today. The placements span FY2007–2023 and the rules are quoted from current pages; we do not know when each rule began. The employee count comes from the host's tax return nearest the placement, which can differ from staff on site that day. Only about 5% of intern hosts match an IRS record at all, since most are companies. What it does show is that a published minimum has not been an absolute bar. Sources: [stated rules](../datasets/vetting/), [counts](../sevis/hosts/sponsor-hosts.csv).
+
+# Is the J-1 file complete?
+
+For the one total we can compare, yes. The State Department reports 1,458 Specialist participants nationally in 2019 ([Participant and Sponsor Totals 2019](https://j1visa.state.gov/basics/facts-and-figures/participant-and-sponsor-totals-2019), read from an archived copy). The file has 1,454 Specialist placements with a program start in calendar 2019, 99.7% of that.
+
+National 2019 totals for Research Scholar and Intern were not pulled when the State page was saved, and the site has been refusing automated requests, so those two categories are unchecked. The file has 32,810 Research Scholar and 26,780 Intern placements starting in 2019.
