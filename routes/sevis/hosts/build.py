@@ -48,7 +48,9 @@ ACADEMIC_OR_HOSPITAL = re.compile(
     r"school of medicine|health science|health system|healthcare system|\bclinic\b|"
     r"institute of technology|polytechnic|\bseminary\b|\bcuny\b|\bsuny\b|\bmit\b|\bucla\b|"
     r"\bucsf\b|\bucsd\b|\bnyu\b|\busc\b|cancer center|children s|medical college|"
-    r"faculty of|department of (medicine|surgery|pediatrics|psychiatry)", re.I)
+    r"faculty of|department of (medicine|surgery|pediatrics|psychiatry)|\bcoll\b|\bharvard\b|\byale\b|"
+    r"\bagcenter\b|\belementary\b|\bhigh school\b|language village|cancer institute|\bcancer inst\b|"
+    r"\bu -|\bu\. |inst of technology|maritime academy", re.I)
 # Government host or sponsor, judged from the name alone.
 GOVERNMENT = re.compile(
     r"\bu ?s\b (dept|department|agency|army|navy|air force|embassy|geological|forest|fish)|united states|"
@@ -61,10 +63,20 @@ GOVERNMENT = re.compile(
     r"national institute of standards|smithsonian|library of congress|\barmy\b|\bnavy\b|\bnaval\b|"
     r"air force|\bafb\b|federal reserve|\bstate of\b|\bcounty of\b|\bcity of\b|"
     r"\busaid\b|agency for international development|fulbright|voice of america|radio free|\bvoa\b|"
-    r"national park|national monument|national historic|national wildlife refuge|national forest", re.I)
+    r"national park|national monument|national historic|national wildlife refuge|national forest|"
+    r"national cancer|national museum of|air and space museum|\bcourts?\b|court system|research unit|"
+    r"ranger district|\busfs\b|agricultural research service|national laboratory|\bpnnl\b|\bnoaa\b|"
+    r"center for coastal environmental health|usepa|\bnmfs\b|\bnwfsc\b|usuhs|afrri|trade commission|"
+    r"national institute of allergy|jefferson lab", re.I)
+# Government sponsors that run exchanges through outside hosts; other agencies host at their own sites.
+EXCHANGE_AGENCY = re.compile(r"department of state|agency for international development|\busaid\b|fulbright", re.I)
 # Hospital systems and medical research sponsors whose names lack the words above.
 MEDICAL_SPONSOR = re.compile(r"medical|medicine|health|brigham|mass general|kaiser|mayo|sloan|dana.farber|"
                              r"cedars|research institute|clinic", re.I)
+ABBREVIATIONS = {"intl": "international", "natl": "national", "assn": "association", "assoc": "association",
+                 "ctr": "center", "cntr": "center", "fdn": "foundation", "fndn": "foundation", "inst": "institute",
+                 "soc": "society", "svcs": "services", "mus": "museum", "amer": "american", "ste": "saint", "st": "saint",
+                 "mt": "mount", "dept": "department", "univ": "university", "coll": "college"}
 SUFFIXES = {"inc", "incorporated", "llc", "corp", "corporation", "co", "company", "ltd",
             "limited", "pc", "lp", "llp", "pllc", "plc", "na", "us", "usa"}
 STREET_WORDS = {"street": "st", "avenue": "ave", "av": "ave", "road": "rd", "boulevard": "blvd",
@@ -82,12 +94,12 @@ def ascii_fold(text):
 
 
 def norm_name(text):
-    """Lowercase words with punctuation, a leading 'the' and trailing corporate suffixes removed."""
+    """Lowercase words with punctuation, every 'the', and trailing corporate suffixes removed;
+    common abbreviations spelled out."""
     text = ascii_fold(text).replace("&", " and ")
+    text = re.sub(r"\bint['`]?l\b", "international", text)
     text = re.sub(r"[.'`]", "", text)
-    words = re.findall(r"[a-z0-9]+", text)
-    if words[:1] == ["the"]:
-        words = words[1:]
+    words = [ABBREVIATIONS.get(w, w) for w in re.findall(r"[a-z0-9]+", text) if w != "the"]
     while len(words) > 1 and words[-1] in SUFFIXES:
         words.pop()
     return " ".join(words)
@@ -252,7 +264,10 @@ def same_org(site, sponsor):
     if site == sponsor or fuzz.ratio(site, sponsor) >= 90:
         return True
     shorter = min(site, sponsor, key=len)
-    return len(shorter.split()) >= 2 and fuzz.token_set_ratio(site, sponsor) == 100
+    if len(shorter.split()) >= 2 and fuzz.token_set_ratio(site, sponsor) == 100:
+        return True
+    # One-word sponsor names (often acronyms such as EPRI) match a site whose name starts with them.
+    return len(sponsor.split()) == 1 and len(sponsor) >= 3 and site.split()[0] == sponsor
 
 
 def main():
@@ -345,7 +360,8 @@ def main():
     sponsor_type = {s: "academic_or_hospital" if ACADEMIC_OR_HOSPITAL.search(s)
                     or (MEDICAL_SPONSOR.search(s) and "foreign medical graduates" not in s.lower())
                     or re.search(r"universities", s, re.I)
-                    else "government" if GOVERNMENT.search(s) else "other" for s in sponsor_norm}
+                    else ("government_exchange" if EXCHANGE_AGENCY.search(s) else "government")
+                    if GOVERNMENT.search(s) else "other" for s in sponsor_norm}
     pair_cache = {}
     for p in placements:
         pair = (p["sponsor"], p["site_id"])
@@ -376,10 +392,11 @@ def main():
     site_government = {sid: int(any(GOVERNMENT.search(v) for v in names)) for sid, names in variants.items()}
     for p in placements:
         # Third party: a non-academic, non-government site that is not the sponsor's own, placed by a sponsor
-        # that is not itself a university or hospital (their other sites are almost all their own units).
+        # that is not itself a university, hospital or government agency (their other sites are almost all
+        # their own units). State Department and USAID exchange programs are kept: they place with outside hosts.
         p["third_party"] = int(bool(p["site_id"]) and not p["self_hosted"]
                                and not site_academic.get(p["site_id"]) and not site_government.get(p["site_id"])
-                               and p["sponsor_type"] != "academic_or_hospital")
+                               and p["sponsor_type"] not in ("academic_or_hospital", "government"))
 
     # --- Sites table.
     by_site = defaultdict(list)

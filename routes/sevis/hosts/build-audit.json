@@ -2,7 +2,7 @@
  "placements_without_site_name": 166,
  "site_merges": {
   "raw_name_zip_variants": 167497,
-  "rule1_same_normalized_name_and_zip": 28000,
+  "rule1_same_normalized_name_and_zip": 30205,
   "rule2_examples": [
    [
     "university nebraska medical center",
@@ -22,11 +22,6 @@
    [
     "department of pathology uthscsa",
     "uthscsa department of pathology",
-    "78229"
-   ],
-   [
-    "department of psychiatry",
-    "dept of psychiatry",
     "78229"
    ],
    [
@@ -60,27 +55,12 @@
     "78229"
    ],
    [
-    "uthscsa department of microbiology and immunology",
-    "uthscsa dept of microbiology and immunology",
-    "78229"
-   ],
-   [
     "uthscsa department of periodontics",
     "uthscsa department of perodontics",
     "78229"
    ],
    [
-    "earth and planetary sciences ucsc",
-    "ucsc department of earth and planetary sciences",
-    "95064"
-   ],
-   [
-    "univ of california santa cruz",
     "university california santa cruz",
-    "95064"
-   ],
-   [
-    "univ of california santa cruz",
     "university of california santa cruz",
     "95064"
    ],
@@ -126,7 +106,7 @@
    ],
    [
     "fas chemistry",
-    "fas chemistry dept",
+    "fas chemistry department",
     "10003"
    ],
    [
@@ -141,7 +121,7 @@
    ],
    [
     "nyu chemistry",
-    "nyu chemistry dept",
+    "nyu chemistry department",
     "10003"
    ],
    [
@@ -210,11 +190,6 @@
     "92093"
    ],
    [
-    "institute of americas",
-    "institute of the americas",
-    "92093"
-   ],
-   [
     "center on public diplomacy",
     "public diplomacy center on",
     "90089"
@@ -235,7 +210,7 @@
     "20540"
    ],
    [
-    "conservation division preservation directorate at the library of congress",
+    "conservation division preservation directorate at library of congress",
     "library of congress conservation division preservation directorate",
     "20540"
    ],
@@ -275,18 +250,8 @@
     "45221"
    ],
    [
-    "department of mechanical and materials engineering",
-    "dept of mechanical and materials engineering",
-    "45221"
-   ],
-   [
     "george eastman houe",
     "george eastman house",
-    "14607"
-   ],
-   [
-    "l jeffrey selznick school of film preservation at george eastman museum",
-    "l jeffrey selznick school of film preservation at the george eastman museum",
     "14607"
    ],
    [
@@ -295,18 +260,53 @@
     "14607"
    ],
    [
+    "mannes college new school for music",
     "mannes college of music new school university",
-    "mannes college the new school for music",
     "10024"
    ],
    [
     "calfornia state university los angeles",
     "california state university los angeles",
     "90032"
+   ],
+   [
+    "nols river base rocky mountain",
+    "nols rocky mountain river base",
+    "84078"
+   ],
+   [
+    "asian cultural coluncil",
+    "asian cultural council",
+    "10022"
+   ],
+   [
+    "montgomery mccracken walker and rhoads",
+    "montgomery mccracken walker rhoads",
+    "10022"
+   ],
+   [
+    "tufts school of medicine",
+    "tufts university school of medicince",
+    "02111"
+   ],
+   [
+    "tufts school of medicine",
+    "tufts university school of medicine",
+    "02111"
+   ],
+   [
+    "tufts school of medicine",
+    "tufuts university school of medicine",
+    "02111"
+   ],
+   [
+    "craniofacial and molecular biology",
+    "craniofacial molecular biology",
+    "90089"
    ]
   ],
-  "rule2_same_street_and_zip_similar_name": 6529,
-  "sites": 132968
+  "rule2_same_street_and_zip_similar_name": 5677,
+  "sites": 131615
  },
  "sole_site_sponsors": 165,
  "years": {
@@ -339,9 +339,9 @@
     "STUDENT MASTERS": 9986
    },
    "flow": {
-    "duplicate person/program/start/site/category": 36,
+    "duplicate person/program/start/site/category": 37,
     "non-student rows": 70324,
-    "placements": 29699,
+    "placements": 29698,
     "program start in file FY": 29735,
     "rows": 97598
    },
@@ -350,7 +350,7 @@
     "INVALID": 2,
     "NOSHOW": 40,
     "TERMINATED": 73,
-    "TRANSFERRED": 2335
+    "TRANSFERRED": 2334
    }
   },
   "2006": {
