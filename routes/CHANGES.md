@@ -22,6 +22,9 @@ Each entry says what changed and why. Formulas and scores are unchanged unless a
 - **Whether an exact number matters.** After a range is chosen the interface evaluates the model at several points in the range and asks for the exact number only if some route's expected value differs. The engine's `needsExact` covers rule cut-points only; the length of stay also changes value continuously, which this catches.
 - **Question bars.** A question's bar is its engine score divided by the top score with nothing answered. Scores and order are the engine's.
 - **Changes under a twentieth of a point** are not shown as changes.
+- **Answers are listed best first.** For each answer the interface sums expected value over all routes with that answer given, and lists the answers from the highest sum down; sums within a twentieth of a point tie and keep the data's order. The user asked that the first option be the one to hope for. The number shown beside each answer is its sum minus the best answer's, in points.
+- **Answer strips use stretched shading.** The strips of one question are shaded on a scale from the lowest to the highest expected value among the routes that differ between its answers (raised to the power 1.5), so the gap between answers is visible. This changes shading only; the board, the header strip and every number are true values.
+- **The definition toggle is named "Definition".**
 
 ## Tests (`test.mjs`)
 

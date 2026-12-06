@@ -22,8 +22,9 @@ One question at a time on the left, the whole route space on the right, and two 
 
 | Element | Purpose |
 |---|---|
-| Question card | One direct question in one line, with a note of how many open routes it could remove. `Definition and why it matters` opens the background, its sources and the base rate used when the answer is unknown. |
-| Answer options, numbered | Number keys answer at once. Each option shows its strip of 24 cells and how many routes it would remove, so the user sees what each answer costs before giving it. The grey percentage is the base rate. |
+| Question card | One direct question in one line, with a note of how many open routes it could remove. `Definition` opens the background, why it matters and its sources. |
+| Answer options, numbered, best first | Ordered by the total expected value over all routes if that answer is given, so the first option is the one that leaves the most open; answers that tie keep their natural order. Number keys follow the order shown. Each option shows its strip of 24 cells, its total against the best answer in points ("best", "−4.4") and how many routes it would remove, so the user sees what each answer costs before giving it. |
+| Stretched shading in the answer strips | Within one question the strips share a scale that runs from the lowest to the highest expected value among the routes that differ between its answers, so a worse answer is visibly paler. The header strip and the board keep true values, and each cell's tooltip gives the true number. |
 | Highlighting an option (arrow keys or pointer) | Previews that answer on the board. Enter commits it. This is the main teaching interaction: move, watch the board, confirm. |
 | "Don't know" row | Always last, always Space. |
 | Exact-number step | After a range is chosen, appears only when an exact figure would change a route, and names those routes. Enter with the field empty keeps the range. |

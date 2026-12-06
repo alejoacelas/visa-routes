@@ -278,7 +278,9 @@ function closeSource() {
 // ---------- strips ----------
 
 const alpha = (ev) => (0.16 + 0.84 * Math.min(1, Math.sqrt(ev / 0.3))).toFixed(2);
-function strip(by, base) {
+// `shade` replaces the true shading. The answer strips of one question pass a stretched one,
+// so the gap between answers shows; the header strip and the board keep true values.
+function strip(by, base, shade = alpha) {
   // Sorted best to worst, removed routes last, so strips compare at a glance across answers.
   const sorted = ORDER.slice().sort((x, y) => {
     const a = by.get(x.id), b = by.get(y.id);
@@ -289,7 +291,7 @@ function strip(by, base) {
     const r = by.get(def.id);
     const gap = r.blocked && firstOut && sorted[0] !== def; if (r.blocked) firstOut = false;
     const cls = [gap && 'g', r.blocked && 'out', r.blocked && base && !base.get(def.id).blocked && 'new'].filter(Boolean).join(' ');
-    return h('i', { class: cls, style: r.blocked ? null : `--a:${alpha(r.expectedValue)}`, title: `${def.short}: ${r.blocked ? 'removed' : pct1(r.expectedValue)}` });
+    return h('i', { class: cls, style: r.blocked ? null : `--a:${shade(r.expectedValue)}`, title: `${def.short}: ${r.blocked ? 'removed' : pct1(r.expectedValue)}` });
   }));
 }
 
@@ -508,6 +510,39 @@ function mode() {
   return state.step === 'exact' ? 'exact' : 'options';
 }
 const optionsOf = (p) => p.bands || p.values;
+const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
+
+// The answers to a question as shown: best first, by the total expected value over all routes
+// if that answer is given. Ties keep the order of the data. Number keys follow this order.
+// `rel` is each answer's total against the best one, and `shade` is the strip shading
+// stretched over the routes this question moves, so the difference between answers is plain.
+let shownMemo = { key: null };
+function shownOf(p) {
+  const key = `${p.id}|${JSON.stringify(state.answers)}`;
+  if (shownMemo.key === key) return shownMemo;
+  const rest = { ...state.answers };
+  delete rest[p.id];
+  const list = optionsOf(p).map((o, i) => {
+    const by = new Map(evaluate(model, { ...rest, [p.id]: optVal(p, o) }).routes.map((r) => [r.id, r]));
+    let total = 0;
+    for (const r of by.values()) total += r.expectedValue;
+    return { o, i, by, total };
+  });
+  list.sort((a, b) => (Math.abs(a.total - b.total) > SAME ? b.total - a.total : a.i - b.i));
+  const best = list[0].total;
+  for (const x of list) x.rel = x.total - best;
+  // Stretch: the lowest and highest expected value among the routes that differ between answers.
+  let lo = Infinity, hi = -Infinity;
+  for (const def of ORDER) {
+    const evs = list.map((x) => x.by.get(def.id).expectedValue);
+    if (Math.max(...evs) - Math.min(...evs) <= SAME) continue;
+    for (const x of list) { const r = x.by.get(def.id); if (!r.blocked) { lo = Math.min(lo, r.expectedValue); hi = Math.max(hi, r.expectedValue); } }
+  }
+  const shade = hi - lo > SAME ? (ev) => (0.1 + 0.9 * Math.min(1, Math.max(0, (ev - lo) / (hi - lo))) ** 1.5).toFixed(2) : alpha;
+  shownMemo = { key, list, opts: list.map((x) => x.o), shade, spread: -list[list.length - 1].rel };
+  return shownMemo;
+}
+const shownOpts = (p) => shownOf(p).opts;
 const QUEUE = 6; // questions listed under "Up next" before the rest are folded away
 const touch = matchMedia('(hover: none)').matches;
 
@@ -519,7 +554,7 @@ function setHi(i) {
   if (state.hi === i) return;
   state.hi = i;
   const p = P[state.current];
-  const opts = optionsOf(p);
+  const opts = shownOpts(p);
   document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
   setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : optVal(p, opts[i]) });
 }
@@ -576,7 +611,7 @@ function confirmCard() {
   const m = mode();
   if (m === 'done') return go('routes');
   if (m === 'options') {
-    const opts = optionsOf(p);
+    const opts = shownOpts(p);
     if (state.marks && state.marks.length) return commit(p.id, marksValue(p), { askExact: false });
     if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : optVal(p, opts[state.hi]));
     if (state.answers[p.id] !== undefined) { advance(); render(); }
@@ -627,7 +662,7 @@ function renderCard() {
   const card = h('section', { class: 'card panel' },
     h('div', { class: 'top' }, h('span', { class: 'label' }, GROUP[p.group]), h('span', { class: 'hint' }, hint)),
     h('h2', null, p.question),
-    h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide the definition' : 'Definition and why it matters', kbd('D')),
+    h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide definition' : 'Definition', kbd('D')),
     state.def && definition(p),
   );
   card.append(...[].concat(p.type === 'multi' ? multiControl(p, a) : optionsControl(p, a)));
@@ -654,22 +689,27 @@ function marksValue(p) {
 }
 function toggleMark(p, id) {
   const marks = marksOf(p);
-  state.marks = marks.includes(id) ? marks.filter((x) => x !== id) : optionsOf(p).map((o) => o.id).filter((x) => x === id || marks.includes(x));
+  state.marks = marks.includes(id) ? marks.filter((x) => x !== id) : shownOpts(p).map((o) => o.id).filter((x) => x === id || marks.includes(x));
   state.preview = state.marks.length ? { ...state.answers, [p.id]: marksValue(p) } : null;
   render();
 }
 function optionsControl(p, a) {
-  const opts = optionsOf(p);
+  const shown = shownOf(p);
+  const opts = shown.opts;
   const marks = marksOf(p);
   const stored = Array.isArray(a) ? null : idOf(p, a);
-  const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, opts.map((o, i) => {
-    const eff = effectOf({ ...state.answers, [p.id]: optVal(p, o) });
+  const differ = shown.spread > SAME;
+  const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, shown.list.map(({ o, by, rel }, i) => {
+    const eff = { by, ...compare(R, by) };
     const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
+    const top = rel > -SAME;
     return h('button', {
       class: `opt${stored === o.id || (Array.isArray(a) && !marks.length && a.map((x) => idOf(p, x)).includes(o.id)) ? ' on' : ''}${marks.includes(o.id) ? ' mk' : ''}${state.hi === i ? ' hi' : ''}`,
       onclick: () => (marks.length ? toggleMark(p, o.id) : commit(p.id, optVal(p, o))), onpointermove: (e) => pointerMoved(e) && setHi(i),
     }, h('span', { class: 'tk', role: 'checkbox', 'aria-checked': String(marks.includes(o.id)), title: 'Mark as possible (shift + number)', onclick: (e) => { e.stopPropagation(); toggleMark(p, o.id); } }),
-    kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
+    kbd(i + 1), h('span', null, o.label), strip(eff.by, R, shown.shade),
+    h('span', { class: `rel${differ && top ? ' best' : ''}`, title: differ ? (top ? 'The answer that leaves the routes worth most, summed over all routes' : `${pts(rel)} points against the best answer, summed over all routes`) : 'Every answer leaves the routes worth the same' },
+      differ ? (top ? 'best' : pts(rel)) : ''),
     h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
       eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
     );
@@ -677,7 +717,7 @@ function optionsControl(p, a) {
   h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
     kbd('space'), h('span', null, 'Skip for now')));
 
-  const out = [h('div', { class: 'cols' }, h('span', null, 'routes if so, best to worst')), list];
+  const out = [h('div', { class: 'cols' }, h('span', { title: 'One cell per route if that answer is given, best route first. The shading is stretched across these answers so their differences show; the board on the right shows the true values.' }, 'routes if so · shading stretched'), h('span', { class: 'rel-h' }, 'vs best')), list];
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
       h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
@@ -1012,7 +1052,7 @@ addEventListener('keydown', (e) => {
   if (k === 'Enter') { done(); return confirmCard(); }
   if (k === ' ') { done(); return dontKnow(); }
   if (m === 'options') {
-    const opts = optionsOf(p);
+    const opts = shownOpts(p);
     if (e.shiftKey && /^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= opts.length) { done(); return toggleMark(p, opts[Number(e.code.slice(5)) - 1].id); }
     if (k === 'x' && state.hi >= 0 && state.hi < opts.length) { done(); return toggleMark(p, opts[state.hi].id); }
     if (/^[1-9]$/.test(k) && marksOf(p).length && Number(k) <= opts.length) { done(); return toggleMark(p, opts[Number(k) - 1].id); }
@@ -1023,7 +1063,7 @@ addEventListener('keydown', (e) => {
   }
   if (m === 'exact') {
     const el = field();
-    if (k === 'ArrowUp' || (k === 'Backspace' && el.value === '')) { done(); state.step = 'choose'; state.preview = null; el.blur(); renderKeys(); return setHi(optionsOf(p).findIndex((o) => o.id === (typeof state.answers[p.id] === 'number' ? bandOf(p, state.answers[p.id]).id : state.answers[p.id]))); }
+    if (k === 'ArrowUp' || (k === 'Backspace' && el.value === '')) { done(); state.step = 'choose'; state.preview = null; el.blur(); renderKeys(); return setHi(shownOpts(p).findIndex((o) => o.id === (typeof state.answers[p.id] === 'number' ? bandOf(p, state.answers[p.id]).id : state.answers[p.id]))); }
     if (!typing && /^[0-9.]$/.test(k)) el.focus();
     return;
   }
