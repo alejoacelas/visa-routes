@@ -49,6 +49,22 @@ ACADEMIC_OR_HOSPITAL = re.compile(
     r"institute of technology|polytechnic|\bseminary\b|\bcuny\b|\bsuny\b|\bmit\b|\bucla\b|"
     r"\bucsf\b|\bucsd\b|\bnyu\b|\busc\b|cancer center|children s|medical college|"
     r"faculty of|department of (medicine|surgery|pediatrics|psychiatry)", re.I)
+# Government host or sponsor, judged from the name alone.
+GOVERNMENT = re.compile(
+    r"\bu ?s\b (dept|department|agency|army|navy|air force|embassy|geological|forest|fish)|united states|"
+    r"\busda\b|\bnih\b|national institutes? of health|\bnasa\b|\bepa\b|environmental protection agency|"
+    r"\bfda\b|food and drug administration|\bcdc\b|centers? for disease control|\bnoaa\b|national oceanic|"
+    r"national weather service|forest service|geological survey|\busgs\b|national park service|"
+    r"fish and wildlife service|department of (agriculture|energy|defense|interior|commerce|state|health|"
+    r"veterans|the army|the navy|the air force|homeland|justice|labor|transportation|education)|"
+    r"veterans affairs|\bva medical\b|national laborator|\bnational lab\b|\bnist\b|"
+    r"national institute of standards|smithsonian|library of congress|\barmy\b|\bnavy\b|\bnaval\b|"
+    r"air force|\bafb\b|federal reserve|\bstate of\b|\bcounty of\b|\bcity of\b|"
+    r"\busaid\b|agency for international development|fulbright|voice of america|radio free|\bvoa\b|"
+    r"national park|national monument|national historic|national wildlife refuge|national forest", re.I)
+# Hospital systems and medical research sponsors whose names lack the words above.
+MEDICAL_SPONSOR = re.compile(r"medical|medicine|health|brigham|mass general|kaiser|mayo|sloan|dana.farber|"
+                             r"cedars|research institute|clinic", re.I)
 SUFFIXES = {"inc", "incorporated", "llc", "corp", "corporation", "co", "company", "ltd",
             "limited", "pc", "lp", "llp", "pllc", "plc", "na", "us", "usa"}
 STREET_WORDS = {"street": "st", "avenue": "ave", "av": "ave", "road": "rd", "boulevard": "blvd",
@@ -316,6 +332,20 @@ def main():
             (addr, k), = sponsor_addresses[sponsor].most_common(1)
             if addr[0] and k == n:
                 sole_site[sponsor] = ("address", addr)
+    # Sponsors that mostly host their own visitors: their other sites in a ZIP where they have a
+    # site named after themselves are treated as the sponsor's own premises.
+    named = defaultdict(Counter)
+    for p in counted:
+        named[p["sponsor"]][same_org(p["_name"], sponsor_norm[p["sponsor"]])] += 1
+    home_zips = defaultdict(set)
+    for p in counted:
+        n = named[p["sponsor"]]
+        if n[True] > n[False] and p["site_zip"] and same_org(p["_name"], sponsor_norm[p["sponsor"]]):
+            home_zips[p["sponsor"]].add(p["site_zip"])
+    sponsor_type = {s: "academic_or_hospital" if ACADEMIC_OR_HOSPITAL.search(s)
+                    or (MEDICAL_SPONSOR.search(s) and "foreign medical graduates" not in s.lower())
+                    or re.search(r"universities", s, re.I)
+                    else "government" if GOVERNMENT.search(s) else "other" for s in sponsor_norm}
     pair_cache = {}
     for p in placements:
         pair = (p["sponsor"], p["site_id"])
@@ -327,12 +357,29 @@ def main():
                 kind, value = sole_site[p["sponsor"]]
                 if kind == "site" and value == p["site_id"]:
                     reason = "sponsor_sole_site"
+            if not reason and p["site_zip"] in home_zips.get(p["sponsor"], ()):
+                reason = "sponsor_home_zip"
             pair_cache[pair] = reason
         reason = pair_cache[pair]
         if not reason and p["sponsor"] in sole_site and sole_site[p["sponsor"]][0] == "address" \
                 and sole_site[p["sponsor"]][1] == (norm_street(p["site_addr1"]), p["site_zip"]):
             reason = "sponsor_sole_address"
         p["self_hosted"] = reason
+        p["sponsor_type"] = sponsor_type[p["sponsor"]]
+
+    # Site-level name flags, checked against every raw name variant of the site.
+    variants = defaultdict(set)
+    for p in placements:
+        if p["site_id"]:
+            variants[p["site_id"]].add(p["site_name"])
+    site_academic = {sid: int(any(ACADEMIC_OR_HOSPITAL.search(v) for v in names)) for sid, names in variants.items()}
+    site_government = {sid: int(any(GOVERNMENT.search(v) for v in names)) for sid, names in variants.items()}
+    for p in placements:
+        # Third party: a non-academic, non-government site that is not the sponsor's own, placed by a sponsor
+        # that is not itself a university or hospital (their other sites are almost all their own units).
+        p["third_party"] = int(bool(p["site_id"]) and not p["self_hosted"]
+                               and not site_academic.get(p["site_id"]) and not site_government.get(p["site_id"])
+                               and p["sponsor_type"] != "academic_or_hospital")
 
     # --- Sites table.
     by_site = defaultdict(list)
@@ -362,8 +409,9 @@ def main():
                "n_sponsors": len(sponsors),
                "self_hosted": int(self_share > 0.5),
                "self_hosted_reason": "; ".join(f"{r} ({n})" for r, n in reasons.most_common()),
-               "academic_or_hospital": int(bool(ACADEMIC_OR_HOSPITAL.search(raw)) or any(
-                   ACADEMIC_OR_HOSPITAL.search(v) for v in {p["site_name"] for p in rows})),
+               "academic_or_hospital": site_academic[sid],
+               "government": site_government[sid],
+               "third_party_placements": sum(p["third_party"] for p in happened),
                "name_variants": len({p["site_name"] for p in rows}),
                "address_unit_or_po_box": int(bool(UNIT_SIGNAL.search(street)))}
         site_rows.append(row)
@@ -377,7 +425,7 @@ def main():
     fields = ["fiscal_year", "category", "sponsor", "program_number", "site_id", "citizenship",
               "subject_field_code", "prog_start", "prog_end", "stay_months", "status",
               "has_visa_date", "has_entry_date", "personal_fund_share",
-              "participant_zip_is_site_zip", "self_hosted"]
+              "participant_zip_is_site_zip", "self_hosted", "sponsor_type", "third_party"]
     with gzip.GzipFile(HERE / "placements.csv.gz", "wb", compresslevel=9, mtime=0) as gz, \
             io.TextIOWrapper(gz, newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
