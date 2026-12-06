@@ -607,9 +607,8 @@ const categories = {
     perVisaCost: { usd: 2500, parts: 'Six months: sponsor fee about $1,125{cv-it-fees} to $2,600{aic-fees}, visa and SEVIS fees $405{V39,sevis-fee}, insurance $360 to $600{cv-ins}, integrity fee $250{vif-statute}.', ...judged('Mid-point of published sponsor fees{ours}.', 'cv-it-fees', 'aic-fees', 'sevis-fee', 'vif-statute') },
     rules: [
       hard('it.entity', 'hostForm', ['none'], 'law', 'cfr62.22ein', ['cfr62.22ein'], 'The sponsor must record the host\'s EIN{cfr62.22ein}.'),
-      hard('it.staff0', 'hostStaff', ['zero'], 'law', 'cfr62.22f-resources', ['cfr62.22f-resources', 'cfr62.22f-supervision'], 'The host must have trained personnel to deliver the training{cfr62.22f-resources,cfr62.22f-supervision}; a host with no staff has none{ours}.'),
-      soft('it.staff', 'hostStaff', { '1to4': 0.3 },
-        'Sponsors set minimums of four to six full-time staff at the site{aic-host-it,scan-cv-it,scan-aifs-it,scan-intrax-it}; one considers exceptions{scan-intrax-it}.', ['aic-host-it', 'scan-cv-it', 'scan-aifs-it', 'scan-intrax-it']),
+      soft('it.staff', 'hostStaff', { zero: 0.3, '1to4': 0.3 },
+        'Sponsors set minimums of four to six full-time staff at the site{aic-host-it,scan-cv-it,scan-aifs-it,scan-intrax-it}; one considers exceptions{scan-intrax-it}. The regulation requires trained personnel and continuous on-site supervision{cfr62.22f-resources,cfr62.22f-supervision}. Payroll headcount alone cannot settle that question{ours}. The same 0.3 factor is a judgment for both groups below the published minimums{ours}.', ['cfr62.22f-resources', 'cfr62.22f-supervision', 'aic-host-it', 'scan-cv-it', 'scan-aifs-it', 'scan-intrax-it']),
       hard('it.supervisor', 'hostSupervisor', ['no'], 'law', 'cfr62.22f-supervision', ['cfr62.22f-supervision'], 'The host must supervise trainees and interns on site at all times{cfr62.22f-supervision}.'),
       hard('it.site.remote', 'hostWorkplace', ['remote'], 'guidance', 'gd2023-01', ['gd2023-01', 'cfr62.22f-resources'], 'The host must have the plant and equipment for the training{cfr62.22f-resources}, and State accepts at most 40% remote participation{gd2023-01}. A programme with no US site, or mostly remote, meets neither{ours}.'),
       soft('it.site', 'hostWorkplace', { residential: 0.2, shared: 0.8 },

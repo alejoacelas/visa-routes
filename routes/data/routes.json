@@ -1552,37 +1552,11 @@
      }
     },
     {
-     "id": "it.staff0",
-     "premise": "hostStaff",
-     "kind": "hard",
-     "levels": {
-      "zero": 0
-     },
-     "basis": "law",
-     "sources": [
-      "cfr62.22f-resources",
-      "cfr62.22f-supervision"
-     ],
-     "quote": "Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;",
-     "reason": "The host must have trained personnel to deliver the training; a host with no staff has none.",
-     "quoteSource": "cfr62.22f-resources",
-     "cites": {
-      "reason": [
-       [
-        61,
-        [
-         "cfr62.22f-resources",
-         "cfr62.22f-supervision"
-        ]
-       ]
-      ]
-     }
-    },
-    {
      "id": "it.staff",
      "premise": "hostStaff",
      "kind": "soft",
      "levels": {
+      "zero": 0.3,
       "1to4": 0.3
      },
      "basis": "judgment",
@@ -1590,9 +1564,11 @@
       "aic-host-it",
       "scan-cv-it",
       "scan-aifs-it",
-      "scan-intrax-it"
+      "scan-intrax-it",
+      "cfr62.22f-resources",
+      "cfr62.22f-supervision"
      ],
-     "reason": "Sponsors set minimums of four to six full-time staff at the site; one considers exceptions.",
+     "reason": "Sponsors set minimums of four to six full-time staff at the site; one considers exceptions. The regulation requires trained personnel and continuous on-site supervision. Payroll headcount alone cannot settle that question. The same 0.3 factor is a judgment for both groups below the published minimums.",
      "cites": {
       "reason": [
        [
@@ -1608,6 +1584,13 @@
         91,
         [
          "scan-intrax-it"
+        ]
+       ],
+       [
+        169,
+        [
+         "cfr62.22f-resources",
+         "cfr62.22f-supervision"
         ]
        ]
       ]

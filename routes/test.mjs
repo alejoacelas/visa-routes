@@ -138,14 +138,14 @@ check('expected value with a premise unknown equals the average over its answers
   }
 });
 
-check('example: work visas and Intern/Trainee are blocked by no pay and no staff', () => {
+check('example: no pay blocks the work visas, while zero payroll leaves Intern/Trainee open', () => {
   for (const id of ['h1bCapExempt', 'tn', 'e3', 'h1b1']) {
     const r = route(b, id);
     assert.ok(r.blocked, `${id} should be blocked`);
     assert.ok(r.blockedBy.some((x) => x.premise === 'hostPay'), `${id} should name hostPay`);
   }
   assert.ok(route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
-  assert.ok(route(b, 'jInternTrainee').blockedBy.some((x) => x.premise === 'hostStaff'));
+  assert.ok(!route(b, 'jInternTrainee').blocked);
   // The self-funding question now asks for the share living on personal money (was: the share with outside funding).
   assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'selfFunded'));
 });
@@ -353,7 +353,8 @@ check('a host with no employees: scholar routes are lowered, not removed, except
   near(ratio('ciee'), 0.7);            // the general judgment, from the tally of sponsor positions
   near(ratio('cenet'), 0.6);           // "sufficient resources and staff"
   near(ratio('culturalVistas'), 0.5);  // recommends five employees
-  assert.ok(route(zero, 'jInternTrainee').blocked);
+  assert.ok(!route(evaluate(model, { hostStaff: 'zero', hostSupervisor: 'yes' }), 'jInternTrainee').blocked);
+  assert.ok(route(evaluate(model, { hostStaff: 'zero', hostSupervisor: 'no' }), 'jInternTrainee').blocked);
   assert.notEqual(route(zero, 'stageGlobal').category, 'jResearchScholar'); // one employee required for research scholars
   // One to four employees is no handicap for scholar routes without a stated preference.
   near(route(evaluate(model, { hostStaff: '1to4' }), 'ciee').probability, route(five, 'ciee').probability);
