@@ -1,7 +1,7 @@
 :root {
   --ink: #1d1d1f; --mute: #6b6b70; --faint: #9a9aa0; --line: #e4e2dc; --bg: #fbfaf7; --card: #fff; --soft: #f5f3ee;
-  --acc: #2a5db0; --accbg: #eaf0fa; --warn: #9a4b00; --warnbg: #fff4e5; --good: #1f6f43; --mark: #ffe27a;
-  --head: 53px;
+  --acc: #2a5db0; --accbg: #eaf0fa; --warn: #9a4b00; --warnbg: #fff4e5; --good: #1f6f43; --mark: #ffe27a; --marksoft: #ffefb0; --markbg: #fff7d6;
+  --head: 54px; /* the header's height; app.js keeps it true when the header wraps */
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -18,7 +18,7 @@ kbd { font: 11px/1.5 ui-monospace, Menlo, monospace; border: 1px solid var(--lin
 
 /* ---------- header ---------- */
 header { position: sticky; top: 0; z-index: 5; background: rgba(251, 250, 247, .95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-.bar { max-width: 1320px; margin: 0 auto; padding: 9px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; min-height: var(--head); }
+.bar { max-width: 1320px; margin: 0 auto; padding: 9px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; min-height: 53px; }
 .bar h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
 .asof { color: var(--mute); font-size: 12.5px; font-weight: 400; margin-left: 8px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -166,6 +166,11 @@ input[type=range] { width: 100%; accent-color: var(--acc); margin: 0; }
 .fn:hover, .fn.on { background: var(--acc); color: #fff; }
 .fn.none { color: var(--warn); font-weight: 500; cursor: help; border-bottom: 1px dotted currentColor; border-radius: 0; padding: 0; margin-left: 3px; }
 .fn.none:hover { background: none; color: var(--warn); }
+/* the statement a footnote number follows: marked faintly while the number is pointed at or focused, and in the colour of the quote while its source is open */
+.st { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .15s; }
+.st:not(.cited):has(.fn:hover), .st:not(.cited):has(.fn:focus-visible) { background: var(--markbg); }
+.st.cited { background: var(--marksoft); }
+blockquote.st, div.st { transition: background-color .15s; }
 .step.open-q { padding: 2px 0; border-top: 0; }
 .step.open-q .f { font-weight: 400; color: var(--mute); }
 .sub-h { font-size: 12.5px; color: var(--faint); border-top: 1px dashed var(--line); padding: 6px 0 2px; }
@@ -254,7 +259,18 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 .empty { color: var(--mute); padding: 30px 0; }
 
 /* ---------- source drawer ---------- */
-#drawer { position: fixed; z-index: 8; top: var(--head); right: 0; bottom: 0; width: min(46vw, 680px); background: var(--card); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0, 0, 0, .06); display: flex; flex-direction: column; }
+/* It opens beside the column that holds the clicked number (app.js sets its side, left and width);
+   on a narrow screen it is a sheet over the lower part of the screen. */
+#drawer { position: fixed; z-index: 8; top: var(--head); bottom: 0; background: var(--card); border: 0 solid var(--line); display: flex; flex-direction: column; }
+#drawer[data-side=left] { border-right-width: 1px; box-shadow: 8px 0 24px rgba(0, 0, 0, .06); animation: drawer-left .16s ease-out; }
+#drawer[data-side=right] { border-left-width: 1px; box-shadow: -8px 0 24px rgba(0, 0, 0, .06); animation: drawer-right .16s ease-out; }
+#drawer.float { border-width: 0 1px; }
+#drawer[data-side=bottom] { top: auto; left: 0; right: 0; height: 60vh; border-top-width: 1px; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, .1); animation: drawer-up .18s ease-out; }
+@keyframes drawer-left { from { transform: translateX(-14px); opacity: 0; } }
+@keyframes drawer-right { from { transform: translateX(14px); opacity: 0; } }
+@keyframes drawer-up { from { transform: translateY(18px); opacity: 0; } }
+/* room to scroll the cited statement above the sheet */
+body.sheet main { padding-bottom: calc(60vh + 60px); }
 #drawer .ph { padding: 14px 18px 12px; border-bottom: 1px solid var(--line); }
 #drawer .ph .x { float: right; font-size: 13px; color: var(--mute); display: inline-flex; gap: 6px; align-items: center; margin-left: 12px; }
 #drawer .ph .t { font-weight: 650; font-size: 15px; line-height: 1.35; }
@@ -264,7 +280,7 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 #drawer .claim { font-size: 13.5px; color: #3c3c40; margin: 8px 0 0; }
 #drawer .rawh { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .05em; font-weight: 650; padding: 10px 22px 8px; border-bottom: 1px solid var(--line); }
 #drawer .rawh span { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 8px; overflow-wrap: anywhere; }
-#drawer .pb { flex: 1; overflow: auto; padding: 10px 22px 70px; overflow-wrap: anywhere; }
+#drawer .pb { flex: 1; overflow: auto; padding: 10px 22px 70px; overflow-wrap: anywhere; outline: 0; }
 /* the saved copy, set for reading: a 68-character measure and quiet type */
 .rd { max-width: 68ch; font-size: 14.5px; line-height: 1.62; color: #34342f; }
 .rd p { margin: 0 0 .85em; white-space: pre-line; }
@@ -299,7 +315,6 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 @media (max-width: 920px) {
   .ask { grid-template-columns: minmax(0, 1fr); grid-template-areas: "card" "board" "lists"; grid-template-rows: none; }
   .ask > .board { position: static; max-height: none; }
-  #drawer { width: 100vw; }
   .plan { grid-template-columns: minmax(0, 1fr); }
   .pdetail { position: static; max-height: none; margin: 4px 0 10px; }
   .br-row { grid-template-columns: minmax(0, 1fr); }
@@ -321,7 +336,7 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
   .qrow { grid-template-columns: minmax(0, 1fr) 60px; }
   .qrow .cb { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 .row .nm .kd { margin-left: 6px; font-size: 11.5px; color: var(--faint); }
 .board .row:first-of-type { margin-top: 6px; }

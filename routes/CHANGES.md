@@ -2,6 +2,15 @@
 
 Each entry says what changed and why. Formulas and scores are unchanged unless an entry says otherwise.
 
+## Source drawer placement, 6 Dec 2026
+
+- **The drawer opens on the side away from the footnote.** It was fixed to the right edge, and most footnotes sit in the right-hand column (the route board, the selected route), so it covered the number and the statement being checked. It now takes the space beside the column that holds the number, up to 720 px wide: on the left for the board and the selected route, on the right for a definition. Nothing in the page moves. On a narrow screen it is a sheet over the lower 60% and the page scrolls the statement above it.
+- **The statement is marked while its source is open**, in the colour of the quote in the drawer, and faintly while its number is pointed at. Each cited statement is now wrapped in its own element. The data has only the end of each statement, so the start is the last sentence end or semicolon since the previous number; a statement that follows one of our own judgments within the same clause can be marked a few words too long.
+- **A click outside the drawer closes it** and is not passed to what is under it, so closing never also answers a question or switches view. Another footnote number switches the source; the open number closes it; a drag that selects text is left alone.
+- **Keys.** Opening the drawer moves the focus into the saved copy, so the arrows, space and page keys scroll it. After `Esc`, a drawer opened with the keyboard returns the focus to its number.
+- **The header's height is measured.** The header wraps onto two lines below about 1,000 px, and the board, the selected route and the drawer were pinned 53 px from the top regardless, so they slid under it. `--head` now follows the header.
+- The drawer slides in over 160 ms; `prefers-reduced-motion` turns that off, along with the page's other animations.
+
 ## Questions and model, 6 Dec 2026
 
 The questions were reviewed so that each is quick to answer and still drives the routes. `MODEL.md` has the shapes, the nationality derivation and the sponsor tally.

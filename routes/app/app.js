@@ -11,6 +11,7 @@ const STORE = 'visa-routes.v2';
 const STORE_V1 = 'visa-routes.v1'; // answers saved before the questions were reshaped; read once and converted
 const VIEWS = ['questions', 'routes', 'blockers'];
 const $ = (sel, el = document) => el.querySelector(sel);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -263,43 +264,105 @@ function fnMark(id) {
   if (id === '?') return h('span', { class: 'fn none', tabindex: '0', 'data-tip': 'No source is attached to this statement yet.' }, 'no source');
   if (!SRC[id]) return null;
   if (!fnNumbers.has(id)) fnNumbers.set(id, fnNumbers.size + 1);
-  return h('button', { class: 'fn', 'data-tip': SRC[id].title, 'aria-label': `Source ${fnNumbers.get(id)}: ${SRC[id].title}`, onclick: (e) => { e.stopPropagation(); hideTip(); openSource(id, e.currentTarget); } }, String(fnNumbers.get(id)));
+  // e.detail is 0 when the number was activated with the keyboard
+  return h('button', { class: 'fn', 'data-tip': SRC[id].title, 'aria-label': `Source ${fnNumbers.get(id)}: ${SRC[id].title}`, onclick: (e) => { e.stopPropagation(); hideTip(); toggleSource(id, e.currentTarget, e.detail === 0); if (e.detail > 0 && drawer.hidden) e.currentTarget.blur(); } }, String(fnNumbers.get(id)));
 }
 const marks = (ids) => (ids || []).map(fnMark);
-// The text from `from` to `to`, with the marks that fall inside it.
+// Where the statement that ends at `end` starts. The data records where each source's statement
+// ends, not where it starts, so the start is taken to be the last sentence end or semicolon since
+// the previous footnote (`from`). Spaces and punctuation before it stay outside.
+function statementStart(text, from, end) {
+  const seg = text.slice(from, end);
+  let at = 0;
+  const re = /(?:[.!?]["”’)]*|;)\s+/g;
+  for (let m; (m = re.exec(seg));) at = m.index + m[0].length;
+  return from + at + /^[\s,;:.]*/.exec(seg.slice(at))[0].length;
+}
+// The text from `from` to `to`, with the marks that fall inside it. Each statement that carries
+// marks is wrapped (`.st`), so that it can be highlighted while its source is open.
 function prose(text, cites, from = 0, to = text ? text.length : 0, cap = false) {
   if (!text) return null;
   const out = [];
   let at = from;
-  const push = (s) => { if (s) out.push(cap && !out.length ? s[0].toUpperCase() + s.slice(1) : s); };
+  const up = (s, first) => (cap && first && s ? s[0].toUpperCase() + s.slice(1) : s);
   for (const [off, ids] of cites || []) {
     if (off <= from || off > to) continue;
+    const start = statementStart(text, at, off);
+    const first = !out.length && start === at;
+    if (start > at) out.push(up(text.slice(at, start), !out.length));
     // the number stays on the line of the word it follows
-    const seg = text.slice(at, off);
+    const seg = text.slice(start, off);
     const sp = seg.lastIndexOf(' ') + 1;
-    push(seg.slice(0, sp));
-    out.push(h('span', { class: 'nb' }, cap && !out.length && sp === 0 ? seg[0].toUpperCase() + seg.slice(1) : seg.slice(sp), marks(ids)));
+    out.push(h('span', { class: 'st' }, up(seg.slice(0, sp), first), h('span', { class: 'nb' }, up(seg.slice(sp), first && sp === 0), marks(ids))));
     at = off;
   }
-  push(text.slice(at, to));
+  if (at < to) out.push(up(text.slice(at, to), !out.length));
   return out;
 }
 const cited = (o, field) => prose(o[field], o.cites && o.cites[field]);
-// Sources of an entry that has no prose of its own follow its label.
-const lone = (o) => (o.cites ? null : marks(o.sources));
+// Sources of an entry that has no prose of its own follow its label, and the label is the statement.
+const lone = (o, ...label) => (o.cites || !(o.sources || []).length ? h('span', null, label) : h('span', { class: 'st' }, label, marks(o.sources)));
+
+// The source drawer. It opens beside the column that holds the clicked number, on the side away
+// from it, so it never covers the number or the statement. On a narrow screen there is one column:
+// the drawer is a sheet over the lower part of the screen and the page scrolls the statement into
+// the part left above it.
 const drawer = $('#drawer');
-let drawerChip = null;
+const narrow = matchMedia('(max-width: 920px)');
+const DRAWER_MAX = 720; // widest the drawer gets, in px
+const DRAWER_GAP = 12;  // space left between the drawer and the column it sits beside
+let drawerChip = null;  // the footnote number the drawer was opened from
+let drawerSt = null;    // the statement that number follows, highlighted while the drawer is open
+let drawerKeys = false; // opened with the keyboard, so closing gives the focus back to the number
+let drawerLoad = 0;
 const KIND = { law: 'Law', guidance: 'Government guidance', sponsor: 'Sponsor page', practitioner: 'Practitioner source', unverified: 'Unverified', reading: 'Our reading' };
 
-async function openSource(id, chip) {
-  const s = SRC[id];
+function citeFrom(chip) {
   if (drawerChip) drawerChip.classList.remove('on');
+  if (drawerSt) drawerSt.classList.remove('cited');
   drawerChip = chip || null;
+  drawerSt = chip ? chip.closest('.st') : null;
   if (drawerChip) drawerChip.classList.add('on');
-  const body = h('div', { class: 'pb' }, s.localFile ? 'Loading the saved copy…' : '');
+  if (drawerSt) drawerSt.classList.add('cited');
+}
+function placeDrawer() {
+  const pane = drawerChip && drawerChip.closest('.board, .pdetail, .card');
+  const s = drawer.style;
+  const sheet = narrow.matches || !pane;
+  document.body.classList.toggle('sheet', sheet);
+  if (sheet) { drawer.dataset.side = 'bottom'; s.left = s.width = ''; return; }
+  const r = pane.getBoundingClientRect();
+  const left = r.left + r.width / 2 > innerWidth / 2; // the column is on the right, so the drawer goes left
+  const room = left ? r.left - DRAWER_GAP : innerWidth - r.right - DRAWER_GAP;
+  const width = Math.max(320, Math.min(DRAWER_MAX, room));
+  drawer.dataset.side = left ? 'left' : 'right';
+  drawer.classList.toggle('float', room > width); // it no longer reaches the edge of the window
+  s.width = `${width}px`;
+  s.left = `${left ? Math.max(0, room - width) : Math.min(innerWidth - width, r.right + DRAWER_GAP)}px`;
+}
+// Under a sheet, scrolls the page so that the statement sits between the header and the sheet.
+function revealCited() {
+  if (drawer.dataset.side !== 'bottom' || !drawerChip) return;
+  const top = $('header').getBoundingClientRect().bottom + 10;
+  const bottom = drawer.getBoundingClientRect().top - 20;
+  const st = (drawerSt || drawerChip).getBoundingClientRect();
+  const chip = drawerChip.getBoundingClientRect();
+  // the number ends its statement: show the end, and the start too when the whole statement fits
+  const dy = st.bottom - st.top > bottom - top ? chip.bottom - bottom : st.bottom > bottom ? st.bottom - bottom : st.top < top ? st.top - top : 0;
+  if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: calm.matches ? 'auto' : 'smooth' });
+}
+function toggleSource(id, chip, byKeys) {
+  if (!drawer.hidden && chip === drawerChip) closeSource(); else openSource(id, chip, byKeys);
+}
+async function openSource(id, chip, byKeys = false) {
+  const s = SRC[id];
+  const load = ++drawerLoad;
+  citeFrom(chip);
+  drawerKeys = byKeys;
+  const body = h('div', { class: 'pb', tabindex: '-1' }, s.localFile ? 'Loading the saved copy…' : '');
   drawer.replaceChildren(
     h('div', { class: 'ph' },
-      h('button', { class: 'x', onclick: closeSource }, 'Close', kbd('esc')),
+      h('button', { class: 'x', onclick: () => closeSource() }, 'Close', kbd('esc')),
       h('div', { class: 't' }, s.title),
       h('div', { class: 'm' }, h('span', { class: 'tag' }, s.localFileIs === 'summary' ? 'Our notes on the sponsor' : KIND[s.kind] || s.kind), h('span', null, `checked ${s.checked}`), h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.url)),
       s.quote && h('blockquote', { class: 'q' }, s.quote),
@@ -307,12 +370,16 @@ async function openSource(id, chip) {
       s.note && h('p', { class: 'claim' }, s.note),
     ),
     h('div', { class: 'rawh' }, !s.localFile ? 'No saved copy: follow the link'
-      : s.localFileIs === 'summary' ? ['Our summary', h('span', null, 'The quote is from our notes on this sponsor\u2019s pages; no saved page contains it.')]
+      : s.localFileIs === 'summary' ? ['Our summary', h('span', null, 'The quote is from our notes on this sponsor’s pages; no saved page contains it.')]
         : ['Saved copy', h('span', null, s.localFile)]),
     body,
   );
+  placeDrawer();
   drawer.hidden = false;
   renderKeys();
+  revealCited();
+  // The keys now belong to the drawer: arrows, space and page keys scroll the saved copy.
+  body.focus({ preventScroll: true });
   if (!s.localFile) return;
   let text;
   try {
@@ -320,19 +387,29 @@ async function openSource(id, chip) {
     if (!res.ok) throw new Error(res.status);
     text = await res.text();
   } catch {
-    body.textContent = 'The saved copy could not be loaded. Serve the project folder (one level above routes/) so that it is reachable.';
+    if (load === drawerLoad) body.textContent = 'The saved copy could not be loaded. Serve the project folder (one level above routes/) so that it is reachable.';
     return;
   }
-  if (drawerChip !== (chip || null)) return; // another source was opened meanwhile
+  if (load !== drawerLoad) return; // another source was opened, or the drawer closed, meanwhile
   const { node, first } = readable(text, locate(text, s.quote) || []);
   body.replaceChildren(node);
   if (first) body.scrollTop = Math.max(0, first.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 90);
 }
-function closeSource() {
+// `refocus` is false when a pointer closed the drawer: the focus then goes back to the page, not the number.
+function closeSource(refocus = true) {
+  if (drawer.hidden) return;
+  const chip = drawerChip;
+  drawerLoad++;
   drawer.hidden = true;
-  if (drawerChip) { drawerChip.classList.remove('on'); drawerChip = null; }
+  document.body.classList.remove('sheet');
+  citeFrom(null);
   renderKeys();
+  if (refocus && drawerKeys && chip && chip.isConnected) chip.focus({ preventScroll: true });
 }
+addEventListener('resize', () => { if (!drawer.hidden) placeDrawer(); });
+// The header wraps onto two lines on a narrow screen. Everything pinned under it (the board, the
+// selected route, the drawer, the scroll offset) follows its real height.
+new ResizeObserver(() => document.documentElement.style.setProperty('--head', `${$('header').offsetHeight}px`)).observe($('header'));
 
 // ---------- strips ----------
 
@@ -396,7 +473,7 @@ function premiseLink(id, answers) {
 function step(f, what, why, quoted, cls = '') {
   return h('div', { class: `step ${cls}` },
     h('span', { class: `f${f === '×0' ? ' zero' : ''}` }, f), h('span', { class: 'what' }, what),
-    why && h('div', { class: 'why' }, why), quoted && quoted.quote && h('blockquote', null, quoted.quote, quoted.quoteSource ? fnMark(quoted.quoteSource) : null));
+    why && h('div', { class: 'why' }, why), quoted && quoted.quote && h('blockquote', { class: 'st' }, quoted.quote, quoted.quoteSource ? fnMark(quoted.quoteSource) : null));
 }
 const costWhy = (rule, cost) => [rule.reason, ' ', cited(cost, 'parts')];
 const times = (x) => (x <= 1e-12 ? '×0' : `×${x.toFixed(2)}`);
@@ -478,13 +555,13 @@ function routeDetail(r, fresh = true) {
   const terms = r.terms.filter((t) => t.allow || t.value < 0.9995);
   const covers = h('div', { class: 'chain' },
     h('h4', null, 'Covers', h('span', { class: 'v' }, pct1(r.value)), h('span', { class: 'of' }, 'of the participants and their stay, if it works')),
-    step(times(r.stayCoverage), [h('span', null, `Longest stay ${months(r.maxStayMonths)}`, lone(cat.maxStayMonths)), premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cited(cat.maxStayMonths, 'note')),
+    step(times(r.stayCoverage), [lone(cat.maxStayMonths, `Longest stay ${months(r.maxStayMonths)}`), premiseLink(stayP.id), tag(cat.maxStayMonths.basis)], cited(cat.maxStayMonths, 'note')),
     terms.map((t) => step(times(t.value), [t.label, t.premises.map((id) => premiseLink(id)), t.allow ? h('span', { class: 'tag' }, 'allowed') : null, tag(t.basis)], cited(t, 'reason'), t)),
   );
 
   const fees = h('div', { class: 'chain' },
     h('h4', null, 'Fees', h('span', { class: 'v' }, usd(r.perVisaCostUsd)), h('span', { class: 'of' }, `a person · ${r.costLabel}`)),
-    step('', [h('span', null, cited(cost, 'parts'), lone(cost)), tag(cost.basis)], cited(cost, 'reason')));
+    step('', [lone(cost, cited(cost, 'parts')), tag(cost.basis)], cited(cost, 'reason')));
 
   out.append(chance, covers, fees);
   if (r.id === 'b1b2') out.append(applicantForm());
@@ -1006,8 +1083,8 @@ function planDetail(r) {
     h('p', { class: 'eq' }, `${pct0(r.probability)} `, tip('The chance that the route works out and leads to visas, given your answers so far.', 'chance'), ' × ', `${pct0(r.value)} `, tip('The share of your participants, and of their intended stay, that the route would cover if it works out.', 'covered'), ' = ', h('b', null, `${pct1(r.expectedValue)} expected`)),
     h('div', { class: 'next' },
       h('div', { class: 'k' }, 'Next step'),
-      h('div', { class: 'act' }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
-      notes && h('div', { class: 'mute' }, notes, marks(def.effort.sources))),
+      h('div', { class: `act${notes ? '' : ' st'}` }, h('span', { class: 'do' }, r.effort.action), contacts.map(contactLink), !notes && h('span', null, marks(def.effort.sources))),
+      notes && h('div', { class: 'mute st' }, notes, marks(def.effort.sources))),
     weak.length ? h('div', null, h('div', { class: 'k' }, raise),
       h('div', { class: 'chips' }, weak.map((f) => h('span', { class: 'chip' }, said(f.premise), h('span', { class: 'x' }, times(f.factor)))))) : null,
     risks.length || r.needsExact.length ? h('div', null, h('div', { class: 'k' }, 'Could still remove it'),
@@ -1018,8 +1095,7 @@ function planDetail(r) {
 }
 
 function planList() { return [...A.routes.filter((r) => !r.blocked), ...A.routes.filter((r) => r.blocked)]; }
-const narrow = matchMedia('(max-width: 920px)');
-narrow.addEventListener('change', () => { if (state.view === 'routes') renderView(); });
+narrow.addEventListener('change', () => { if (state.view === 'routes') renderView(); if (!drawer.hidden) placeDrawer(); });
 
 function renderPlan() {
   const list = planList();
@@ -1149,6 +1225,7 @@ function renderView() {
     const sel = $('.sel', view);
     if (sel && keyNav) sel.scrollIntoView({ block: 'nearest' });
   }
+  if (!drawer.hidden && drawerChip && !drawerChip.isConnected) closeSource(); // its footnote was redrawn away
 }
 function render() {
   renderHeader();
@@ -1162,6 +1239,7 @@ function go(view) {
 }
 addEventListener('hashchange', () => {
   const v = location.hash.slice(1);
+  closeSource(false);
   state.view = VIEWS.includes(v) ? v : 'questions';
   state.preview = null; keyNav = false;
   if (!keepHi) state.hi = -1;
@@ -1203,6 +1281,23 @@ addEventListener('pointermove', (e) => { lastXY = `${e.clientX},${e.clientY}`; }
 const pointerMoved = (e) => `${e.clientX},${e.clientY}` !== lastXY;
 // A button clicked with the pointer gives the keys back to the page.
 addEventListener('click', (e) => { if (e.detail > 0 && document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); });
+
+// A click outside the open drawer closes it and does nothing else, as Esc does: whatever sits
+// under the pointer is not triggered. Two things are let through. Another footnote number
+// switches the drawer to that source (and the open one closes it). A drag, which selects text
+// in the page or starts inside the drawer, is not a click.
+let down = null; // where the pointer went down while the drawer was open
+addEventListener('pointerdown', (e) => { down = drawer.hidden ? null : { x: e.clientX, y: e.clientY, inside: drawer.contains(e.target) }; }, true);
+addEventListener('click', (e) => {
+  if (drawer.hidden || drawer.contains(e.target)) return;
+  if (e.target.closest && e.target.closest('button.fn')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const dragged = e.detail > 0 && down && (down.inside || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4);
+  if (dragged) return;
+  closeSource(false);
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}, true);
 
 let keyNav = false;
 let keepHi = false;

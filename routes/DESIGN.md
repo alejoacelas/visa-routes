@@ -75,6 +75,12 @@ Chance is a column of multipliers: the starting probability, then one line per a
 
 A footnote number sits right after the statement its source supports. Hovering or focusing it names the source; clicking it opens a drawer with the title, kind, link and quote, and the saved copy of the page scrolled to the quote, which is highlighted. This follows `../brief.html`. Numbers run per panel, and a source keeps its number wherever the panel cites it again. A statement of fact that no source supports carries a small "no source" mark instead; statements that are our own judgment carry nothing, since the line is already tagged as a judgment. From a route it is two clicks: select the route, click the number.
 
+The drawer never covers what was clicked. It opens beside the column that holds the number, on the side away from it: a number in the route board or in the selected route opens the drawer on the left, over the questions or the list; a number in a definition opens it on the right, over the board. The page does not move, so the statement stays where the reader's eye is. On a screen too narrow for two columns the drawer is a sheet over the lower part of the screen, and the page scrolls the statement into the part left above it. Reflowing the page around a docked drawer was not chosen, because it would re-wrap the text being checked and move the clicked number.
+
+While the drawer is open the clicked number is filled and its statement is marked in the colour of the quote, so the claim and its evidence read as a pair. Pointing at a number marks its statement faintly, which shows how much text the source covers. The data records where a statement ends; its start is taken to be the last sentence end or semicolon since the previous number.
+
+To close: `Esc`, the Close button, the same number again, or a click anywhere outside the drawer. A click outside only closes; it does not also press what is under the pointer. Another footnote number switches the drawer to that source. Dragging to select text, in the page or out of the drawer, leaves the drawer open.
+
 The saved copy is set for reading: a measure of about 68 characters, headings, lists and tables rendered, front matter shown as named fields, the line saying where the copy was saved from made a link, and the menu at the top of a page and the footer at its end folded into one line each (a fold is never applied to the part that holds the quote). A quote from a sponsor opens on the saved page it was taken from. Where the quote is our own wording in the scan profile, and no saved page contains it, the drawer shows the profile under the heading "Our summary" and says so.
 
 ## Keys
@@ -95,7 +101,7 @@ The right hand moves, the left hand decides.
 | `Q` `R` `B` | Switch view | Switch view | Switch view |
 | `Esc` | Close the source drawer | same | same |
 
-While the source drawer is open only `Esc` acts.
+While the source drawer is open only `Esc` acts on the page. The arrows, space and the page keys scroll the saved copy. A drawer opened with the keyboard gives the focus back to its footnote number when it closes.
 
 ## Units
 
