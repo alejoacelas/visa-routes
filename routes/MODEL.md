@@ -4,11 +4,11 @@
 
 ## Questions and answer shapes
 
-There are 19 questions. Each has the shape that is quickest to answer and still drives the routes.
+There are 20 questions. Each has the shape that is quickest to answer and still drives the routes.
 
 | Shape | Questions | Answer |
 |---|---|---|
-| Choice | legal form, host does research, staff at the site, site, supervisor, host pay, work for the host, main activity, field | One option. |
+| Choice | legal form, H-1B cap exemption, host does research, staff at the site, site, supervisor, host pay, work for the host, main activity, field | One option. |
 | Range, then an optional exact number | years operating, fee budget, length of stay | A range. An exact number is offered only inside a range where it would change a route. |
 | Level | degree holders, recent J visa, two-year home rule, intend to stay, extraordinary ability, self-funded | None, a few, about half, most or all, counted as 0, 15, 50, 85 and 100% of participants. An exact share is also accepted. |
 | Groups expected | nationalities | The groups ticked, each optionally with "a few", "about half" or "most". |
@@ -36,7 +36,7 @@ Ticking Visa Waiver countries and anywhere else gives 0.37 / (0.37 + 0.45) = 45%
 - **Students and new graduates** is gone. It moved one route (Intern/Trainee) by under a tenth of a point with nothing answered. Intern/Trainee eligibility now reads the degree share: degree holders count as eligible, and half of the rest are assumed to be current students (judgment).
 - **Government funding and the Skills List** are one question, the two-year home rule, because both feed the same term and neither is quick to answer alone.
 - **Outside funding** is asked as its opposite, the share living only on their own money, which is what sponsors ask.
-- **Legal form** lost "college, university or government body": it had the same effect on every route as a nonprofit with an IRS letter.
+- **Legal form** lost "college, university or government body": the separate H-1B cap exemption question distinguishes qualifying employers and jobs, including qualifying work for another institution.
 - **Staff at the site** lost "25 or more": no rule separates it from "5 or more". The site visit for hosts under 25 staff is an up-front cost, which the model ignores.
 
 ## Formulas

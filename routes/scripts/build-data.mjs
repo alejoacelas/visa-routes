@@ -41,6 +41,8 @@ const own = {
   // law, from sources/law
   'ciee-scholar-host': { kind: 'sponsor', title: 'CIEE: Research Scholar and Short-Term Scholar host requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'Needs to be an organization with a clear focus on research.', file: 'sources/sponsors/ciee-program-comparison.md' },
   'ciee-research-degree': { kind: 'sponsor', title: 'CIEE: Research Scholar participant requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'at least a bachelor’s degree in their field of research and experience as a researcher in their field', file: 'sources/sponsors/ciee-program-comparison.md' },
+  'h1b-exempt-affiliation': { kind: 'law', title: 'DHS final rule, 18 December 2024: written university affiliation', url: 'https://public-inspection.federalregister.gov/2024-29354.pdf#page=454', quote: 'a formal written affiliation agreement with an institution of higher education that establishes an active working relationship', file: 'sources/law/h1b-cap-exemption-2024.md', checked: '2026-12-06' },
+  'h1b-exempt-work': { kind: 'law', title: 'DHS final rule, 18 December 2024: qualifying employment at an exempt institution', url: 'https://public-inspection.federalregister.gov/2024-29354.pdf#page=455', quote: 'at least half of their work time performing job duties at a qualifying institution', file: 'sources/law/h1b-cap-exemption-2024.md', checked: '2026-12-06' },
   'cfr62.22f-resources': { kind: 'law', title: '22 CFR 62.22(f)(2)(i) Host organisation obligations: resources', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;', file: 'sources/law/22cfr-62.22.md' },
   'cfr62.22f-supervision': { kind: 'law', title: '22 CFR 62.22(f)(2)(ii) Host organisation obligations: supervision', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'Provide continuous on-site supervision and mentoring of trainees and interns by experienced and knowledgeable staff;', file: 'sources/law/22cfr-62.22.md' },
   'cfr62.22b-purpose': { kind: 'law', title: '22 CFR 62.22(b)(1)(i) Trainees and interns: purpose', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'structured and guided work-based training and internship programs', file: 'sources/law/22cfr-62.22.md' },
@@ -183,7 +185,7 @@ const premises = [
   {
     id: 'hostForm', group: 'host', type: 'categorical',
     question: 'What kind of US legal entity is the host?',
-    detail: 'The host is the US organisation where participants spend their time{ours}. Answer for the entity that would sign a sponsor\'s host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor{ours}. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status{h1b-irs-determination}; a filed application counts as no letter yet{ours}. Why it matters: a cap-exempt H-1B needs a nonprofit with an IRS determination{h1b-irs-determination}, a college or university, or a government research body{h1b-cap-exempt-statute}. J-1 sponsors take companies and nonprofits alike{state-stem} but need a US entity with an EIN{cfr62.22ein,scan-ciee-ein}. Visitor routes ask nothing of the host{ours}.',
+    detail: 'The host is the US organisation where participants spend their time{ours}. Answer for the entity that would sign a sponsor\'s host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor{ours}. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status{h1b-irs-determination}; a filed application counts as no letter yet{ours}. A separate question asks which cap exemption applies to the job{h1b-cap-exempt-statute,h1b-exempt-work}. J-1 sponsors take companies and nonprofits alike{state-stem} but need a US entity with an EIN{cfr62.22ein,scan-ciee-ein}. Visitor routes ask nothing of the host{ours}.',
     detailSources: src('h1b-irs-determination', 'h1b-cap-exempt-statute', 'state-stem', 'cfr62.22ein', 'scan-ciee-ein'),
     values: [
       { id: 'nonprofitDetermined', label: 'Nonprofit with an IRS letter, university or government body' },
@@ -196,10 +198,24 @@ const premises = [
   {
     id: 'hostResearch', group: 'host', type: 'binary',
     question: 'Does the host itself do research?',
-    detail: 'Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity){h1b-fundamental-activity}. Running events, teaching or grant-making alone does not count{ours}. Answer yes for a college or university{ours}. Why it matters: Research Scholars and Short-term Scholars are placed at "research institutions ... or similar types of institutions"{cfr62.4f}; three sponsors require a research-active host{scan-shrm-rd}; a cap-exempt H-1B needs a nonprofit or governmental research organisation{h1b-cap-exempt-statute}.',
+    detail: 'Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity){h1b-fundamental-activity}. Running events, teaching or grant-making alone does not count{ours}. Why it matters: Research Scholars and Short-term Scholars are placed at "research institutions ... or similar types of institutions"{cfr62.4f}; three sponsors require a research-active host{scan-shrm-rd}.',
     detailSources: src('h1b-fundamental-activity', 'cfr62.4f', 'scan-shrm-rd'),
     values: yesNo,
     baseRate: { dist: { yes: 0.6, no: 0.4 }, ...judged('Organisations bringing researchers and fellows mostly do research, but residencies, accelerators and convening organisations often do not.') },
+  },
+  {
+    id: 'capExemption', group: 'host', type: 'categorical',
+    question: 'Which H-1B cap exemption applies to this job?',
+    detail: 'Choose the first description that fits{ours}. A qualifying institution of higher education need not conduct research{h1b-cap-exempt-statute}. A related nonprofit can qualify through shared ownership or control, operation by the institution, attachment as a member, branch, cooperative or subsidiary, or a formal agreement establishing active collaboration where a fundamental nonprofit activity directly contributes to the education or research mission{h1b-exempt-affiliation,h1b-cap-exempt-statute}. For a nonprofit research organisation, conducting basic or applied research must be a fundamental activity; a government research organisation can also qualify by promoting that research{h1b-fundamental-activity}. For another employer, at least half the job must directly advance higher education, nonprofit research or government research at a qualifying institution; qualifying US telework counts{h1b-exempt-work}. Leave the question unanswered if you have not established which applies{ours}.',
+    detailSources: src('h1b-cap-exempt-statute', 'h1b-exempt-affiliation', 'h1b-fundamental-activity', 'h1b-exempt-work'),
+    values: [
+      { id: 'university', label: 'The employer is a qualifying institution of higher education' },
+      { id: 'affiliate', label: 'The employer is a qualifying university-related nonprofit' },
+      { id: 'researchOrg', label: 'The employer is a qualifying nonprofit or government research organisation' },
+      { id: 'qualifyingWork', label: 'At least half the job advances a qualifying institution’s mission under the employment rule' },
+      { id: 'none', label: 'None of these exemptions applies' },
+    ],
+    baseRate: { dist: { university: 0.05, affiliate: 0.05, researchOrg: 0.15, qualifyingWork: 0.05, none: 0.70 }, ...judged('No frequency data for these hosts. The former model gave an unknown host a 30% chance to clear its legal-form and research gates together (0.5 × 0.6). Preserve that total until the job is described. The split across the four qualifying options is a judgment and has no effect on route priority.') },
   },
   {
     id: 'hostStaff', group: 'host', type: 'categorical',
@@ -660,10 +676,8 @@ const categories = {
     maxStayMonths: { value: 36, basis: 'law', sources: src('h1b-six-years') },
     perVisaCost: { usd: 1415, parts: 'I-129 $460{h1b-fee-i129}, fraud fee $500{h1b-fraud-fee}, visa fee $205{fee-mrv-205}, integrity fee $250{vif-statute}. Legal fees were not researched and are left out{ours}; the $100,000 payment is blocked by courts{h1b-100k-vacated}.', basis: 'guidance', sources: src('h1b-fee-i129', 'h1b-fraud-fee', 'fee-mrv-205', 'vif-statute', 'h1b-100k-vacated') },
     rules: [
-      hard('h1b.form', 'hostForm', ['forProfit', 'nonprofitPending', 'none'], 'law', 'h1b-irs-determination', ['h1b-irs-determination', 'h1b-cap-exempt-statute'],
-        'The cap exemption is for universities, their affiliates and nonprofit or governmental research organisations{h1b-cap-exempt-statute}, and a nonprofit needs an IRS determination{h1b-irs-determination}.'),
-      hard('h1b.research', 'hostResearch', ['no'], 'law', 'h1b-cap-exempt-statute', ['h1b-cap-exempt-statute', 'h1b-fundamental-activity'],
-        'A nonprofit or government body is exempt only if research is a fundamental activity{h1b-cap-exempt-statute,h1b-fundamental-activity}. Colleges answer yes to that question{ours}.'),
+      hard('h1b.exemption', 'capExemption', ['none'], 'law', 'h1b-cap-exempt-statute', ['h1b-cap-exempt-statute', 'h1b-exempt-work'],
+        'This job needs a qualifying employer or qualifying work at an exempt institution{h1b-cap-exempt-statute,h1b-exempt-work}.'),
       hard('h1b.work', 'workForHost', ['none'], 'law', 'h1b-employer-only', ['h1b-employer-only'], 'H-1B status exists only for employment by the petitioner{h1b-employer-only}.'),
       soft('h1b.workGeneral', 'workForHost', { general: 0.7 }, 'Help outside the petitioned job, or for a room in place of wages, must be dropped{h1b-employer-only,h1b-cash-wage}.', ['h1b-cash-wage', 'h1b-employer-only']),
       hard('h1b.pay0', 'hostPay', ['zero'], 'law', 'h1b-cash-wage', ['h1b-cash-wage', 'h1b-lca-wage'], 'The employer must pay the required wage in cash{h1b-cash-wage,h1b-lca-wage}.'),
@@ -785,8 +799,8 @@ const routes = [
     base(0.8, 'No outside sponsor is needed: the host or a US agent files with a lawyer{o1-petitioner}, and about 94% of filed petitions are approved{o1-approval-fy2025}. The doubt is whether the arrangement can be written as a real engagement{ours}.', 'o1-approval-fy2025', 'o1-petitioner'),
     { channel: 'lawyer', contacts: [], note: 'Needs an immigration lawyer\'s view on each person\'s evidence.' }),
   categoryRoute('h1bCapExempt', 'H-1B cap-exempt petition by the host', 'petition', 'h1bCapExempt',
-    base(0.75, 'A standard route for a host that qualifies as a nonprofit research organisation and pays the wage{h1b-denial-fy2025}; small research nonprofits do file{?}. The doubt is USCIS accepting the exemption claim{h1b-fundamental-activity}.', 'h1b-denial-fy2025', 'h1b-fundamental-activity'),
-    { channel: 'lawyer', contacts: [], note: 'Needs an immigration lawyer to confirm the host qualifies for the exemption.' }),
+    base(0.75, 'The petitioner must show the job qualifies for the cap exemption{h1b-cap-exempt-statute,h1b-exempt-work} and meets the required wage{h1b-lca-wage}. The remaining uncertainty concerns preparing an approvable petition{ours}.', 'h1b-cap-exempt-statute', 'h1b-exempt-work', 'h1b-lca-wage'),
+    { channel: 'lawyer', contacts: [], note: 'Needs an immigration lawyer to confirm the exemption for this employer and job.' }),
   categoryRoute('tn', 'TN for Canadians and Mexicans', 'nationality', 'tn',
     base(0.8, 'No petition or sponsor: the host writes a job letter{?} and the person applies at the border or a consulate{tn-13}. The doubt is fitting the role to a listed profession{ours}.', 'tn-13'),
     { channel: 'self', contacts: [contact('url', 'https://www.uscis.gov/working-in-the-united-states/temporary-workers/tn-usmca-professionals', 'Check the profession list; a lawyer is optional.')] }),
@@ -962,6 +976,7 @@ const effortLevels = {
 const SHORT = {
   hostForm: ['Legal form', { forProfit: 'For-profit', nonprofitDetermined: 'Nonprofit with IRS letter', nonprofitPending: 'Nonprofit, no IRS letter', none: 'No US entity' }],
   hostResearch: ['Host does research'],
+  capExemption: ['H-1B cap exemption'],
   hostStaff: ['Staff at the site', { zero: 'None' }],
   hostYears: ['Years operating'],
   hostWorkplace: ['Site', { dedicated: 'Own workplace', shared: 'Shared space', residential: 'Residential', remote: 'Mostly remote' }],
@@ -1226,7 +1241,7 @@ for (const id of [...usedSources].sort()) {
   if (own[id]) {
     const { file, ...rest } = own[id];
     if (!squash(read(file)).includes(squash(rest.quote))) fail(`Quote of ${id} not found in ${file}`);
-    sources[id] = { id, ...rest, checked: CHECKED, localFile: file, origin: 'routes' };
+    sources[id] = { id, ...rest, checked: rest.checked || CHECKED, localFile: file, origin: 'routes' };
     if (file.startsWith(SCAN)) {
       const page = pageWith(file.slice(SCAN.length, -3), rest);
       Object.assign(sources[id], page ? { localFile: page.file, localFileIs: 'page' } : { localFileIs: 'summary' });

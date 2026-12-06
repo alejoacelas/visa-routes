@@ -65,10 +65,11 @@
    "group": "host",
    "type": "categorical",
    "question": "What kind of US legal entity is the host?",
-   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor's host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. Why it matters: a cap-exempt H-1B needs a nonprofit with an IRS determination, a college or university, or a government research body. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
+   "detail": "The host is the US organisation where participants spend their time. Answer for the entity that would sign a sponsor's host agreement or, for a work visa, be the employer; a project under a fiscal sponsor answers for the fiscal sponsor. An IRS letter means the IRS has recognised 501(c)(3), (c)(4) or (c)(6) status; a filed application counts as no letter yet. A separate question asks which cap exemption applies to the job. J-1 sponsors take companies and nonprofits alike but need a US entity with an EIN. Visitor routes ask nothing of the host.",
    "detailSources": [
     "h1b-irs-determination",
     "h1b-cap-exempt-statute",
+    "h1b-exempt-work",
     "state-stem",
     "cfr62.22ein",
     "scan-ciee-ein"
@@ -115,25 +116,20 @@
       ]
      ],
      [
-      439,
+      425,
       [
-       "h1b-irs-determination"
+       "h1b-cap-exempt-statute",
+       "h1b-exempt-work"
       ]
      ],
      [
-      495,
-      [
-       "h1b-cap-exempt-statute"
-      ]
-     ],
-     [
-      544,
+      474,
       [
        "state-stem"
       ]
      ],
      [
-      578,
+      508,
       [
        "cfr62.22ein",
        "scan-ciee-ein"
@@ -147,12 +143,11 @@
    "group": "host",
    "type": "binary",
    "question": "Does the host itself do research?",
-   "detail": "Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Answer yes for a college or university. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; three sponsors require a research-active host; a cap-exempt H-1B needs a nonprofit or governmental research organisation.",
+   "detail": "Yes if research, scholarship or R&D that the organisation carries out or directs is an important and substantial activity, even if it is not the main one (the H-1B rule calls this a fundamental activity). Running events, teaching or grant-making alone does not count. Why it matters: Research Scholars and Short-term Scholars are placed at \"research institutions ... or similar types of institutions\"; three sponsors require a research-active host.",
    "detailSources": [
     "h1b-fundamental-activity",
     "cfr62.4f",
-    "scan-shrm-rd",
-    "h1b-cap-exempt-statute"
+    "scan-shrm-rd"
    ],
    "values": [
     {
@@ -182,21 +177,91 @@
       ]
      ],
      [
-      441,
+      401,
       [
        "cfr62.4f"
       ]
      ],
      [
-      488,
+      448,
       [
        "scan-shrm-rd"
       ]
-     ],
+     ]
+    ]
+   }
+  },
+  {
+   "id": "capExemption",
+   "group": "host",
+   "type": "categorical",
+   "question": "Which H-1B cap exemption applies to this job?",
+   "detail": "Choose the first description that fits. A qualifying institution of higher education need not conduct research. A related nonprofit can qualify through shared ownership or control, operation by the institution, attachment as a member, branch, cooperative or subsidiary, or a formal agreement establishing active collaboration where a fundamental nonprofit activity directly contributes to the education or research mission. For a nonprofit research organisation, conducting basic or applied research must be a fundamental activity; a government research organisation can also qualify by promoting that research. For another employer, at least half the job must directly advance higher education, nonprofit research or government research at a qualifying institution; qualifying US telework counts. Leave the question unanswered if you have not established which applies.",
+   "detailSources": [
+    "h1b-cap-exempt-statute",
+    "h1b-exempt-affiliation",
+    "h1b-fundamental-activity",
+    "h1b-exempt-work"
+   ],
+   "values": [
+    {
+     "id": "university",
+     "label": "The employer is a qualifying institution of higher education"
+    },
+    {
+     "id": "affiliate",
+     "label": "The employer is a qualifying university-related nonprofit"
+    },
+    {
+     "id": "researchOrg",
+     "label": "The employer is a qualifying nonprofit or government research organisation"
+    },
+    {
+     "id": "qualifyingWork",
+     "label": "At least half the job advances a qualifying institution’s mission under the employment rule"
+    },
+    {
+     "id": "none",
+     "label": "None of these exemptions applies"
+    }
+   ],
+   "baseRate": {
+    "dist": {
+     "university": 0.05,
+     "affiliate": 0.05,
+     "researchOrg": 0.15,
+     "qualifyingWork": 0.05,
+     "none": 0.7
+    },
+    "basis": "judgment",
+    "reason": "No frequency data for these hosts. The former model gave an unknown host a 30% chance to clear its legal-form and research gates together (0.5 × 0.6). Preserve that total until the job is described. The split across the four qualifying options is a judgment and has no effect on route priority."
+   },
+   "short": "H-1B cap exemption",
+   "cites": {
+    "detail": [
      [
-      563,
+      111,
       [
        "h1b-cap-exempt-statute"
+      ]
+     ],
+     [
+      423,
+      [
+       "h1b-exempt-affiliation",
+       "h1b-cap-exempt-statute"
+      ]
+     ],
+     [
+      611,
+      [
+       "h1b-fundamental-activity"
+      ]
+     ],
+     [
+      797,
+      [
+       "h1b-exempt-work"
       ]
      ]
     ]

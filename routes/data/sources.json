@@ -42,10 +42,6 @@
    "statement": "Nobody has to agree: an eligible person applies online"
   },
   {
-   "where": "routes/h1bCapExempt/base.reason",
-   "statement": "small research nonprofits do file"
-  },
-  {
    "where": "routes/tn/base.reason",
    "statement": "No petition or sponsor: the host writes a job letter"
   },
@@ -1084,6 +1080,26 @@
    "checked": "2026-12-05",
    "localFile": "sources/law/8cfr-274a.12.md",
    "origin": "visa-options"
+  },
+  "h1b-exempt-affiliation": {
+   "id": "h1b-exempt-affiliation",
+   "kind": "law",
+   "title": "DHS final rule, 18 December 2024: written university affiliation",
+   "url": "https://public-inspection.federalregister.gov/2024-29354.pdf#page=454",
+   "quote": "a formal written affiliation agreement with an institution of higher education that establishes an active working relationship",
+   "checked": "2026-12-06",
+   "localFile": "sources/law/h1b-cap-exemption-2024.md",
+   "origin": "routes"
+  },
+  "h1b-exempt-work": {
+   "id": "h1b-exempt-work",
+   "kind": "law",
+   "title": "DHS final rule, 18 December 2024: qualifying employment at an exempt institution",
+   "url": "https://public-inspection.federalregister.gov/2024-29354.pdf#page=455",
+   "quote": "at least half of their work time performing job duties at a qualifying institution",
+   "checked": "2026-12-06",
+   "localFile": "sources/law/h1b-cap-exemption-2024.md",
+   "origin": "routes"
   },
   "h1b-fee-i129": {
    "id": "h1b-fee-i129",

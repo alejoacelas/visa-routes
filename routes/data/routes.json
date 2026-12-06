@@ -2341,61 +2341,27 @@
    },
    "rules": [
     {
-     "id": "h1b.form",
-     "premise": "hostForm",
+     "id": "h1b.exemption",
+     "premise": "capExemption",
      "kind": "hard",
      "levels": {
-      "forProfit": 0,
-      "nonprofitPending": 0,
       "none": 0
      },
      "basis": "law",
      "sources": [
       "h1b-cap-exempt-statute",
-      "h1b-irs-determination"
-     ],
-     "quote": "a nonprofit organization or entity must be determined by the Internal Revenue Service to be a tax exempt organization under the Internal Revenue Code of 1986, section 501(c)(3), (c)(4), or (c)(6)",
-     "reason": "The cap exemption is for universities, their affiliates and nonprofit or governmental research organisations, and a nonprofit needs an IRS determination.",
-     "quoteSource": "h1b-irs-determination",
-     "cites": {
-      "reason": [
-       [
-        109,
-        [
-         "h1b-cap-exempt-statute"
-        ]
-       ],
-       [
-        153,
-        [
-         "h1b-irs-determination"
-        ]
-       ]
-      ]
-     }
-    },
-    {
-     "id": "h1b.research",
-     "premise": "hostResearch",
-     "kind": "hard",
-     "levels": {
-      "no": 0
-     },
-     "basis": "law",
-     "sources": [
-      "h1b-cap-exempt-statute",
-      "h1b-fundamental-activity"
+      "h1b-exempt-work"
      ],
      "quote": "is employed (or has received an offer of employment) at a nonprofit research organization or a governmental research organization; or",
-     "reason": "A nonprofit or government body is exempt only if research is a fundamental activity. Colleges answer yes to that question.",
+     "reason": "This job needs a qualifying employer or qualifying work at an exempt institution.",
      "quoteSource": "h1b-cap-exempt-statute",
      "cites": {
       "reason": [
        [
-        84,
+        81,
         [
          "h1b-cap-exempt-statute",
-         "h1b-fundamental-activity"
+         "h1b-exempt-work"
         ]
        ]
       ]
@@ -3843,29 +3809,25 @@
    "base": {
     "p": 0.75,
     "basis": "judgment",
-    "reason": "A standard route for a host that qualifies as a nonprofit research organisation and pays the wage; small research nonprofits do file. The doubt is USCIS accepting the exemption claim.",
+    "reason": "The petitioner must show the job qualifies for the cap exemption and meets the required wage. The remaining uncertainty concerns preparing an approvable petition.",
     "sources": [
-     "h1b-denial-fy2025",
-     "h1b-fundamental-activity"
+     "h1b-cap-exempt-statute",
+     "h1b-exempt-work",
+     "h1b-lca-wage"
     ],
     "cites": {
      "reason": [
       [
-       98,
+       64,
        [
-        "h1b-denial-fy2025"
+        "h1b-cap-exempt-statute",
+        "h1b-exempt-work"
        ]
       ],
       [
-       133,
+       93,
        [
-        "?"
-       ]
-      ],
-      [
-       183,
-       [
-        "h1b-fundamental-activity"
+        "h1b-lca-wage"
        ]
       ]
      ]
@@ -3874,7 +3836,7 @@
    "effort": {
     "channel": "lawyer",
     "contacts": [],
-    "note": "Needs an immigration lawyer to confirm the host qualifies for the exemption."
+    "note": "Needs an immigration lawyer to confirm the exemption for this employer and job."
    },
    "short": "H-1B cap-exempt"
   },

@@ -145,7 +145,7 @@ check('example: no pay blocks the work visas, while zero payroll leaves Intern/T
     assert.ok(r.blocked, `${id} should be blocked`);
     assert.ok(r.blockedBy.some((x) => x.premise === 'hostPay'), `${id} should name hostPay`);
   }
-  assert.ok(route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
+  assert.ok(!route(b, 'h1bCapExempt').blockedBy.some((x) => x.premise === 'hostForm'));
   assert.ok(!route(b, 'jInternTrainee').blocked);
   // The self-funding question now asks for the share living on personal money (was: the share with outside funding).
   assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'selfFunded'));
@@ -174,10 +174,22 @@ check('example: no staff and no pay are the constraints that remove the most', (
   assert.equal(mostBlocks.variable, 'hostPay');
 });
 
+check('paid H-1B jobs can qualify through each statutory employer or employment pathway', () => {
+  const facts = { hostPay: '100kplus', workForHost: 'field', hostResearch: 'no' };
+  const h1b = (answers) => route(evaluate(model, { ...facts, ...answers }), 'h1bCapExempt');
+  for (const [hostForm, capExemption] of [
+    ['nonprofitDetermined', 'university'], ['nonprofitDetermined', 'affiliate'],
+    ['nonprofitDetermined', 'researchOrg'], ['forProfit', 'qualifyingWork'],
+  ]) assert.ok(h1b({ hostForm, capExemption }).expectedValue > 0, capExemption);
+  assert.ok(h1b({ capExemption: 'none' }).blockedBy.some(b => b.premise === 'capExemption'));
+  assert.ok(h1b({ capExemption: 'university', hostPay: 'zero' }).blocked);
+  assert.ok(h1b({}).probability > 0 && h1b({}).probability < h1b({ capExemption: 'university' }).probability);
+});
+
 check('a host that meets every premise gets each sponsor\'s base probability', () => {
   // Staff and pay are now choices of a range, shares are levels, and nationality is the set of groups expected.
   const ideal = {
-    hostForm: 'nonprofitDetermined', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
+    hostForm: 'nonprofitDetermined', capExemption: 'researchOrg', hostResearch: 'yes', hostStaff: '5plus', hostYears: 10, hostWorkplace: 'dedicated',
     hostSupervisor: 'yes', hostPay: 'under60k', feeBudget: 10000, stayMonths: 6, workForHost: 'field', activity: 'research',
     field: 'stem', degree: 'all', priorJ: 'none', homeRule: 'none', stayIntent: 'none', extraordinary: 'none',
     selfFunded: 'none', nationality: { vwpOther: true },
@@ -225,8 +237,8 @@ check('relaxing a blocker restores the route', () => {
   const pay = b.blockers.find((x) => x.variable === 'hostPay');
   assert.ok(pay.blocks.includes('tn'));
   assert.ok(pay.routes.some((r) => r.id === 'tn' && r.unblocked && r.gain > 0));
-  // H-1B is blocked by two premises, so relaxing either one alone regains nothing for it.
-  assert.ok(!pay.routes.some((r) => r.id === 'h1bCapExempt'));
+  // With the cap exemption unanswered, offering pay reopens the route for investigation.
+  assert.ok(pay.routes.some((r) => r.id === 'h1bCapExempt' && r.unblocked));
 });
 
 check('example: each alternative to a stated answer shows what it gains and what it costs', () => {
@@ -350,7 +362,7 @@ check('a mostly remote programme removes every J-1 route and no other', () => {
 check('questions that no longer exist are not asked and their old answers are rejected', () => {
   const ids = premisesJson.premises.map((p) => p.id);
   for (const id of ['earlyCareer', 'inPerson', 'govFunded', 'outsideFunding']) assert.ok(!ids.includes(id), id);
-  assert.equal(ids.length, 19);
+  assert.equal(ids.length, 20);
   assert.throws(() => evaluate(model, { hostStaff: 3 }));           // staff is a choice of range now
   assert.throws(() => evaluate(model, { hostPay: 40000 }));         // so is host pay
   assert.throws(() => evaluate(model, { hostWorkplace: 'none' }));  // merged into "remote"
