@@ -22,44 +22,50 @@ One question at a time on the left, the whole route space on the right, and two 
 
 | Element | Purpose |
 |---|---|
-| Question card | One direct question in one line. `Definition` opens the background and its sources. |
-| Answer options, numbered | Number keys answer at once. Each option shows its strip of 24 cells and how many routes it would remove, so the user sees what each answer costs before giving it. |
+| Question card | One direct question in one line, with a note of how many open routes it could remove. `Definition and why it matters` opens the background, its sources and the base rate used when the answer is unknown. |
+| Answer options, numbered | Number keys answer at once. Each option shows its strip of 24 cells and how many routes it would remove, so the user sees what each answer costs before giving it. The grey percentage is the base rate. |
 | Highlighting an option (arrow keys or pointer) | Previews that answer on the board. Enter commits it. This is the main teaching interaction: move, watch the board, confirm. |
-| "Don't know" row | Always last, always Space. It shows the base rate that will be used and why. |
-| Exact-number step | After a band is chosen, appears only when an exact figure would change a route, and names those routes. Enter with the field empty keeps the band. |
-| Percentage field | For shares of participants. Empty means unknown, and the placeholder is the base rate. The nationality question is eight such rows. |
-| Up next | Open questions, ordered by the engine's score. The bar is the score against the top score with nothing answered, so bars shrink as answers arrive and show when further questions stop mattering. |
-| Answered | Each answer in one line. Click to change it. |
-| Route board | All 24 routes in fixed positions, grouped by kind, so a change is seen in place. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points. |
+| "Don't know" row | Always last, always Space. |
+| Exact-number step | After a range is chosen, appears only when an exact figure would change a route, and names those routes. Enter with the field empty keeps the range. |
+| Percentage field and slider | For shares of participants. Empty means unknown, and the grey placeholder is the base rate. The nationality question is eight such rows; the country list of the active row shows beneath them. |
+| Up next | Open questions, ordered by the engine's score. The bar is the score against the top score with nothing answered, so bars shrink as answers arrive and show when further questions stop mattering. Six are listed; the rest unfold. |
+| Answered | Each answer in one line, with the number of routes it removes. An answer left unknown keeps its bar, so the user sees which unknown is worth finding out. Click to change. |
+| Route board | All 24 routes in fixed positions, grouped by kind, so a change is seen in place. The pale bar is what the route covers if it works; the solid bar is its expected value. A removed route is struck through and names the answer that removed it. After each answer, every changed row shows its change in points, and one line above sums it up. |
 | A board row, opened | The chain behind the numbers (see Route detail). |
 
 ## Routes view: the plan
 
-| Element | Purpose |
-|---|---|
-| Numbered list of open routes | Ordered by expected value divided by effort. Every open route is listed, because the plan is to approach all of them. |
-| Chance x covers = expected | The three model numbers, in words. |
-| Effort label and contacts | What to do next: the form, email or phone, as links. |
-| Raise with them | The user's own answers that lower this route's chance, with the reasoning. These are the points to put to the sponsor first. |
-| Could still remove it | Unanswered questions that could block the route, with the chance. Each links to its question. |
-| Removed | Each blocked route with the answer and the quoted rule that removed it. |
-
-## Blockers view: what the constraints cost
+A list on the left and one route in full on the right. The list is the order of work; the arrow keys move through it and the right side follows.
 
 | Element | Purpose |
 |---|---|
-| One row per stated answer, ordered by what relaxing it would regain | Shows which constraints are expensive. |
-| Removes | The routes that answer blocks outright. A route blocked by a second answer says so. |
-| Would regain | A bar and the points regained, the best alternative answer, and the routes that come back or rise under each alternative. |
-| Change | Opens that question. |
+| Numbered list of open routes | Ordered by expected value divided by effort. Every open route is listed, because the plan is to approach all of them. Each row shows the two bars, the expected value and the next step in three words. |
+| Removed, under the list | Each blocked route with the answer that removed it. |
+| Chance x covered = expected | The three model numbers in words, at the top of the selected route. |
+| Next step | What to do, with the form, email or phone as links, and the source of the contact. |
+| Raise with them | The user's own answers that lower this route's chance. These are the points to put to the sponsor first. |
+| Could still remove it | Unanswered questions that could block the route, with the chance. Each opens its question. |
+| The chain | See Route detail. For a removed route: the answer, the rule, its quote and source. |
+
+On a narrow screen the selected route opens under its row.
+
+## Blockers view: what each answer costs
+
+| Element | Purpose |
+|---|---|
+| One row per stated answer, ordered by what other answers could regain | Shows which constraints are expensive. Answers that cost nothing are listed in one line at the end. |
+| Removes | The routes that answer blocks outright. A route also blocked by another answer says which. |
+| Other answers could regain | The engine's regain as a bar and in points. |
+| If (another answer) | For each other answer: the points gained and the points lost, the routes that come back or rise, and the routes it would remove or lower. Paying a salary reopens work visas and removes visitor routes; both sides show. The best alternative is open and the rest unfold. |
+| Change this answer | Opens that question. |
 
 ## Route detail (shared by the board and the plan)
 
-Chance is shown as a column of multipliers: the starting probability, then one line per premise with the answer, the factor, whether it is a rule or a judgment, the reasoning and source chips. Unanswered premises are folded into one line with their averaged factor. Covers is shown the same way: stay coverage, then each participant-share term. Fees and the longest stay carry their sources.
+Chance is a column of multipliers: the starting probability, then one line per answered premise with the answer, the factor, whether it is a rule or a judgment, the reasoning, the quoted rule and source chips. Unanswered premises follow in one compact block with their averaged factor and the chance that each removes the route. Covers is shown the same way: stay coverage, then each participant-share term. Fees carry their parts and sources. Every premise named is a link to its question.
 
 ## Source drawer
 
-A source chip opens a drawer with the title, kind, link and quote, and the saved copy of the page with the quote highlighted. This follows `../brief.html`. From a route it is two clicks: open the route, click the chip.
+A source chip opens a drawer with the title, kind, link and quote, and the saved copy of the page scrolled to the quote, which is highlighted. This follows `../brief.html`. From a route it is two clicks: select the route, click the chip.
 
 ## Keys
 
@@ -68,14 +74,16 @@ The right hand moves, the left hand decides.
 | Key | Questions | Routes | Blockers |
 |---|---|---|---|
 | `1`-`9` | Give that answer; type a number in a number field | | |
-| `Up` `Down` | Preview an option; move between rows | Select a route | Select a row |
-| `Enter` | Confirm and go to the next question | Open or close the route | Change that answer |
+| `Up` `Down` | Preview an option; move between nationality rows; five points up or down on a share | Select a route | Select a row |
+| `Enter` | Confirm and go to the next question | | Change that answer |
 | `Space` | Don't know | | |
-| `Left` `Right` | Previous or next question | Close or open the route | |
+| `Left` `Right` | Previous or next question | | |
 | `D` | Definition | | |
 | `Cmd+Enter` | Go to Routes | | |
 | `Q` `R` `B` | Switch view | Switch view | Switch view |
 | `Esc` | Close the source drawer | same | same |
+
+While the source drawer is open only `Esc` acts.
 
 ## Units
 

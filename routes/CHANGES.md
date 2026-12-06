@@ -9,10 +9,21 @@ Each entry says what changed and why. Formulas and scores are unchanged unless a
 - **Next step per effort level.** `effortLevels[*].action` ("Send the host form", "Ask a lawyer"). The plan view needs a verb for each route's next step.
 - **Nationality question asks for percentages.** Its detail said "a share from 0 to 1"; the interface takes percentages. The engine still receives 0 to 1.
 
+- **Saved copies for every source.** 49 sources copied from `visa-options` had no saved copy, so their raw text could not be opened. The build now gives each one the file in `../sources/` that was saved from the same URL and contains the quote, and marks it `localFileMatchedBy`. All 227 sources now open to raw text; 226 have a quote and the interface finds each one in its saved copy.
+- **One citation corrected.** `cfr62.10funds` cited 22 CFR 62.10(a)(1), but its quote ("Possess adequate financial resources ...") is in 22 CFR 62.12(b)(1)(ii). The title and URL are corrected in this folder's build (`CORRECTED`). The same entry in `visa-options/data/visas.json` still has the old citation; that folder belongs to another thread.
+
 ## Engine (`engine.js`)
 
-- Each scored term carries its `label`, and each `blockedBy` entry carries the rule's `basis`, so the interface can mark a removal as law, guidance, sponsor rule or budget decision.
+- Each scored term carries its `label`, each `blockedBy` entry carries the rule's `basis`, and each route's `effort` carries the `action`, so the interface can name them.
+- **`rankBlockers` returns `alternatives`.** For every other answer to a stated premise: the expected value it adds (`gain`), the expected value it takes away (`loss`), and the routes it changes. `regain` credits each route with its best answer, so it hid the cost of an answer that opens some routes and closes others: for the example, paying a salary showed +27 points and did not show the 21 points lost with the two visitor routes. `regain` and the order of blockers are unchanged.
+
+## Computed in the interface (`app/app.js`)
+
+- **Whether an exact number matters.** After a range is chosen the interface evaluates the model at several points in the range and asks for the exact number only if some route's expected value differs. The engine's `needsExact` covers rule cut-points only; the length of stay also changes value continuously, which this catches.
+- **Question bars.** A question's bar is its engine score divided by the top score with nothing answered. Scores and order are the engine's.
+- **Changes under a twentieth of a point** are not shown as changes.
 
 ## Tests (`test.mjs`)
 
 - The example case moved to `example.js`, which `test.mjs` and the interface both import. `test.mjs` reads files with node's `fs`, so the browser could not import the case from it.
+- One check added: each alternative to the example's "host pays nothing" reopens TN, removes both visitor routes, and no single alternative gains more than `regain`.

@@ -1,6 +1,6 @@
 # Routes model
 
-`scripts/build-data.mjs` is the source of truth. It writes `data/premises.json` (the questionnaire), `data/routes.json` (categories and routes) and `data/sources.json` (every cited source), and fails if a source id is unknown or a quote added here is missing from its saved copy. `engine.js` scores answers. `node test.mjs` runs two cases and the checks; `node test.mjs --json` prints the example's full output.
+`scripts/build-data.mjs` is the source of truth. The interface is in `app/` and is described in `DESIGN.md`; changes made to the model for it are in `CHANGES.md`. It writes `data/premises.json` (the questionnaire), `data/routes.json` (categories and routes) and `data/sources.json` (every cited source), and fails if a source id is unknown or a quote added here is missing from its saved copy. `engine.js` scores answers. `node test.mjs` runs two cases and the checks; `node test.mjs --json` prints the example's full output.
 
 ## Formulas
 
@@ -36,7 +36,7 @@ P(answer) is the base rate. A share is tried at 0, its mean and 1, with weights 
 
     regain = sum over routes of max(0, best EV under any other answer - EV now)
 
-Each route is compared with the answer that suits it best, because one answer can open some routes and close others: paying a salary opens work visas and closes visitor routes. `blocks` lists the routes the answer blocks outright, and `bestSingleAnswer` gives the one alternative that raises the total most.
+Each route is compared with the answer that suits it best, because one answer can open some routes and close others: paying a salary opens work visas and closes visitor routes. `blocks` lists the routes the answer blocks outright, and `bestSingleAnswer` gives the one alternative that raises the total most. `alternatives` gives, for every other answer, the expected value gained, the expected value lost and the routes changed.
 
 ## When a route is split
 

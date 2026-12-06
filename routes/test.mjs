@@ -212,6 +212,22 @@ check('relaxing a blocker restores the route', () => {
   assert.ok(!pay.routes.some((r) => r.id === 'h1bCapExempt'));
 });
 
+check('example: each alternative to a stated answer shows what it gains and what it costs', () => {
+  const pay = b.blockers.find((x) => x.variable === 'hostPay');
+  assert.equal(pay.alternatives.length, 3);
+  for (const alt of pay.alternatives) {
+    // Any pay reopens TN and removes both visitor routes.
+    assert.ok(alt.routes.some((r) => r.id === 'tn' && r.unblocked), `${alt.answer} should reopen TN`);
+    for (const id of ['b1b2', 'esta']) assert.ok(alt.routes.some((r) => r.id === id && r.blocked), `${alt.answer} should remove ${id}`);
+    assert.ok(alt.gain > 0 && alt.loss < 0);
+    assert.ok(Math.abs(alt.net - (alt.gain + alt.loss)) < 1e-12);
+  }
+  // `regain` credits each route with its best answer, so no single alternative gains more.
+  for (const x of b.blockers) for (const alt of x.alternatives) assert.ok(alt.gain <= x.regain + 1e-9, `${x.variable} ${alt.answer}`);
+  const best = pay.alternatives[0];
+  assert.ok(Math.abs(best.net - pay.bestSingleAnswer.netChange) < 1e-9);
+});
+
 check('invalid answers are rejected', () => {
   assert.throws(() => evaluate(model, { hostForm: 'llc' }));
   assert.throws(() => evaluate(model, { degree: 1.5 }));

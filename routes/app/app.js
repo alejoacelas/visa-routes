@@ -56,7 +56,9 @@ const state = {
   part: 0,          // active row of a multi question
   open: new Set(),  // opened route ids
   last: null,       // { label, before } for the change shown since the last answer
-  sel: 0,           // selected card in the routes view
+  allQ: false,      // whole queue shown
+  sel: null,        // id of the selected route in the routes view
+  selOpen: false,   // on a narrow screen: whether the selected row's detail is open
   selB: 0,          // selected row in the blockers view
   undo: null,
 };
@@ -74,22 +76,23 @@ const snapshot = () => new Map(A.routes.map((r) => [r.id, { ev: r.expectedValue,
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ answers: state.answers, order: state.order, current: state.current })); } catch { /* storage unavailable */ }
 }
+// Restores the saved answers. An answer that no longer fits the questions (the model changed)
+// is dropped, and the board says how many were.
 function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
-    if (s && s.answers) {
-      evaluate(model, s.answers); // throws if a stored answer no longer fits the model
-      state.answers = s.answers;
-      state.order = (s.order || []).filter((id) => P[id] && s.answers[id] !== undefined);
-      for (const id of Object.keys(s.answers)) if (P[id] && !state.order.includes(id)) state.order.push(id);
-      recompute();
-      state.current = P[s.current] ? s.current : s.current === null && !openQs.length ? null : (openQs[0] || {}).premise || null;
-      return;
-    }
-  } catch { /* fall through to an empty start */ }
-  state.answers = {}; state.order = [];
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* unreadable: start empty */ }
+  const answers = {};
+  let dropped = 0;
+  for (const [id, value] of Object.entries((saved && saved.answers) || {})) {
+    try { if (!P[id]) throw new Error('unknown premise'); evaluate(model, { [id]: value }); answers[id] = value; } catch { dropped++; }
+  }
+  state.answers = answers;
+  state.order = ((saved && saved.order) || []).filter((id) => answers[id] !== undefined);
+  for (const id of Object.keys(answers)) if (!state.order.includes(id)) state.order.push(id);
   recompute();
-  state.current = openQs[0].premise;
+  const first = openQs.length ? openQs[0].premise : null;
+  state.current = saved && P[saved.current] ? saved.current : first;
+  if (dropped) state.last = { label: `${plural(dropped, 'saved answer')} no longer fit the questions and ${dropped === 1 ? 'was' : 'were'} dropped`, before: null };
 }
 
 // ---------- formatting ----------
@@ -423,14 +426,14 @@ function paintBoard(details = false) {
     const pid = Object.keys(state.preview).find((id) => state.preview[id] !== state.answers[id]) || state.current;
     status.replaceChildren('If ', h('b', null, `${P[pid].short}: ${P[pid].type === 'multi' ? 'as entered' : answerText(P[pid], state.preview[pid])}`), ` — ${changeText(pv)}`);
   } else if (state.last) {
-    status.replaceChildren(h('b', null, state.last.label), ` — ${changeText(compare(state.last.before, R))}`);
+    status.replaceChildren(h('b', null, state.last.label), state.last.before ? ` — ${changeText(compare(state.last.before, R))}` : '');
   } else status.replaceChildren();
 
   for (const def of ORDER) {
     const el = rows.get(def.id);
     const r = shown.get(def.id);
     const now = R.get(def.id);
-    const before = pv ? { ev: now.expectedValue, blocked: now.blocked } : state.last ? state.last.before.get(def.id) : null;
+    const before = pv ? { ev: now.expectedValue, blocked: now.blocked } : state.last && state.last.before ? state.last.before.get(def.id) : null;
     el.classList.toggle('out', r.blocked);
     $('.cov', el).style.width = `${r.blocked ? 0 : r.value * 100}%`;
     $('.ev', el).style.width = `${r.blocked ? 0 : r.expectedValue * 100}%`;
@@ -465,6 +468,7 @@ function mode() {
   return state.step === 'exact' ? 'exact' : 'options';
 }
 const optionsOf = (p) => p.bands || p.values;
+const QUEUE = 6; // questions listed under "Up next" before the rest are folded away
 const touch = matchMedia('(hover: none)').matches;
 
 function setPreview(answers) {
@@ -614,7 +618,7 @@ function definition(p) {
   const [what, why] = p.detail.split(' Why it matters: ');
   const br = p.baseRate;
   return h('div', { class: 'def' },
-    h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why),
+    h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why[0].toUpperCase() + why.slice(1)),
     chips(p.detailSources),
     br && h('p', { style: 'margin-top:8px' }, h('b', null, "If you don't know. "), br.mean !== undefined ? `${pct0(br.mean)} is assumed. ` : 'The percentages beside the answers are assumed. ', br.reason, ' ', tag(br.basis)),
     br && chips(br.sources));
@@ -713,10 +717,12 @@ function renderLists() {
   const cur = state.current;
   const next = h('section', { class: 'list' },
     h('h3', { class: 'label' }, `Up next · ${openQs.length}`, h('span', { class: 'sub' }, 'ordered by how much the answer could change the routes')),
-    openQs.map((q) => h('button', { class: `qrow${q.premise === cur ? ' cur' : ''}`, title: P[q.premise].question, onclick: () => ask(q.premise) },
+    openQs.slice(0, state.allQ ? openQs.length : QUEUE).map((q) => h('button', { class: `qrow${q.premise === cur ? ' cur' : ''}`, title: P[q.premise].question, onclick: () => ask(q.premise) },
       h('span', null, P[q.premise].short),
       h('span', { class: 'imp' }, h('i', { style: `width:${Math.min(100, (q.score / TOP_SCORE) * 100)}%` })),
-      h('span', { class: 'cb' }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))));
+      h('span', { class: 'cb' }, q.couldBlock.length ? `could remove ${q.couldBlock.length}` : ''))),
+    openQs.length > QUEUE ? h('button', { class: 'qmore', onclick: () => { state.allQ = !state.allQ; render(); } }, state.allQ ? 'Show fewer' : `${openQs.length - QUEUE} more, each mattering less`) : null);
+  const unknownScore = new Map(A.questions.filter((q) => state.answers[q.premise] === 'unknown').map((q) => [q.premise, q.score]));
   const done = h('section', { class: 'list' },
     h('h3', { class: 'label' }, `Answered · ${state.order.length}`, state.order.length ? h('span', { class: 'sub' }, 'click one to change it') : null),
     state.order.map((id) => {
@@ -724,11 +730,13 @@ function renderLists() {
       const cuts = new Set(A.blockers.filter((b) => b.premise === id).flatMap((b) => b.blocks));
       return h('button', { class: `arow${id === cur ? ' cur' : ''}`, title: p.question, onclick: () => ask(id) },
         h('span', null, p.short), h('span', { class: `ans${state.answers[id] === 'unknown' ? ' unk' : ''}` }, answerText(p)),
-        h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
+        // An answer left unknown keeps its bar: how much finding it out could still change the routes.
+        unknownScore.has(id) ? h('span', { class: 'imp', title: 'How much an answer could still change the routes' }, h('i', { style: `width:${Math.min(100, (unknownScore.get(id) / TOP_SCORE) * 100)}%` }))
+          : h('span', { class: 'cut' }, cuts.size ? `✕${cuts.size}` : ''));
     }));
   const tools = h('div', { class: 'tools' },
     state.undo && h('button', { onclick: () => replaceAnswers(state.undo.answers, state.undo.order, 'Undone') }, 'Undo'),
-    h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle.toLowerCase()}`),
+    h('button', { onclick: () => replaceAnswers(structuredClone(example), Object.keys(example), `Example: ${exampleTitle}`, true) }, `Load the example: ${exampleTitle}`),
     state.order.length ? h('button', { onclick: () => replaceAnswers({}, [], 'Answers cleared', true) }, 'Clear all answers') : null);
   return h('div', { class: 'lists' }, openQs.length ? next : null, done, tools);
 }
@@ -793,16 +801,18 @@ narrow.addEventListener('change', () => { if (state.view === 'routes') renderVie
 function renderPlan() {
   const list = planList();
   const openN = list.filter((r) => !r.blocked).length;
-  state.sel = Math.max(0, Math.min(state.sel, list.length - 1));
-  const detail = h('section', { class: 'pdetail panel' }, planDetail(list[state.sel]));
+  // The selection follows the route, so it stays on the same route when answers reorder the list.
+  const sel = Math.max(0, list.findIndex((r) => r.id === state.sel));
+  state.sel = list[sel].id;
+  const detail = h('section', { class: 'pdetail panel' }, planDetail(list[sel]));
   const row = (r, i) => {
     const def = DEF[r.id];
-    const el = h('button', { class: `prow${r.blocked ? ' gone' : ''}${state.sel === i ? ' sel' : ''}`, 'aria-current': state.sel === i ? 'true' : null, title: def.label, onclick: () => { state.sel = i; keyNav = false; renderView(); } },
+    const el = h('button', { class: `prow${r.blocked ? ' gone' : ''}${sel === i ? ' sel' : ''}`, 'aria-current': sel === i ? 'true' : null, title: def.label, onclick: () => { state.selOpen = !(narrow.matches && sel === i && state.selOpen); state.sel = r.id; keyNav = false; renderView(); } },
       h('span', { class: 'rk' }, r.blocked ? '✕' : i + 1), h('span', { class: 'nm' }, def.short),
       r.blocked ? h('span', { class: 'why' }, removedBy(r)) : [
         h('span', { class: 'barw' }, h('i', { class: 'cov', style: `width:${r.value * 100}%` }), h('i', { class: 'ev', style: `width:${r.expectedValue * 100}%` })),
         h('span', { class: 'ev-n' }, pct1(r.expectedValue)), h('span', { class: 'do' }, r.effort.action)]);
-    return narrow.matches && state.sel === i ? [el, detail] : el;
+    return narrow.matches && state.selOpen && sel === i ? [el, detail] : el; // on a narrow screen the detail opens under the tapped row
   };
   return h('div', { class: 'plan' },
     h('div', { class: 'plist' },
@@ -816,17 +826,29 @@ function renderPlan() {
 
 // ---------- blockers view ----------
 
-// Routes that come back are always listed; of the routes that only rise, the six largest, with the rest behind a button.
-function gainChips(rs) {
-  const chip = (r) => h('span', { class: `chip${r.unblocked ? ' gain' : ''}`, title: r.label }, r.unblocked ? 'back: ' : '', DEF[r.id].short, h('span', { class: 'x' }, pts(r.gain)));
-  const back = rs.filter((r) => r.unblocked);
-  const up = rs.filter((r) => !r.unblocked);
-  const box = h('div', { class: 'chips' }, back.map(chip), up.slice(0, 6).map(chip));
-  if (up.length > 6) {
-    const rest = up.slice(6);
-    box.append(h('button', { class: 'chip', onclick: (e) => { e.currentTarget.replaceWith(...rest.map(chip)); } }, `and ${rest.length} more, ${pts(rest.reduce((t, r) => t + r.gain, 0))}`));
+// The engine's alternatives for one stated answer, with short labels: the routes each would
+// raise or bring back, and the routes it would lower or remove. Changes under a twentieth of
+// a point are left out.
+function alternatives(b) {
+  const v = variable(b.variable);
+  return b.alternatives.map((alt) => {
+    const routes = alt.routes.filter((r) => Math.abs(r.change) > 5e-4).map((r) => ({ id: r.id, d: r.change, flip: r.unblocked || r.blocked }));
+    const gains = routes.filter((r) => r.d > 0).sort((x, y) => y.flip - x.flip || y.d - x.d);
+    const losses = routes.filter((r) => r.d < 0).sort((x, y) => y.flip - x.flip || x.d - y.d);
+    return { label: v.part ? alt.label : answerText(v.p, alt.answer), gain: alt.gain, loss: alt.loss, gains, losses };
+  }).filter((x) => x.gain > 5e-4);
+}
+// Routes that flip (come back, or are removed) are always listed; of the rest, the five largest, with the others behind a button.
+function changeChips(xs, kind) {
+  const chip = (x) => h('span', { class: `chip${x.flip ? (kind === 'gain' ? ' gain' : ' cut') : ''}`, title: DEF[x.id].label }, x.flip ? (kind === 'gain' ? 'back: ' : 'removes: ') : '', DEF[x.id].short, h('span', { class: 'x' }, pts(x.d)));
+  const flips = xs.filter((x) => x.flip);
+  const rest = xs.filter((x) => !x.flip);
+  const out = [...flips.map(chip), ...rest.slice(0, 5).map(chip)];
+  if (rest.length > 5) {
+    const more = rest.slice(5);
+    out.push(h('button', { class: 'chip', onclick: (e) => { e.currentTarget.replaceWith(...more.map(chip)); } }, `and ${more.length} more, ${pts(more.reduce((t, x) => t + x.d, 0))}`));
   }
-  return box;
+  return out;
 }
 
 function blockerRows() { return A.blockers.filter((b) => b.regain > 5e-4 || b.blocks.length); }
@@ -843,13 +865,7 @@ function renderBlockers() {
     rowsB.map((b, i) => {
       const v = variable(b.variable);
       const jump = () => jumpTo(b.variable);
-      const byAnswer = new Map();
-      for (const r of b.routes.filter((x) => x.unblocked || x.gain > 5e-4)) {
-        const label = v.part ? r.answerLabel : answerText(v.p, r.answer);
-        if (!byAnswer.has(label)) byAnswer.set(label, []);
-        byAnswer.get(label).push(r);
-      }
-      const alts = [...byAnswer].sort((x, y) => y[1].reduce((s, r) => s + r.gain, 0) - x[1].reduce((s, r) => s + r.gain, 0));
+      const alts = alternatives(b);
       const regained = new Set(b.routes.filter((r) => r.unblocked).map((r) => r.id));
       return h('article', { class: `br-row panel${state.selB === i ? ' sel' : ''}` },
         h('div', { class: 'said' },
@@ -862,11 +878,11 @@ function renderBlockers() {
                 DEF[id].short, !regained.has(id) && also.length ? h('span', { class: 'x' }, `also ${also.map((x) => variable(x).short).join(', ')}`) : null);
             }))) : null),
         h('div', null,
-          h('div', { class: 'k' }, 'A different answer would regain'),
+          h('div', { class: 'k' }, 'Other answers could regain'),
           h('div', { class: 'regain' }, h('div', { class: 'rb' }, h('i', { style: `width:${(b.regain / max) * 100}%` })), h('span', { class: 'pts' }, `${pts(b.regain)} points`)),
-          h('div', { class: 'alt' }, alts.map(([label, rs]) => h('div', null,
-            h('div', { class: 'if' }, 'If ', h('b', null, label), `: ${pts(rs.reduce((s, r) => s + r.gain, 0))}`),
-            gainChips(rs)))),
+          h('div', { class: 'alt' }, alts.map((x, j) => h('details', { open: j === 0 },
+            h('summary', { class: 'if' }, 'If ', h('b', null, x.label), `: ${pts(x.gain)}`, x.loss < -5e-4 ? [' gained, ', h('span', { class: 'lost' }, `${pts(x.loss)} lost`)] : null),
+            h('div', { class: 'chips' }, changeChips(x.gains, 'gain'), changeChips(x.losses, 'loss'))))),
           !b.routes.length ? h('p', { class: 'mute', style: 'margin:6px 0 0;font-size:13.5px' }, 'Nothing by itself: every route it removes is also removed by another answer.') : null));
     }),
     free.length ? h('p', { class: 'nocost' }, `${plural(free.length, 'answer')} that cost nothing: `, free.map((b) => h('button', { class: 'chip', style: 'margin-right:4px', onclick: () => jumpTo(b.variable) }, said(b.variable)))) : null);
@@ -939,9 +955,17 @@ addEventListener('keydown', (e) => {
 
   if (state.view === 'routes' || state.view === 'blockers') {
     const isRoutes = state.view === 'routes';
-    const n = isRoutes ? planList().length : blockerRows().length;
-    const key = isRoutes ? 'sel' : 'selB';
-    if (k === 'ArrowDown' || k === 'ArrowUp') { done(); keyNav = true; state[key] = Math.max(0, Math.min(n - 1, state[key] + (k === 'ArrowDown' ? 1 : -1))); return renderView(); }
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      done(); keyNav = true;
+      const step = k === 'ArrowDown' ? 1 : -1;
+      if (isRoutes) {
+        const list = planList();
+        const i = Math.max(0, list.findIndex((r) => r.id === state.sel));
+        state.sel = list[Math.max(0, Math.min(list.length - 1, i + step))].id;
+        state.selOpen = true;
+      } else state.selB = Math.max(0, Math.min(blockerRows().length - 1, state.selB + step));
+      return renderView();
+    }
     if (!isRoutes && k === 'Enter') { const b = blockerRows()[state.selB]; if (b) { done(); jumpTo(b.variable); } }
     return;
   }

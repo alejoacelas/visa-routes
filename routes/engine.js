@@ -344,7 +344,9 @@ export function rankQuestions(model, answers) {
 //   max(0, best EV the route reaches under any other answer to this premise - EV now).
 // Each route is judged against the answer most favourable to it, because one answer can
 // open some routes and close others. `bestSingleAnswer` gives the one alternative answer
-// that raises total expected value most, and by how much.
+// that raises total expected value most, and by how much. `alternatives` lists every other
+// answer with the expected value it adds (`gain`), the expected value it takes away (`loss`)
+// and the routes it changes, so the cost of relaxing a constraint is visible beside the gain.
 export function rankBlockers(model, answers) {
   const ans = normalise(model, answers);
   const now = scoreAll(model, ans);
@@ -357,12 +359,23 @@ export function rankBlockers(model, answers) {
       : v.values.map((x) => x.id);
     const best = now.map((r) => ({ ev: r.expectedValue, answer: null }));
     let bestSingle = null;
+    const alternatives = [];
     for (const c of candidates) {
       if (c === current || (typeof current === 'number' && v.type === 'threshold' && bandOf(v, current).id === c)) continue;
       const then = scoreAll(model, new Map(ans).set(id, c));
       const total = then.reduce((s, r) => s + r.expectedValue, 0);
       if (!bestSingle || total > bestSingle.total) bestSingle = { answer: c, label: answerLabel(v, c), total };
       then.forEach((r, i) => { if (r.expectedValue > best[i].ev + EPS) best[i] = { ev: r.expectedValue, answer: c }; });
+      // What this one answer does to every route: the trade-off that `regain` leaves out.
+      const alt = { answer: c, label: answerLabel(v, c), gain: 0, loss: 0, routes: [] };
+      then.forEach((r, i) => {
+        const change = r.expectedValue - now[i].expectedValue;
+        if (Math.abs(change) <= EPS) return;
+        if (change > 0) alt.gain += change; else alt.loss += change;
+        alt.routes.push({ id: r.id, change, unblocked: now[i].blocked && !r.blocked, blocked: r.blocked && !now[i].blocked });
+      });
+      alt.net = alt.gain + alt.loss;
+      alternatives.push(alt);
     }
     const routes = [];
     let regain = 0;
@@ -380,6 +393,7 @@ export function rankBlockers(model, answers) {
       blocks: now.filter((r) => r.blockedBy.some((b) => b.premise === id)).map((r) => r.id),
       routes: routes.sort((a, b) => b.gain - a.gain),
       bestSingleAnswer: bestSingle && { answer: bestSingle.answer, label: bestSingle.label, netChange: bestSingle.total - totalNow },
+      alternatives: alternatives.sort((a, b) => b.net - a.net),
     });
   }
   return out.sort((a, b) => b.regain - a.regain || b.blocks.length - a.blocks.length);
