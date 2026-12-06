@@ -284,3 +284,16 @@ button.chip:hover { border-color: var(--acc); color: var(--acc); }
 
 .row .nm .kd { margin-left: 6px; font-size: 11.5px; color: var(--faint); }
 .board .row:first-of-type { margin-top: 6px; }
+/* nationality groups: one row per group, rough levels instead of percentages */
+.multi { margin-top: 10px; }
+.multi .pg { display: grid; gap: 3px; margin-bottom: 10px; }
+.multi .pg .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 650; padding: 0 10px 2px; }
+.multi .pg .label.up { color: #2f7a46; }
+.multi .pg .label.down { color: var(--warn); }
+.multi .part { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
+.multi .pl { line-height: 1.3; font-size: 14px; }
+.lvs { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--card); }
+.lv { font-size: 12.5px; padding: 3px 8px; border-left: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+.lv:first-child { border-left: 0; }
+.lv:hover { background: var(--soft); }
+.lv.on { background: var(--acc); color: #fff; }

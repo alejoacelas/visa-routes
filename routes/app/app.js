@@ -30,6 +30,22 @@ const [premisesJson, routesJson, sourcesJson] = await Promise.all(
 );
 const model = loadModel(premisesJson, routesJson);
 const P = Object.fromEntries(model.premises.map((p) => [p.id, p]));
+// Shares of participants are asked as rough levels, not percentages. Each level stands for one share.
+const LEVELS = [
+  { id: 'none', label: 'None', short: 'none', num: 0 },
+  { id: 'few', label: 'A few', short: 'a few', num: 0.15 },
+  { id: 'half', label: 'About half', short: 'about half', num: 0.5 },
+  { id: 'most', label: 'Most or all', short: 'most', num: 0.9 },
+];
+const levelOf = (x) => LEVELS.reduce((best, l) => (Math.abs(l.num - x) < Math.abs(best.num - x) ? l : best));
+for (const p of model.premises) if (p.type === 'fraction') p.values = LEVELS;
+// Nationality groups: those that open routes first, those that close or limit routes second.
+const OPENS = ['vwp', 'tn', 'e3', 'h1b1'];
+for (const p of model.premises) if (p.type === 'multi') {
+  p.parts.sort((a, b) => (OPENS.includes(b.id) - OPENS.includes(a.id)) || (OPENS.indexOf(a.id) - OPENS.indexOf(b.id)));
+  for (const part of p.parts) part.opens = OPENS.includes(part.id);
+}
+const optVal = (p, o) => (p.type === 'fraction' ? o.num : o.id);
 const DEF = Object.fromEntries(model.routes.map((r) => [r.id, r]));
 const SRC = sourcesJson.sources;
 const GROUP = Object.fromEntries(premisesJson.groups.map((g) => [g.id, g.label]));
@@ -116,7 +132,7 @@ const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
 function answerText(p, a = state.answers[p.id]) {
   if (a === undefined) return 'not answered';
   if (a === 'unknown') return 'Skipped';
-  if (p.type === 'fraction') return pct0(a);
+  if (p.type === 'fraction') return levelOf(a).label;
   if (p.type === 'threshold') {
     if (typeof a === 'number') return UNIT[p.unit](a);
     const b = p.bands.find((x) => x.id === a);
@@ -124,7 +140,7 @@ function answerText(p, a = state.answers[p.id]) {
   }
   if (p.type === 'multi') {
     const given = p.parts.filter((x) => typeof a[x.id] === 'number');
-    const shown = given.filter((x) => a[x.id] > 0).sort((x, y) => a[y.id] - a[x.id]).map((x) => `${x.short} ${pct0(a[x.id])}`);
+    const shown = given.filter((x) => a[x.id] > 0).sort((x, y) => a[y.id] - a[x.id]).map((x) => `${x.short}: ${levelOf(a[x.id]).short}`);
     return shown.length ? shown.join(', ') : given.length ? 'None from the listed groups' : 'Skipped';
   }
   const v = p.values.find((x) => x.id === a);
@@ -297,8 +313,8 @@ function renderKeys() {
     const m = mode();
     items = [
       m === 'options' && k('1–9', 'answer'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
-      m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'fraction' && k(['↑', '↓'], 'five points up or down'),
-      m !== 'options' && m !== 'done' && k('0–9', 'type a number'),
+      m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'multi' && k('1–4', 'set level'),
+      m === 'exact' && k('0–9', 'type a number'),
       k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
@@ -486,7 +502,7 @@ function mode() {
   const p = P[state.current];
   if (state.view !== 'questions') return state.view;
   if (!p) return 'done';
-  if (p.type === 'fraction' || p.type === 'multi') return p.type;
+  if (p.type === 'multi') return p.type;
   return state.step === 'exact' ? 'exact' : 'options';
 }
 const optionsOf = (p) => p.bands || p.values;
@@ -503,7 +519,7 @@ function setHi(i) {
   const p = P[state.current];
   const opts = optionsOf(p);
   document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
-  setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : opts[i].id });
+  setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : optVal(p, opts[i]) });
 }
 
 function commit(pid, value, { askExact = true } = {}) {
@@ -544,7 +560,6 @@ function nav(dir) {
   render();
 }
 
-const parsePct = (s) => { const t = s.trim().replace('%', ''); if (t === '') return undefined; const n = Number(t); return Number.isFinite(n) && n >= 0 && n <= 100 ? n / 100 : NaN; };
 function parseExact(p, s) {
   const t = s.trim().replace(/[$,%\s]/g, '');
   if (t === '') return undefined;
@@ -560,7 +575,7 @@ function confirmCard() {
   if (m === 'done') return go('routes');
   if (m === 'options') {
     const opts = optionsOf(p);
-    if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : opts[state.hi].id);
+    if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : optVal(p, opts[state.hi]));
     if (state.answers[p.id] !== undefined) { advance(); render(); }
     return;
   }
@@ -576,36 +591,16 @@ function confirmCard() {
     state.step = 'choose';
     return commit(p.id, n);
   }
-  if (m === 'fraction') {
-    const el = field();
-    const x = parsePct(el.value);
-    if (Number.isNaN(x)) return el.classList.add('bad');
-    return commit(p.id, x === undefined ? 'unknown' : x);
-  }
   // multi
-  const value = {};
-  let bad = false;
-  let any = false;
-  document.querySelectorAll('.part input').forEach((el, i) => {
-    const x = parsePct(el.value);
-    if (Number.isNaN(x)) { el.classList.add('bad'); bad = true; }
-    value[p.parts[i].id] = x === undefined ? 'unknown' : x;
-    any = any || x !== undefined;
-  });
-  if (!bad) commit(p.id, any ? value : 'unknown');
+  const value = multiValue(p);
+  commit(p.id, Object.values(value).some((x) => typeof x === 'number') ? value : 'unknown');
 }
 function dontKnow() {
   const p = P[state.current];
   const m = mode();
   if (m === 'done') return;
   if (m === 'exact') { field().value = ''; return confirmCard(); }
-  if (m === 'multi') {
-    const inputs = [...document.querySelectorAll('.part input')];
-    inputs[state.part].value = '';
-    multiPreview(p);
-    if (state.part < inputs.length - 1) focusPart(state.part + 1);
-    return;
-  }
+  if (m === 'multi') return setPart(p, state.part, null);
   commit(p.id, 'unknown');
 }
 
@@ -632,7 +627,7 @@ function renderCard() {
     h('button', { class: 'def-t', 'aria-expanded': String(state.def), onclick: () => { state.def = !state.def; render(); } }, state.def ? 'Hide the definition' : 'Definition and why it matters', kbd('D')),
     state.def && definition(p),
   );
-  card.append(...[].concat(p.type === 'fraction' ? fractionControl(p, a) : p.type === 'multi' ? multiControl(p, a) : optionsControl(p, a)));
+  card.append(...[].concat(p.type === 'multi' ? multiControl(p, a) : optionsControl(p, a)));
   return card;
 }
 
@@ -645,12 +640,12 @@ function definition(p) {
 
 function optionsControl(p, a) {
   const opts = optionsOf(p);
-  const stored = typeof a === 'number' ? bandOf(p, a).id : a;
+  const stored = typeof a === 'number' ? (p.type === 'fraction' ? levelOf(a).id : bandOf(p, a).id) : a;
   const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, opts.map((o, i) => {
-    const eff = effectOf({ ...state.answers, [p.id]: o.id });
+    const eff = effectOf({ ...state.answers, [p.id]: optVal(p, o) });
     const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
     return h('button', {
-      class: `opt${stored === o.id ? ' on' : ''}${state.hi === i ? ' hi' : ''}`, onclick: () => commit(p.id, o.id), onpointermove: (e) => pointerMoved(e) && setHi(i),
+      class: `opt${stored === o.id ? ' on' : ''}${state.hi === i ? ' hi' : ''}`, onclick: () => commit(p.id, optVal(p, o)), onpointermove: (e) => pointerMoved(e) && setHi(i),
     }, kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
     h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
       eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
@@ -677,58 +672,49 @@ function optionsControl(p, a) {
 }
 function setHiQuiet() { state.hi = -1; document.querySelectorAll('.opts .opt.hi').forEach((el) => el.classList.remove('hi')); }
 
-function fractionControl(p, a) {
-  const mean = p.baseRate.mean;
-  const start = typeof a === 'number' ? String(Math.round(a * 1000) / 10) : '';
-  const range = h('input', { type: 'range', min: 0, max: 100, step: 1, value: start === '' ? Math.round(mean * 100) : start, 'aria-label': 'Percentage', tabindex: -1 });
-  const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: 'frac', placeholder: '', value: start });
-  const sync = () => {
-    input.classList.remove('bad');
-    const x = parsePct(input.value);
-    if (typeof x === 'number' && !Number.isNaN(x)) range.value = x * 100;
-    setPreview(typeof x === 'number' && !Number.isNaN(x) ? { ...state.answers, [p.id]: x } : null);
-  };
-  input.addEventListener('input', sync);
-  range.addEventListener('input', () => { input.value = range.value; sync(); });
-  return h('div', { class: 'frac' },
-    h('div', { class: 'field' }, input, h('span', { class: 'unit' }, '% of participants'), h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎'))),
-    h('div', { class: 'slide' }, range),
-    h('div', { class: 'opts' }, h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, 'Skip for now'))));
-}
-
-function multiPreview(p) {
+function multiValue(p) {
   const value = {};
-  let ok = true;
-  document.querySelectorAll('.part input').forEach((el, i) => {
-    const x = parsePct(el.value);
-    if (Number.isNaN(x)) ok = false;
-    value[p.parts[i].id] = x === undefined || Number.isNaN(x) ? 'unknown' : x;
-  });
-  setPreview(ok ? { ...state.answers, [p.id]: value } : null);
+  document.querySelectorAll('.part').forEach((el, i) => { value[p.parts[i].id] = el.dataset.v === '' ? 'unknown' : Number(el.dataset.v); });
+  return value;
+}
+function multiPreview(p) {
+  setPreview({ ...state.answers, [p.id]: multiValue(p) });
 }
 function focusPart(i) {
-  const inputs = document.querySelectorAll('.part input');
-  if (inputs[i]) { inputs[i].focus(); inputs[i].select(); }
+  const rows = [...document.querySelectorAll('.part')];
+  if (!rows[i]) return;
+  state.part = i;
+  rows.forEach((el, j) => el.classList.toggle('act', j === i));
+  const about = $('.card .def.part-def');
+  const part = P[state.current].parts[i];
+  if (about) about.replaceChildren(h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources));
+}
+// Sets one group's level (or clears it with null) and moves to the next group.
+function setPart(p, i, level) {
+  const row = document.querySelectorAll('.part')[i];
+  if (!row) return;
+  row.dataset.v = level === null ? '' : String(level.num);
+  row.querySelectorAll('.lv').forEach((el) => el.classList.toggle('on', level !== null && el.dataset.l === level.id));
+  multiPreview(p);
+  focusPart(Math.min(p.parts.length - 1, i + 1));
 }
 function multiControl(p, a) {
   const stored = a && a !== 'unknown' ? a : {};
-  const about = h('div', { class: 'def' });
-  const showPart = (i) => {
-    state.part = i;
-    const part = p.parts[i];
-    document.querySelectorAll('.part').forEach((el, j) => el.classList.toggle('act', j === i));
-    about.replaceChildren(...[h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources)].filter(Boolean));
-  };
-  const list = h('div', { class: 'parts' }, p.parts.map((part, i) => {
+  const row = (part, i) => {
     const v = stored[part.id];
-    const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: `part-${part.id}`, placeholder: '', value: typeof v === 'number' ? String(Math.round(v * 1000) / 10) : '',
-      onfocus: () => showPart(i), oninput: (e) => { e.target.classList.remove('bad'); multiPreview(p); } });
-    return h('div', { class: `part${i === state.part ? ' act' : ''}` }, h('label', { for: `part-${part.id}` }, part.label), input, h('span', { class: 'unit' }, '%'));
-  }));
-  queueMicrotask(() => showPart(state.part));
-  return h('div', { class: 'frac' }, list,
-    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'Leave a row empty to skip it.')),
-    about);
+    const cur = typeof v === 'number' ? levelOf(v).id : null;
+    return h('div', { class: `part${i === state.part ? ' act' : ''}`, 'data-v': typeof v === 'number' ? String(v) : '', onclick: () => focusPart(i) },
+      h('span', { class: 'pl' }, part.label),
+      h('span', { class: 'lvs' }, LEVELS.map((l, j) => h('button', { class: `lv${cur === l.id ? ' on' : ''}`, 'data-l': l.id, title: `${j + 1}`,
+        onclick: (e) => { e.stopPropagation(); setPart(p, i, cur === l.id && e.currentTarget.classList.contains('on') ? null : l); } }, l.label))));
+  };
+  const opens = p.parts.filter((x) => x.opens), closes = p.parts.filter((x) => !x.opens);
+  queueMicrotask(() => focusPart(state.part));
+  return h('div', { class: 'multi' },
+    h('div', { class: 'pg' }, h('span', { class: 'label up' }, 'Open routes'), ...opens.map((x) => row(x, p.parts.indexOf(x)))),
+    h('div', { class: 'pg' }, h('span', { class: 'label down' }, 'Close or limit routes'), ...closes.map((x) => row(x, p.parts.indexOf(x)))),
+    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'Leave a group blank to skip it.')),
+    h('div', { class: 'def part-def' }));
 }
 
 function renderLists() {
@@ -918,7 +904,7 @@ function renderView() {
     paintBoard(true);
     if (!touch) {
       const m = mode();
-      if (m === 'fraction' || m === 'exact') { const el = field(); if (el) { el.focus(); el.select(); } }
+      if (m === 'exact') { const el = field(); if (el) { el.focus(); el.select(); } }
       if (m === 'multi') focusPart(state.part);
     }
   } else {
@@ -998,7 +984,7 @@ addEventListener('keydown', (e) => {
   if (k === ' ') { done(); return dontKnow(); }
   if (m === 'options') {
     const opts = optionsOf(p);
-    if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, opts[Number(k) - 1].id); }
+    if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, optVal(p, opts[Number(k) - 1])); }
     if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1)); }
     if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1)); }
     return;
@@ -1009,23 +995,9 @@ addEventListener('keydown', (e) => {
     if (!typing && /^[0-9.]$/.test(k)) el.focus();
     return;
   }
-  if (m === 'fraction') {
-    const el = field();
-    if (k === 'ArrowUp' || k === 'ArrowDown') {
-      done();
-      const now = parsePct(el.value);
-      const from = typeof now === 'number' && !Number.isNaN(now) ? now * 100 : p.baseRate.mean * 100;
-      const next = k === 'ArrowUp' ? Math.floor(from / 5 + 1 + 1e-9) * 5 : Math.ceil(from / 5 - 1 - 1e-9) * 5;
-      el.value = String(Math.max(0, Math.min(100, next)));
-      el.dispatchEvent(new Event('input'));
-      return;
-    }
-    if (!typing && /^[0-9.]$/.test(k)) el.focus();
-    return;
-  }
   if (m === 'multi') {
     if (k === 'ArrowDown' || k === 'ArrowUp') { done(); return focusPart(Math.max(0, Math.min(p.parts.length - 1, state.part + (k === 'ArrowDown' ? 1 : -1)))); }
-    if (!typing && /^[0-9.]$/.test(k)) focusPart(state.part);
+    if (/^[1-4]$/.test(k)) { done(); return setPart(p, state.part, LEVELS[Number(k) - 1]); }
   }
 });
 
