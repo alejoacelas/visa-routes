@@ -1,0 +1,63 @@
+name,tier,visa_types_mentioned,in_j1_file,placements,top_sponsors,years,all_self_hosted
+Mox (run under Manifund),1,J-1,False,{},[],,
+MATS (ML Alignment & Theory Scholars),1,J-1,False,{},[],,
+Constellation (Visiting Fellowship; Astra Fellowship),1,J-1;F-1 CPT/OPT,False,{},[],,
+Generator Residency (Kairos x Constellation),1,J-1;F-1,False,{},[],,
+FAR.AI (FAR.Labs),1,none,False,{},[],,
+Lightcone Infrastructure (Lighthaven; Inkhaven Residency),1,none,False,{},[],,
+Center for AI Safety (AI and Society Fellowship),1,none,False,{},[],,
+Cambridge Boston Alignment Initiative (CBAI),1,J-1;F-1 OPT/CPT;ESTA;B-1/B-2,False,{},[],,
+Horizon Institute for Public Service,1,E-3;TN;H-1B1;F-1 OPT,False,{},[],,
+Institute for AI Policy and Strategy (IAPS) AI Policy Fellowship,1,unspecified,False,{},[],,
+Atlas Fellowship,1,ESTA;B-1/B-2,False,{},[],,
+SPARC (Summer Program on Applied Rationality and Cognition),1,none,False,{},[],,
+Sentient Futures (Residency),1,unspecified,False,{},[],,
+Rethink Priorities (Special Projects fiscal sponsorship),1,unspecified,False,{},[],,
+Foresight Institute (Fellowship; SF Node),1,J-1;H-1B (cap-exempt),True,"{'n_intern': 2, 'n_research_scholar': 0, 'n_specialist': 0}","[('CIEE, Inc.', 2)]","[2022, 2023]",False
+Astera Institute (Residency),1,none,False,{},[],,
+Speculative Technologies (Brains fellowship),1,none,False,{},[],,
+Topos Institute (Summer Research Associates),1,unspecified,False,{},[],,
+Santa Fe Institute,1,ESTA;B-1;J-1;F-1;H-1B,True,"{'n_intern': 0, 'n_research_scholar': 77, 'n_specialist': 0}","[('Santa Fe Institute', 76), ('Los Alamos National Laboratory', 1)]","[2004, 2023]",True
+Berggruen Institute,1,J-1,False,{},[],,
+Recurse Center,1,unspecified,False,{},[],,
+Edge City (Edge Esmeralda),1,unspecified,False,{},[],,
+Wolfram Summer Research Institute / Summer School,1,B-1/B-2,False,{},[],,
+Aspen Center for Physics,1,unspecified,False,{},[],,
+"SLMath (Simons Laufer Mathematical Sciences Institute, formerly MSRI)",1,ESTA;B-1;J-1,False,{},[],,
+Marine Biological Laboratory (MBL),1,J-1;B-1;ESTA,True,"{'n_intern': 0, 'n_research_scholar': 1, 'n_specialist': 0}","[('Marine Biological Laboratory', 1)]","[2023, 2023]",True
+New Science,1,unspecified,False,{},[],,
+South Park Commons,1,unspecified,False,{},[],,
+FutureHouse (Fellowship),1,unspecified,False,{},[],,
+National Humanities Center,1,J-1;J-2,True,"{'n_intern': 0, 'n_research_scholar': 71, 'n_specialist': 0}","[('National Humanities Center', 70), ('U.S. Department of State (Fulbright Scholars)', 1)]","[2004, 2023]",True
+Headlands Center for the Arts,2,none,True,"{'n_intern': 0, 'n_research_scholar': 11, 'n_specialist': 2}","[('U.S. Department of State (Fulbright Scholars)', 11), ('Asian Cultural Council, Inc.', 2)]","[2010, 2022]",False
+Yaddo,2,unspecified,False,{},[],,
+MacDowell,2,none,False,{},[],,
+Djerassi Resident Artists Program,2,B-2;ESTA,False,{},[],,
+Anderson Center at Tower View,2,unspecified,False,{},[],,
+Vermont Studio Center,2,B-1/B-2;ESTA,True,"{'n_intern': 0, 'n_research_scholar': 0, 'n_specialist': 2}","[('CEC ArtsLink', 2)]","[2008, 2008]",False
+Ox-Bow School of Art & Artists' Residency,2,none,False,{},[],,
+Skowhegan School of Painting & Sculpture,2,B-2,True,"{'n_intern': 0, 'n_research_scholar': 0, 'n_specialist': 3}","[('Smithsonian Institution', 3)]","[2007, 2013]",False
+Ucross Foundation,2,none,False,{},[],,
+Hedgebrook,2,none,False,{},[],,
+Millay Arts,2,none,False,{},[],,
+Ragdale,2,none,False,{},[],,
+Virginia Center for the Creative Arts (VCCA),2,none,False,{},[],,
+Art Omi,2,unspecified,True,"{'n_intern': 1, 'n_research_scholar': 0, 'n_specialist': 0}","[('International Branch, YMCA of Greater NY', 1)]","[2010, 2010]",False
+ISCP (International Studio & Curatorial Program),2,J-1;B-1/B-2;ESTA,False,{},[],,
+Residency Unlimited,2,none,True,"{'n_intern': 12, 'n_research_scholar': 0, 'n_specialist': 0}","[('CIEE, Inc.', 8), ('Cultural Vistas, Inc.', 3), ('Cultural Exchange Network, Inc.', 1)]","[2016, 2023]",False
+The Watermill Center,2,none,False,{},[],,
+Santa Fe Art Institute (SFAI),2,none,True,"{'n_intern': 0, 'n_research_scholar': 4, 'n_specialist': 1}","[('U.S. Department of State (Fulbright Students - 1)', 4), ('National Endowment for the Arts', 1)]","[2004, 2022]",False
+Kala Art Institute,2,none,True,"{'n_intern': 2, 'n_research_scholar': 0, 'n_specialist': 4}","[('CEC ArtsLink', 3), ('CIEE, Inc.', 2), ('National Endowment for the Arts', 1)]","[2005, 2023]",False
+Hambidge Center,2,none,False,{},[],,
+Atlantic Center for the Arts,2,none,True,"{'n_intern': 0, 'n_research_scholar': 0, 'n_specialist': 105}","[('U.S. Department of State (ECA/PE/C)', 105)]","[2012, 2023]",False
+Sitka Center for Art and Ecology,2,none,False,{},[],,
+Wassaic Project,2,none,False,{},[],,
+Montalvo Arts Center (Lucas Artists Residency),2,none,True,"{'n_intern': 0, 'n_research_scholar': 0, 'n_specialist': 5}","[('U.S. Department of State (ECA/PE/C)', 5)]","[2006, 2016]",False
+Pioneer Works,2,unspecified,True,"{'n_intern': 1, 'n_research_scholar': 1, 'n_specialist': 0}","[('CIEE, Inc.', 1), ('U.S. Department of State (Fulbright Students - 1)', 1)]","[2015, 2019]",False
+Fine Arts Work Center,2,unspecified,False,{},[],,
+Fountainhead Arts,2,none,False,{},[],,
+apexart (NYC Fellowship),2,unspecified,False,{},[],,
+Mesa Refuge,2,none,False,{},[],,
+PLAYA,2,none,False,{},[],,
+Hermitage Artist Retreat,2,none,False,{},[],,
+Blue Mountain Center,2,unspecified,False,{},[],,
