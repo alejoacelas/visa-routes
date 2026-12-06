@@ -106,6 +106,13 @@ Sources used to follow each text as a row of chips, so a reader could not tell w
 - **One more statement sourced**: the American Immigration Council's $150 export screening fee, which is on its fee page. 19 statements are left with no source.
 - One test checks that every quote said to be on a saved page is found there.
 
+## Findings from the new datasets applied, 6 Dec 2026
+
+- **SHRM blocks a residential site.** Its inquiry form, which offers Research Scholar and Specialist, refuses "residential facilities" and "home offices". This is a hard cut (`shrm.site`), with the form saved in `../sources/sponsors/shrm-inquiry-form.md`.
+- **Cenet's base probability fell from 0.85 to 0.7.** Its programme page added "accredited post-secondary institution" to the host requirements in April 2026. The line may apply only to Professors. 0.7 is a judgment that holds until Cenet answers; if the line covers scholars the route is closed.
+- **H-1B with no staff is multiplied by 0.85** (`h1b.staff`). USCIS denied 16% of first-time H-1B workers at nonprofits with income under $100,000, against 3% overall, and appealed denials of one- and two-person petitioners were almost all upheld. Income stands in for staff, and the small band is 70 employers.
+- **Each sponsor's detail lists its outside hosts over FY2004–2023** and the small or newly recognised nonprofits among them, from `sevis/hosts/sponsor-precedents.json` (built by `sevis/hosts/sponsor-precedents.py`). Sponsors that began offering scholar categories after the records end say so. The list changes no score: a precedent shows a placement happened, not how often one is refused.
+
 ## Blockers view rethought, 6 Dec 2026
 
 The view led with "other answers could regain +71.4 points", which sums each route's best case over different answers, so no single answer delivers it, and it listed points gained and points lost separately. The user could not tell which answers helped and which hurt.

@@ -2727,6 +2727,42 @@
      }
     },
     {
+     "id": "h1b.staff",
+     "premise": "hostStaff",
+     "kind": "soft",
+     "levels": {
+      "zero": 0.85
+     },
+     "basis": "judgment",
+     "sources": [
+      "data-h1b-small",
+      "data-appeals-small"
+     ],
+     "reason": "USCIS denied 16% of first-time H-1B workers at nonprofits with income under $100,000 in FY2021 to FY2026, against 3% for all employers; that band is 70 employers, so the size of the gap is uncertain. Appealed denials of petitioners with one or two employees or only volunteers were almost all upheld, because nobody was shown to supervise or do the routine work. Income stands in for staff here.",
+     "cites": {
+      "reason": [
+       [
+        135,
+        [
+         "data-h1b-small"
+        ]
+       ],
+       [
+        199,
+        [
+         "data-h1b-small"
+        ]
+       ],
+       [
+        362,
+        [
+         "data-appeals-small"
+        ]
+       ]
+      ]
+     }
+    },
+    {
      "id": "h1b.activity",
      "premise": "activity",
      "kind": "soft",
@@ -4285,15 +4321,16 @@
     "jShortTermScholar"
    ],
    "base": {
-    "p": 0.85,
+    "p": 0.7,
     "basis": "judgment",
-    "reason": "Markets these categories to startups, accelerators, companies and nonprofits, has placed AI-safety researchers, and has an inquiry form and named contacts. One programme page still lists \"accredited post-secondary institution\" as a host requirement, against the rest of the site.",
+    "reason": "Markets these categories to startups, accelerators, companies and nonprofits, has placed AI-safety researchers, and has an inquiry form and named contacts. In April 2026 its programme page added \"accredited post-secondary institution\" to the host requirements. The page also covers Professors and still says the programmes suit businesses, so the line may not apply to scholars and specialists; until Cenet confirms, this route is scored lower than its marketing suggests.",
     "sources": [
      "scan-cenet-types",
      "scan-cenet-private",
      "scan-cenet-aisafety",
      "scan-cenet-contact",
-     "scan-cenet-accredited"
+     "scan-cenet-accredited",
+     "vetting-cenet-change"
     ],
     "cites": {
      "reason": [
@@ -4317,9 +4354,10 @@
        ]
       ],
       [
-       279,
+       260,
        [
-        "scan-cenet-accredited"
+        "scan-cenet-accredited",
+        "vetting-cenet-change"
        ]
       ]
      ]
@@ -5528,6 +5566,32 @@
         102,
         [
          "scan-shrm-rd"
+        ]
+       ]
+      ]
+     }
+    },
+    {
+     "id": "shrm.site",
+     "premise": "hostWorkplace",
+     "kind": "hard",
+     "levels": {
+      "residential": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "shrm-inquiry-residential"
+     ],
+     "quote": "Programs at camps or residential facilities, economy hotels, or home offices",
+     "reason": "SHRM's inquiry form, which offers Research Scholar and Specialist, says it will not sponsor programmes at residential facilities or home offices.",
+     "overrides": "j.site",
+     "quoteSource": "shrm-inquiry-residential",
+     "cites": {
+      "reason": [
+       [
+        145,
+        [
+         "shrm-inquiry-residential"
         ]
        ]
       ]

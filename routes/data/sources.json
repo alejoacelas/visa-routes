@@ -813,6 +813,16 @@
    "localFile": "visa-options/research/data-government.md",
    "origin": "routes"
   },
+  "data-appeals-small": {
+   "id": "data-appeals-small",
+   "kind": "practitioner",
+   "title": "Our reading of appealed H-1B denials, 2015 to 2026 (datasets/appeals/FINDINGS.md)",
+   "url": "https://www.uscis.gov/administrative-appeals/aao-decisions/aao-non-precedent-decisions",
+   "quote": "97 of 102 such decisions were dismissed and none sustained",
+   "checked": "2026-12-05",
+   "localFile": "routes/datasets/appeals/FINDINGS.md",
+   "origin": "routes"
+  },
   "data-b-refusal": {
    "id": "data-b-refusal",
    "kind": "guidance",
@@ -831,6 +841,16 @@
    "quote": "0.56% of applications denied in FY2018, 0.80% FY2019, 1.18% FY2020",
    "checked": "2026-12-05",
    "localFile": "visa-options/research/data-government.md",
+   "origin": "routes"
+  },
+  "data-h1b-small": {
+   "id": "data-h1b-small",
+   "kind": "practitioner",
+   "title": "Our analysis of the USCIS H-1B Employer Data Hub joined to IRS records (datasets/employers/FINDINGS.md)",
+   "url": "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub",
+   "quote": "first-time H-1B workers (16%) at matched nonprofits with income under $100,000",
+   "checked": "2026-12-05",
+   "localFile": "routes/datasets/employers/FINDINGS.md",
    "origin": "routes"
   },
   "data-open-doors": {
@@ -2562,6 +2582,16 @@
    "localFile": "sources/sponsors/shrm-fees.md",
    "localFileMatchedBy": "url and quote"
   },
+  "shrm-inquiry-residential": {
+   "id": "shrm-inquiry-residential",
+   "kind": "sponsor",
+   "title": "SHRM: J-1 sponsorship inquiry form (programmes it will not sponsor)",
+   "url": "https://shrm.formstack.com/forms/j1visa",
+   "quote": "Programs at camps or residential facilities, economy hotels, or home offices",
+   "checked": "2026-12-06",
+   "localFile": "sources/sponsors/shrm-inquiry-form.md",
+   "origin": "routes"
+  },
   "shrm-specialist": {
    "id": "shrm-specialist",
    "kind": "sponsor",
@@ -2748,6 +2778,16 @@
    "origin": "visa-options",
    "localFile": "sources/law/8usc-1182e.md",
    "localFileMatchedBy": "url and quote"
+  },
+  "vetting-cenet-change": {
+   "id": "vetting-cenet-change",
+   "kind": "practitioner",
+   "title": "Our comparison of archived Cenet programme pages (datasets/vetting/wayback-changes.csv)",
+   "url": "https://web.archive.org/web/20260415064954/https://www.cenet.org/programs/researcher-specialist-short-term-scholar-professor-exchange-usa",
+   "quote": "Added to the Researcher/Specialist host requirements",
+   "checked": "2026-12-05",
+   "localFile": "routes/datasets/vetting/wayback-changes.csv",
+   "origin": "routes"
   },
   "vif-statute": {
    "id": "vif-statute",

@@ -1,0 +1,151 @@
+{
+ "years": "FY2004–2023",
+ "scope": "Research Scholar and Specialist placements at a site that is not the sponsor's own, a university, a hospital or a government body. Precedents are hosts matched to IRS records and checked by hand: revenue under $50,000, no employees, or recognised by the IRS under three years before the placement. The file records only placements that happened.",
+ "sponsors": {
+  "aic": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2024"
+  },
+  "aifs": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "January 2027"
+  },
+  "cenet": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2025"
+  },
+  "ciee": {
+   "hosts": 285,
+   "placements": 544,
+   "precedents": [
+    {
+     "host": "Institute for Advanced Usuli Studies",
+     "place": "Dublin, OH",
+     "category": "Research Scholar",
+     "years": "2021",
+     "evidence": "Ruling May 2018; 990-EZ 2018-19; Form 990 with 0 employees and no wages 2020-22"
+    },
+    {
+     "host": "Emengini Institute for Comparative Global Studies",
+     "place": "Worcester, MA",
+     "category": "Research Scholar",
+     "years": "2023",
+     "evidence": "Ruling Sep 2021; 990-EZ only. Fuzzy name match ('for'/'of')"
+    },
+    {
+     "host": "Bensalem Soccer Academy",
+     "place": "Bensalem, PA",
+     "category": "Specialist (2)",
+     "years": "2022-2023",
+     "evidence": "Ruling Jul 2020; no 990, 990-EZ or 990-N found. Site spelt 'Bensaleem'"
+    }
+   ]
+  },
+  "culturalVistas": {
+   "hosts": 33,
+   "placements": 39,
+   "precedents": []
+  },
+  "gravity": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2026 (Specialist only)"
+  },
+  "iaa": {
+   "hosts": 42,
+   "placements": 67,
+   "precedents": [
+    {
+     "host": "NOoSPHERE Arts",
+     "place": "Brooklyn, NY",
+     "category": "Research Scholar",
+     "years": "2022",
+     "evidence": "990-N for 2021, 990-EZ from 2022"
+    },
+    {
+     "host": "NXTHVN",
+     "place": "New Haven, CT",
+     "category": "Research Scholar (3)",
+     "years": "2021, 2023",
+     "evidence": "Ruling Jul 2019; 3 employees 2019, 8-14 by 2021-23"
+    }
+   ]
+  },
+  "iie": {
+   "hosts": 304,
+   "placements": 851,
+   "precedents": [
+    {
+     "host": "Global Network of Women Peacebuilders",
+     "place": "New York, NY",
+     "category": "Specialist",
+     "years": "2016-2021",
+     "evidence": "Ruling Jan 2017; 990-N for 2015; 2-3 employees 2017-21"
+    },
+    {
+     "host": "Orlando Hoshuko",
+     "place": "Orlando, FL",
+     "category": "Specialist",
+     "years": "2018",
+     "evidence": "990-EZ to 2018; 0 employees and no wages 2019"
+    },
+    {
+     "host": "Bluenumber Foundation",
+     "place": "New York, NY",
+     "category": "Research Scholar",
+     "years": "2016",
+     "evidence": "Ruling Nov 2015; no filing in the extracts"
+    },
+    {
+     "host": "International Brazilian Opera Company",
+     "place": "New York, NY",
+     "category": "Specialist",
+     "years": "2015",
+     "evidence": "Ruling Sep 2014; later 990-N and 990-EZ"
+    },
+    {
+     "host": "King Sejong Institute Center USA",
+     "place": "Los Angeles, CA",
+     "category": "Specialist (2)",
+     "years": "2018",
+     "evidence": "Ruling Mar 2018; 990-EZ 2018; 4 employees 2019"
+    }
+   ]
+  },
+  "intrax": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2023"
+  },
+  "irex": {
+   "hosts": 244,
+   "placements": 580,
+   "precedents": []
+  },
+  "panAtlantic": {
+   "hosts": 8,
+   "placements": 19,
+   "precedents": []
+  },
+  "shrm": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2025"
+  },
+  "stageGlobal": {
+   "hosts": 0,
+   "placements": 0,
+   "precedents": [],
+   "scholarSince": "2026"
+  }
+ }
+}

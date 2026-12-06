@@ -31,8 +31,8 @@ const tip = (text, ...kids) => h('span', { class: 'tip', tabindex: '0', 'data-ti
 
 // ---------- model ----------
 
-const [premisesJson, routesJson, sourcesJson, historicalPlacements] = await Promise.all(
-  ['../data/premises.json', '../data/routes.json', '../data/sources.json', '../sevis/sponsor-evidence.json']
+const [premisesJson, routesJson, sourcesJson, historicalPlacements, hostPrecedents] = await Promise.all(
+  ['../data/premises.json', '../data/routes.json', '../data/sources.json', '../sevis/sponsor-evidence.json', '../sevis/hosts/sponsor-precedents.json']
     .map(path => fetch(new URL(path, import.meta.url)).then(response => response.json())),
 );
 const rates = refusalRates(await fetch(new URL('../data/fy2025-b-refusals.csv', import.meta.url)).then(r => r.text()));
@@ -520,7 +520,26 @@ function placementHistory(r) {
       h('a', { href: 'https://www.hood.edu/news/cub-creek-foundation-ceramics-exhibit', target: '_blank', rel: 'noopener' }, 'Host description')),
     r.id === 'iie' && h('p', null, 'Two Research Scholar records name Genentech as the primary site.'),
     h('p', { class: 'mute' }, 'Historical Research Scholar and Specialist records with a recorded visa, entry and site. The extract omits unsuccessful enquiries and applications. ',
-      h('a', { href: 'https://github.com/Institute-for-Progress/OPT-observatory', target: '_blank', rel: 'noopener' }, 'SEVIS data and documentation')));
+      h('a', { href: 'https://github.com/Institute-for-Progress/OPT-observatory', target: '_blank', rel: 'noopener' }, 'SEVIS data and documentation')),
+    outsideHosts(r));
+}
+
+// What twenty years of placement records show about this sponsor and hosts other than itself:
+// how many it placed with, and the small or newly recognised nonprofits among them.
+function outsideHosts(r) {
+  const p = hostPrecedents.sponsors[r.id];
+  if (!p) return null;
+  return h('div', null,
+    h('h4', null, `Outside hosts, ${hostPrecedents.years}`),
+    h('div', null, p.hosts
+      ? `${plural(p.hosts, 'outside host')} for Research Scholars and Specialists, ${plural(p.placements, 'placement')}.`
+      : 'No Research Scholar or Specialist placed with an outside host.'),
+    p.scholarSince && h('div', null, `It has offered these categories only since ${p.scholarSince}, so the records cannot show how it treats a host.`),
+    p.precedents.length > 0 && h('p', null, 'Small or newly recognised nonprofits among them:'),
+    ...p.precedents.map(x => h('div', null, h('b', null, x.host), ` (${x.place}) · ${x.category}, ${x.years} · ${x.evidence}`)),
+    p.hosts > 0 && !p.precedents.length && h('div', null, 'None of those matched to an IRS record was a small or newly recognised nonprofit.'),
+    h('p', { class: 'mute' }, hostPrecedents.scope, ' ',
+      h('a', { href: '../sevis/hosts/FINDINGS.md', target: '_blank' }, 'How the hosts were identified')));
 }
 
 function routeDetail(r, fresh = true) {
