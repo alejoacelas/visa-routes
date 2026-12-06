@@ -150,6 +150,16 @@ check('example: no pay blocks the work visas, while zero payroll leaves Intern/T
   assert.ok(route(b, 'iie').blocked && route(b, 'iie').blockedBy.some((x) => x.premise === 'selfFunded'));
 });
 
+check('CIEE applies its host and degree requirements to the specified categories', () => {
+  const variants = (answers) => Object.fromEntries(route(evaluate(model, answers), 'ciee').variants.map(v => [v.category, v]));
+  const nonresearch = variants({ hostResearch: 'no' });
+  assert.ok(nonresearch.jResearchScholar.blocked && nonresearch.jShortTermScholar.blocked);
+  assert.ok(!nonresearch.jSpecialist.blocked);
+  const noDegree = variants({ hostResearch: 'yes', degree: 0 });
+  assert.ok(noDegree.jResearchScholar.blocked);
+  assert.ok(!noDegree.jShortTermScholar.blocked && !noDegree.jSpecialist.blocked);
+});
+
 check('example: a sponsor blocked in one category falls back to another', () => {
   const sg = route(b, 'stageGlobal');
   assert.ok(!sg.blocked);

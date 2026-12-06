@@ -765,6 +765,26 @@
    "localFile": "sources/sponsors/ciee-researchers.md",
    "localFileMatchedBy": "url and quote"
   },
+  "ciee-research-degree": {
+   "id": "ciee-research-degree",
+   "kind": "sponsor",
+   "title": "CIEE: Research Scholar participant requirements",
+   "url": "https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me",
+   "quote": "at least a bachelor’s degree in their field of research and experience as a researcher in their field",
+   "checked": "2026-12-05",
+   "localFile": "sources/sponsors/ciee-program-comparison.md",
+   "origin": "routes"
+  },
+  "ciee-scholar-host": {
+   "id": "ciee-scholar-host",
+   "kind": "sponsor",
+   "title": "CIEE: Research Scholar and Short-Term Scholar host requirements",
+   "url": "https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me",
+   "quote": "Needs to be an organization with a clear focus on research.",
+   "checked": "2026-12-05",
+   "localFile": "sources/sponsors/ciee-program-comparison.md",
+   "origin": "routes"
+  },
   "cv-fees": {
    "id": "cv-fees",
    "kind": "sponsor",

@@ -39,6 +39,8 @@ const F = {
 };
 const own = {
   // law, from sources/law
+  'ciee-scholar-host': { kind: 'sponsor', title: 'CIEE: Research Scholar and Short-Term Scholar host requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'Needs to be an organization with a clear focus on research.', file: 'sources/sponsors/ciee-program-comparison.md' },
+  'ciee-research-degree': { kind: 'sponsor', title: 'CIEE: Research Scholar participant requirements', url: 'https://www.ciee.org/in-the-usa/blog/which-j-1-program-right-me', quote: 'at least a bachelor’s degree in their field of research and experience as a researcher in their field', file: 'sources/sponsors/ciee-program-comparison.md' },
   'cfr62.22f-resources': { kind: 'law', title: '22 CFR 62.22(f)(2)(i) Host organisation obligations: resources', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'Have sufficient resources, plant, equipment, and trained personnel available to provide the specified training and internship program;', file: 'sources/law/22cfr-62.22.md' },
   'cfr62.22f-supervision': { kind: 'law', title: '22 CFR 62.22(f)(2)(ii) Host organisation obligations: supervision', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'Provide continuous on-site supervision and mentoring of trainees and interns by experienced and knowledgeable staff;', file: 'sources/law/22cfr-62.22.md' },
   'cfr62.22b-purpose': { kind: 'law', title: '22 CFR 62.22(b)(1)(i) Trainees and interns: purpose', url: 'https://www.ecfr.gov/current/title-22/section-62.22', quote: 'structured and guided work-based training and internship programs', file: 'sources/law/22cfr-62.22.md' },
@@ -567,7 +569,7 @@ const categories = {
       soft('rs.activity', 'activity', { expertise: 0.7, training: 0.3, otherWork: 0.3 },
         'The category is for research, or observing and consulting in connection with a research project{cfr62.4f}.', ['cfr62.4f']),
       soft('rs.host', 'hostResearch', { no: 0.7 },
-        'The rule places Research Scholars at research institutions "or similar types of institutions"{cfr62.4f}, and State says a host needs no research division for STEM research{state-stem}. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits){scan-iie-hosts,scan-cenet-types,scan-ciee-types,scan-intrax-types,scan-sg-types}; the three that require a research-active host carry their own rule{ours}. The doubt left is whether the project itself reads as research{ours}.',
+        'The rule places Research Scholars at research institutions "or similar types of institutions"{cfr62.4f}, and State says a host needs no research division for STEM research{state-stem}. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits){scan-iie-hosts,scan-cenet-types,scan-ciee-types,scan-intrax-types,scan-sg-types}; CIEE separately requires a research-focused host for its scholar categories{ciee-scholar-host}. The doubt left is whether the project itself reads as research{ours}.',
         ['cfr62.4f', 'state-stem', 'scan-iie-hosts', 'scan-cenet-types', 'scan-ciee-types', 'scan-intrax-types', 'scan-sg-types']),
     ],
     participants: [
@@ -827,8 +829,12 @@ const routes = [
     { channel: 'form', contacts: [contact('form', 'https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists/contact-us'), contact('email', 'contact@ciee.org')], sources: src('scan-ciee-contact') },
     {
       rules: [
+        hard('ciee.scholarHost', 'hostResearch', ['no'], 'sponsor', 'ciee-scholar-host', ['ciee-scholar-host'], 'CIEE requires a research-focused host for both scholar categories{ciee-scholar-host}.', { appliesTo: [RS, STS], overrides: ['rs.host', 'sts.host'] }),
         hard('ciee.supervisor', 'hostSupervisor', ['no'], 'sponsor', 'scan-ciee-supervision', ['scan-ciee-supervision'], 'CIEE requires hosts to offer ongoing supervision and evaluation{scan-ciee-supervision}.', { overrides: 'j.supervisor' }),
         soft('ciee.site', 'hostWorkplace', { residential: 0.35, shared: 0.9 }, 'CIEE says home offices are generally prohibited from hosting{scan-ciee-homeoffice}; a residential programme site is close to that{ours}.', ['scan-ciee-homeoffice'], { overrides: 'j.site' }),
+      ],
+      participants: [
+        degreeAll('ciee.degree', 'ciee-research-degree', 'CIEE requires a relevant degree and research experience{ciee-research-degree}. The questionnaire checks only whether the person holds a degree{ours}.', [RS]),
       ],
     }),
   sponsorRoute('iie', 'IIE (Institute of International Education)', [RS, SP, STS],

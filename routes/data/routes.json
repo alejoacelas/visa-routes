@@ -1085,9 +1085,10 @@
       "scan-cenet-types",
       "scan-ciee-types",
       "scan-intrax-types",
-      "scan-sg-types"
+      "scan-sg-types",
+      "ciee-scholar-host"
      ],
-     "reason": "The rule places Research Scholars at research institutions \"or similar types of institutions\", and State says a host needs no research division for STEM research. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits); the three that require a research-active host carry their own rule. The doubt left is whether the project itself reads as research.",
+     "reason": "The rule places Research Scholars at research institutions \"or similar types of institutions\", and State says a host needs no research division for STEM research. Ten of the thirteen sponsors with their own routes name hosts that are not research organisations (companies, law firms, museums, nonprofits); CIEE separately requires a research-focused host for its scholar categories. The doubt left is whether the project itself reads as research.",
      "cites": {
       "reason": [
        [
@@ -1110,6 +1111,12 @@
          "scan-ciee-types",
          "scan-intrax-types",
          "scan-sg-types"
+        ]
+       ],
+       [
+        382,
+        [
+         "ciee-scholar-host"
         ]
        ]
       ]
@@ -4537,6 +4544,39 @@
    },
    "rules": [
     {
+     "id": "ciee.scholarHost",
+     "premise": "hostResearch",
+     "kind": "hard",
+     "levels": {
+      "no": 0
+     },
+     "basis": "sponsor",
+     "sources": [
+      "ciee-scholar-host"
+     ],
+     "quote": "Needs to be an organization with a clear focus on research.",
+     "reason": "CIEE requires a research-focused host for both scholar categories.",
+     "appliesTo": [
+      "jResearchScholar",
+      "jShortTermScholar"
+     ],
+     "overrides": [
+      "rs.host",
+      "sts.host"
+     ],
+     "quoteSource": "ciee-scholar-host",
+     "cites": {
+      "reason": [
+       [
+        66,
+        [
+         "ciee-scholar-host"
+        ]
+       ]
+      ]
+     }
+    },
+    {
      "id": "ciee.supervisor",
      "premise": "hostSupervisor",
      "kind": "hard",
@@ -4582,6 +4622,40 @@
         61,
         [
          "scan-ciee-homeoffice"
+        ]
+       ]
+      ]
+     }
+    }
+   ],
+   "participants": [
+    {
+     "id": "ciee.degree",
+     "label": "No degree",
+     "lose": [
+      {
+       "share": "degree",
+       "weight": 1,
+       "complement": true
+      }
+     ],
+     "basis": "sponsor",
+     "sources": [
+      "ciee-research-degree"
+     ],
+     "reason": "CIEE requires a relevant degree and research experience. The questionnaire checks only whether the person holds a degree.",
+     "overrides": "degree",
+     "appliesTo": [
+      "jResearchScholar"
+     ],
+     "quote": "at least a bachelor’s degree in their field of research and experience as a researcher in their field",
+     "quoteSource": "ciee-research-degree",
+     "cites": {
+      "reason": [
+       [
+        56,
+        [
+         "ciee-research-degree"
         ]
        ]
       ]
