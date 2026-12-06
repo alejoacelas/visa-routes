@@ -4957,6 +4957,7 @@
     "basis": "sponsor",
     "sources": [
      "aic-fees",
+     "aic-fee-export",
      "V39",
      "sevis-fee",
      "aic-ins",
@@ -4979,7 +4980,7 @@
       [
        73,
        [
-        "?"
+        "aic-fee-export"
        ]
       ],
       [

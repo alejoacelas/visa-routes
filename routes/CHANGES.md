@@ -57,6 +57,13 @@ Sources used to follow each text as a row of chips, so a reader could not tell w
 - **Engine**: rules and terms carry `cites` and `quoteSource` through to the results.
 - **Interface**: footnote numbers replace the chips in route details, definitions and the next step. One test checks that every footnote sits inside its text, names a known source, and that each source list matches what its text cites.
 
+## Readable source drawer, 6 Dec 2026
+
+- **A sponsor quote opens on the page it came from.** Sponsor sources pointed at our scan profile, which is our summary, so the "saved copy" was not the page. The build now looks for the quote in the saved pages of that sponsor (`visa-options/sponsors/raw/<slug>/`) and points the source at the first page that contains it, preferring the page saved from the source's URL (`localFileIs: "page"`). 47 of the 89 sponsor-scan sources resolve to a page. The other 42 quote our own wording in the profile (fee summaries, "none stated", contact lines); they keep the profile, are labelled "Our summary" in the drawer and carry `localFileIs: "summary"`.
+- **The copy is rendered for reading** (`app/reader.js`): front matter as named fields, headings, lists, tables and paragraphs, emphasis marks dropped, a 68-character measure. The menu at the top of a page and the footer at its end are folded; a run of 20 or more short lines elsewhere is folded unless a line ending in a colon introduces it. Nothing that holds the quote is folded.
+- **One more statement sourced**: the American Immigration Council's $150 export screening fee, which is on its fee page. 19 statements are left with no source.
+- One test checks that every quote said to be on a saved page is found there.
+
 ## Data (`scripts/build-data.mjs`)
 
 - **Short names.** Every premise, nationality group and route has a `short` name, and long answer labels have one too. The interface names premises and routes in chips, board rows and the blockers table, where the full question does not fit. The build fails if a premise or nationality group has none.

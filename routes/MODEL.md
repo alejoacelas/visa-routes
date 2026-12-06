@@ -126,7 +126,7 @@ The staff and research numbers are still judgments: the tally says how many spon
 - **Wage cut-points** ($60,000 and $100,000) come from San Francisco pay for one occupation.
 - **B visa refusals by nationality** run from under 10% to over 60%; the model uses the average plus the bond-country cut.
 - **H-1B legal fees** were not researched and are left out of its cost.
-- **20 statements of fact have no source.** They are marked "no source" where they appear; `node scripts/build-data.mjs --unsourced` lists them. Statements that something is absent ("states no minimum", "publishes no fees") are counted as our findings, since no quote can show an absence.
+- **19 statements of fact have no source.** They are marked "no source" where they appear; `node scripts/build-data.mjs --unsourced` lists them. Statements that something is absent ("states no minimum", "publishes no fees") are counted as our findings, since no quote can show an absence.
 - **Intern and Trainee are merged**; degree holders are counted as Trainee-eligible without checking the year of work abroad, and students are not asked about.
 - **A ticked nationality group without a level** takes its share from the mix of scholars at US universities, which may not fit a given programme.
 - **The B-1 honorarium exception** and travel-ban exemptions for people who already hold visas are left out.

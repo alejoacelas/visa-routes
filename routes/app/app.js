@@ -4,6 +4,7 @@
 import { loadModel, evaluate, analyse, mixShares } from '../engine.js';
 import { example, exampleTitle } from '../example.js';
 import { locate } from './locate.js';
+import { readable } from './reader.js';
 
 const STORE = 'visa-routes.v2';
 const STORE_V1 = 'visa-routes.v1'; // answers saved before the questions were reshaped; read once and converted
@@ -288,12 +289,14 @@ async function openSource(id, chip) {
     h('div', { class: 'ph' },
       h('button', { class: 'x', onclick: closeSource }, 'Close', kbd('esc')),
       h('div', { class: 't' }, s.title),
-      h('div', { class: 'm' }, h('span', { class: 'tag' }, KIND[s.kind] || s.kind), h('span', null, `checked ${s.checked}`), h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.url)),
+      h('div', { class: 'm' }, h('span', { class: 'tag' }, s.localFileIs === 'summary' ? 'Our notes on the sponsor' : KIND[s.kind] || s.kind), h('span', null, `checked ${s.checked}`), h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.url)),
       s.quote && h('blockquote', { class: 'q' }, s.quote),
       s.claim && h('p', { class: 'claim' }, s.claim),
       s.note && h('p', { class: 'claim' }, s.note),
     ),
-    h('div', { class: 'rawh' }, s.localFile ? ['Saved copy', h('span', null, s.localFile)] : 'No saved copy: follow the link'),
+    h('div', { class: 'rawh' }, !s.localFile ? 'No saved copy: follow the link'
+      : s.localFileIs === 'summary' ? ['Our summary', h('span', null, 'The quote is from our notes on this sponsor\u2019s pages; no saved page contains it.')]
+        : ['Saved copy', h('span', null, s.localFile)]),
     body,
   );
   drawer.hidden = false;
@@ -309,19 +312,9 @@ async function openSource(id, chip) {
     return;
   }
   if (drawerChip !== (chip || null)) return; // another source was opened meanwhile
-  const ranges = locate(text, s.quote);
-  body.replaceChildren();
-  let at = 0;
-  let first = null;
-  for (const [a, b] of ranges || []) {
-    body.append(text.slice(at, a));
-    const m = h('mark', null, text.slice(a, b));
-    first = first || m;
-    body.append(m);
-    at = b;
-  }
-  body.append(text.slice(at));
-  if (first) body.scrollTop = Math.max(0, first.offsetTop - body.offsetTop - 80);
+  const { node, first } = readable(text, locate(text, s.quote) || []);
+  body.replaceChildren(node);
+  if (first) body.scrollTop = Math.max(0, first.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 90);
 }
 function closeSource() {
   drawer.hidden = true;

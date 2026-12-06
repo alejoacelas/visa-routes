@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { loadModel, evaluate, rankQuestions, rankBlockers, analyse, mixShares } from './engine.js';
 import { example } from './example.js';
+import { locate } from './app/locate.js';
 
 const load = (name) => JSON.parse(fs.readFileSync(new URL(`./data/${name}`, import.meta.url), 'utf8'));
 const premisesJson = load('premises.json');
@@ -390,6 +391,22 @@ check('every footnote sits inside its text and names a known source', () => {
   // A blocked route carries the footnotes of the rule that blocked it.
   const b = route(evaluate(model, { hostWorkplace: 'remote' }), 'ciee').blockedBy[0];
   assert.ok(b.cites.reason.length && b.quoteSource);
+});
+
+// The drawer shows a sponsor quote on the saved page it came from, or says that it is from our notes.
+check('a sponsor quote opens on a saved page that contains it, or is labelled as our summary', () => {
+  const all = Object.values(sourcesJson.sources);
+  const pages = all.filter((s) => s.localFileIs === 'page');
+  const summaries = all.filter((s) => s.localFileIs === 'summary');
+  assert.ok(pages.length >= 40 && summaries.length > 0);
+  for (const s of pages) {
+    assert.ok(s.localFile.startsWith('visa-options/sponsors/raw/'), s.id);
+    const text = fs.readFileSync(new URL(`../${s.localFile}`, import.meta.url), 'utf8');
+    for (const piece of s.quote.split(/\s*(?:\.\.\.|\u2026)\s*/).filter(Boolean)) assert.ok(locate(text, piece), `${s.id}: "${piece}" not on the page`);
+  }
+  for (const s of summaries) assert.ok(s.localFile.startsWith('visa-options/sponsors/scans/'), s.id);
+  // No source still points at a scan profile without saying so.
+  for (const s of all) if ((s.localFile || '').includes('/sponsors/scans/')) assert.equal(s.localFileIs, 'summary', s.id);
 });
 
 console.log(`\n${checks.length} checks passed`);

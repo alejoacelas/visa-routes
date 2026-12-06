@@ -70,6 +70,8 @@ Chance is a column of multipliers: the starting probability, then one line per a
 
 A footnote number sits right after the statement its source supports. Hovering or focusing it names the source; clicking it opens a drawer with the title, kind, link and quote, and the saved copy of the page scrolled to the quote, which is highlighted. This follows `../brief.html`. Numbers run per panel, and a source keeps its number wherever the panel cites it again. A statement of fact that no source supports carries a small "no source" mark instead; statements that are our own judgment carry nothing, since the line is already tagged as a judgment. From a route it is two clicks: select the route, click the number.
 
+The saved copy is set for reading: a measure of about 68 characters, headings, lists and tables rendered, front matter shown as named fields, the line saying where the copy was saved from made a link, and the menu at the top of a page and the footer at its end folded into one line each (a fold is never applied to the part that holds the quote). A quote from a sponsor opens on the saved page it was taken from. Where the quote is our own wording in the scan profile, and no saved page contains it, the drawer shows the profile under the heading "Our summary" and says so.
+
 ## Keys
 
 The right hand moves, the left hand decides.

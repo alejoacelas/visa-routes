@@ -54,10 +54,6 @@
    "statement": "and Specialist appears only on its 2026 hub page"
   },
   {
-   "where": "routes/aic/perVisaCost.parts",
-   "statement": "export screening $150"
-  },
-  {
    "where": "routes/intrax/base.reason",
    "statement": "is used to small hosts"
   },
@@ -306,6 +302,16 @@
    "checked": "2026-12-05",
    "localFile": "visa-options/sources/visitor/matter-of-hall-1982.md",
    "origin": "visa-options"
+  },
+  "aic-fee-export": {
+   "id": "aic-fee-export",
+   "kind": "sponsor",
+   "title": "American Immigration Council: J-1 fees (export control screening)",
+   "url": "https://www.americanimmigrationcouncil.org/cultural-exchange/fees/",
+   "quote": "Export Control Screening Fee*** | Research Scholar, Professor, Short-Term Scholars | $150",
+   "checked": "2026-12-05",
+   "localFile": "sources/sponsors/aic-fees.md",
+   "origin": "routes"
   },
   "aic-fees": {
    "id": "aic-fees",
@@ -1546,7 +1552,8 @@
    "quote": "application https://www.americanimmigrationcouncil.org/application/",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/american-immigration-council-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-aic-degree": {
    "id": "scan-aic-degree",
@@ -1555,8 +1562,9 @@
    "url": "https://www.americanimmigrationcouncil.org/cultural-exchange/",
    "quote": "Applicants must hold a Bachelor's, Master's, or PhD degree and possess a background as a research scholar, professor, scientist, or with similar expertise",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/american-immigration-council-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/american-immigration-council-inc/10-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-aic-docs": {
    "id": "scan-aic-docs",
@@ -1565,8 +1573,9 @@
    "url": "https://www.americanimmigrationcouncil.org/host-organization/",
    "quote": "They must submit comprehensive documentation detailing the proposed research program, including clear objectives, program funding, and program duration",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/american-immigration-council-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/american-immigration-council-inc/01-host-organization.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-aic-specialist": {
    "id": "scan-aic-specialist",
@@ -1576,7 +1585,8 @@
    "quote": "Specialist: subject-matter expert, any education level",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/american-immigration-council-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-aiesec-residential": {
    "id": "scan-aiesec-residential",
@@ -1586,7 +1596,8 @@
    "quote": "training site at a commercial address (non-residential facilities)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/aiesec-united-states.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-aifs-capacity": {
    "id": "scan-aifs-capacity",
@@ -1595,8 +1606,9 @@
    "url": "https://www.linkedin.com/posts/william-gertz-b3b82a4_big-news-at-aifs-we-have-just-received-activity-7516514496010498048-OmwM",
    "quote": "We will have limited capacity of forms starting January",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/american-institute-for-foreign-study-intern-program/27-linkedin-gertz-new-categories.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-aifs-contact": {
    "id": "scan-aifs-contact",
@@ -1606,7 +1618,8 @@
    "quote": "host request form https://www.aifsprofessionalpathways.com/company-form/",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-aifs-it": {
    "id": "scan-aifs-it",
@@ -1616,7 +1629,8 @@
    "quote": "A U.S.-registered business for at least one year; At least 4 full-time employees at the training site",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-aifs-new": {
    "id": "scan-aifs-new",
@@ -1625,8 +1639,9 @@
    "url": "https://blog.aifsprofessionalpathways.com/j1-research-scholar-short-term-scholar-specialist/",
    "quote": "institutions and corporations across sectors may also be eligible to host these J-1 categories, so long as they are actively conducting research activities.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/american-institute-for-foreign-study-intern-program/14-blog-research-scholar-specialist.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-aifs-residential": {
    "id": "scan-aifs-residential",
@@ -1635,8 +1650,9 @@
    "url": "https://www.aifsprofessionalpathways.com/eligibility/",
    "quote": "Take place in home/ residential offices, retail locations, motels, or fast-food/casual dining sites",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/american-institute-for-foreign-study-intern-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/american-institute-for-foreign-study-intern-program/04-eligibility.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-accredited": {
    "id": "scan-cenet-accredited",
@@ -1645,8 +1661,9 @@
    "url": "https://www.cenet.org/programs/researcher-specialist-short-term-scholar-professor-exchange-usa",
    "quote": "Be an accredited post-secondary institution",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/13-researcher-specialist-short-term-scholar-professor.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-aisafety": {
    "id": "scan-cenet-aisafety",
@@ -1655,8 +1672,9 @@
    "url": "https://www.cenet.org/impact/how-international-researchers-are-shaping-the-future-of-ai-innovation",
    "quote": "Esben K.C. is working in AI safety, including research into model behavior and benchmarks for how AI models may influence users.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/28-how-international-researchers-are-shaping-the-futu.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-contact": {
    "id": "scan-cenet-contact",
@@ -1666,7 +1684,8 @@
    "quote": "inquiry form at https://www.cenet.org/j1-visa-sponsor",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-cenet-degree": {
    "id": "scan-cenet-degree",
@@ -1675,8 +1694,9 @@
    "url": "https://www.cenet.org/impact/faqs-bridgeusa-research-scholar-short-term-scholar-professor-specialist-programs",
    "quote": "A degree is not required, though it is recommended.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/14-faqs-bridgeusa-research-scholar-short-term-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-private": {
    "id": "scan-cenet-private",
@@ -1685,8 +1705,9 @@
    "url": "https://www.cenet.org/impact/faqs-bridgeusa-research-scholar-short-term-scholar-professor-specialist-programs",
    "quote": "Research Scholars, Short-Term Scholars, Professors, and Specialists may work across numerous industries in the private sector as well",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/14-faqs-bridgeusa-research-scholar-short-term-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-staff": {
    "id": "scan-cenet-staff",
@@ -1695,8 +1716,9 @@
    "url": "https://www.cenet.org/impact/faqs-bridgeusa-research-scholar-short-term-scholar-professor-specialist-programs",
    "quote": "must be able to support J-1 candidates for the entire duration of the program, have sufficient resources and staff to support the program's goals, and must not require excessive remote work or travel.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/14-faqs-bridgeusa-research-scholar-short-term-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cenet-types": {
    "id": "scan-cenet-types",
@@ -1705,8 +1727,9 @@
    "url": "https://www.cenet.org/j1-visa-sponsor",
    "quote": "Universities + Research Institutions ... Startups + Growing Companies ... Accelerators + Innovation Hubs ... Established Organizations",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-exchange-network-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-exchange-network-inc/07-j1-visa-sponsor.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-ciee-contact": {
    "id": "scan-ciee-contact",
@@ -1716,7 +1739,8 @@
    "quote": "https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists/contact-us",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-ciee-ein": {
    "id": "scan-ciee-ein",
@@ -1725,8 +1749,9 @@
    "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements",
    "quote": "Hold an Employer Identification Number or Federal Tax Identification Number",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/council-on-international-educational-exchange-inc/05-host-organization-requirements.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-ciee-homeoffice": {
    "id": "scan-ciee-homeoffice",
@@ -1735,8 +1760,9 @@
    "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements",
    "quote": "home offices generally are prohibited from hosting",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/council-on-international-educational-exchange-inc/05-host-organization-requirements.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-ciee-largest": {
    "id": "scan-ciee-largest",
@@ -1746,7 +1772,8 @@
    "quote": "CIEE is the largest J-1 sponsor (30,000+ participants a year",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-ciee-paid": {
    "id": "scan-ciee-paid",
@@ -1755,8 +1782,9 @@
    "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees",
    "quote": "programs are paid",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/council-on-international-educational-exchange-inc/01-host-interns-and-trainees.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-ciee-staff": {
    "id": "scan-ciee-staff",
@@ -1766,7 +1794,8 @@
    "quote": "none stated; site visit exemption requires more than 25 full-time staff and more than $3M revenue",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-ciee-supervision": {
    "id": "scan-ciee-supervision",
@@ -1775,8 +1804,9 @@
    "url": "https://www.ciee.org/partner/employers/host-interns-and-trainees/resources/host-organization-requirements",
    "quote": "Offer ongoing supervision and evaluation",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/council-on-international-educational-exchange-inc/05-host-organization-requirements.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-ciee-types": {
    "id": "scan-ciee-types",
@@ -1785,8 +1815,9 @@
    "url": "https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists/resources/frequently-asked-questions",
    "quote": "Many different types of companies and institutions can be host organizations.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/council-on-international-educational-exchange-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/council-on-international-educational-exchange-inc/17-frequently-asked-questions.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cv-contact": {
    "id": "scan-cv-contact",
@@ -1796,7 +1827,8 @@
    "quote": "host portal https://hostcompanies.culturalvistas.org/",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-cv-count": {
    "id": "scan-cv-count",
@@ -1806,7 +1838,8 @@
    "quote": "GTDP cannot count contractors, part-time employees, remote employees, or employees that are frequently off-site",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-cv-five": {
    "id": "scan-cv-five",
@@ -1815,8 +1848,9 @@
    "url": "https://culturalvistas.org/our-programs/j1services",
    "quote": "we recommend a minimum of five full-time employees",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-vistas-inc/07-j1-visa-requirements-for-employers.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cv-homeoffice": {
    "id": "scan-cv-homeoffice",
@@ -1826,7 +1860,8 @@
    "quote": "Intern/Trainee excludes camps, economy hotels, fast food, bakeries, retail, home offices",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-cv-host": {
    "id": "scan-cv-host",
@@ -1835,8 +1870,9 @@
    "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-research-scholar",
    "quote": "U.S.-based companies, research, and academic institutions can host a research scholar if they have a physical U.S. location and the resources to do so.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-vistas-inc/01-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cv-it": {
    "id": "scan-cv-it",
@@ -1845,8 +1881,9 @@
    "url": "https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee",
    "quote": "Have been incorporated and in operation for at least one year and have at least five full-time staff at the training location",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-vistas-inc/03-j1-visa-sponsorship-intern-trainee.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-cv-staff": {
    "id": "scan-cv-staff",
@@ -1856,7 +1893,8 @@
    "quote": "Scholars/Specialists: none stated.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-cv-supervisor": {
    "id": "scan-cv-supervisor",
@@ -1865,8 +1903,9 @@
    "url": "https://www.researcherusa.com/wp-content/uploads/2024/08/HostCompanyEligibilityRequirements.pdf",
    "quote": "identify supervisor of participant that is located at the participant's site of activity",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/cultural-vistas-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/cultural-vistas-inc/18-researcherusa-host-eligibility.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-gravity-contact": {
    "id": "scan-gravity-contact",
@@ -1876,7 +1915,8 @@
    "quote": "host registration http://www.gravityintprog.com/register?host",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-gravity-designated": {
    "id": "scan-gravity-designated",
@@ -1885,8 +1925,9 @@
    "url": "http://www.gravityintprog.com/",
    "quote": "in Specialist, Training and Intern categories",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/gravity-international-programs-inc/01-home.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-gravity-fees": {
    "id": "scan-gravity-fees",
@@ -1896,7 +1937,8 @@
    "quote": "Specialist up to 12 months $3,600; up to 6 months $2,600",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-gravity-host": {
    "id": "scan-gravity-host",
@@ -1906,7 +1948,8 @@
    "quote": "Legally registered U.S. business, operational for at least 6 months; Professional office setting (no home-based businesses)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/gravity-international-programs-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-greenheart-residence": {
    "id": "scan-greenheart-residence",
@@ -1916,7 +1959,8 @@
    "quote": "suitable location (no personal residences, warehouses, clinical settings, remote access)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/greenheart-exchange.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-contact": {
    "id": "scan-iaa-contact",
@@ -1925,8 +1969,9 @@
    "url": "https://artsandartists.org/cultural-exchange-programs/",
    "quote": "info@artsandartists.org",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-arts-and-artists-inc/09-2024-impact-report.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iaa-dedicated": {
    "id": "scan-iaa-dedicated",
@@ -1935,8 +1980,9 @@
    "url": "https://artsandartists.org/about/",
    "quote": "making it the only sponsor dedicated to American arts institutions, cultural organizations, and design firms",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-arts-and-artists-inc/07-about.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iaa-degree": {
    "id": "scan-iaa-degree",
@@ -1946,7 +1992,8 @@
    "quote": "Scholars = at least a degree from outside the U.S.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-fees": {
    "id": "scan-iaa-fees",
@@ -1956,7 +2003,8 @@
    "quote": "4 to 6 months $1250",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-host": {
    "id": "scan-iaa-host",
@@ -1965,8 +2013,9 @@
    "url": "https://artsandartists.org/cultural-exchange-programs/about-the-j-1-visa/become-a-host-organization/",
    "quote": "Be a well-established business or organization that has an Employer Identification Number (EIN) and have been operating in the United States for at least two years.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-arts-and-artists-inc/03-cep-j1-become-a-host-organization.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iaa-insurance": {
    "id": "scan-iaa-insurance",
@@ -1976,7 +2025,8 @@
    "quote": "Seven Corners from $71/month",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-residency": {
    "id": "scan-iaa-residency",
@@ -1986,7 +2036,8 @@
    "quote": "Artpace San Antonio (artist residency)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-staff": {
    "id": "scan-iaa-staff",
@@ -1996,7 +2047,8 @@
    "quote": "none stated (hosts with fewer than 25 employees must submit a full-time staff list)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iaa-supervision": {
    "id": "scan-iaa-supervision",
@@ -2005,8 +2057,9 @@
    "url": "https://artsandartists.org/cultural-exchange-programs/about-the-j-1-visa/become-a-host-organization/",
    "quote": "Provide qualified on-site supervision for the exchange visitor at all times during the program hours.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-arts-and-artists-inc/03-cep-j1-become-a-host-organization.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iaa-unpaid": {
    "id": "scan-iaa-unpaid",
@@ -2015,8 +2068,9 @@
    "url": "https://artsandartists.org/cultural-exchange-programs/about-the-j-1-visa/application-process/",
    "quote": "if your program is unpaid or has a stipend that is less than the cost of living requires, the required amount will be $3000 USD per month.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-arts-and-artists-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-arts-and-artists-inc/04-cep-j1-application-process.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iie-contact": {
    "id": "scan-iie-contact",
@@ -2025,8 +2079,9 @@
    "url": "https://www.iie.org/wp-content/uploads/2024/12/IIE-Scholar-Program-Fact-Sheet-Fees-Jan-25.pdf",
    "quote": "A representative of the U.S. host organization should contact IIE at jvisasponsorship@iie.org or 212-984-5313 to begin our online application process.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/institute-of-international-education-inc/04-IIE-Scholar-Program-Fact-Sheet-Fees-Jan-25.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iie-degree": {
    "id": "scan-iie-degree",
@@ -2035,8 +2090,9 @@
    "url": "https://www.iie.org/wp-content/uploads/2024/12/IIE-Scholar-Program-Fact-Sheet-Fees-Jan-25.pdf",
    "quote": "The minimum academic qualification for applicants to these programs is a bachelors' level degree and appropriate experience in the field of research",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/institute-of-international-education-inc/04-IIE-Scholar-Program-Fact-Sheet-Fees-Jan-25.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iie-fees": {
    "id": "scan-iie-fees",
@@ -2046,7 +2102,8 @@
    "quote": "Scholar (paid by host): up to 6 months $1,500; 6-12 months $1,650",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iie-hosts": {
    "id": "scan-iie-hosts",
@@ -2055,8 +2112,9 @@
    "url": "https://www.iie.org/services/us-exchange-visitor-sponsorship/academic-program/",
    "quote": "IIE works with corporations, established businesses, law firms, research institutes, museums, libraries, post-secondary accredited educational institutions and similar types of host organizations",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/institute-of-international-education-inc/02-academic-program.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-iie-insurance": {
    "id": "scan-iie-insurance",
@@ -2066,7 +2124,8 @@
    "quote": "Individual J-compliant insurance $75-$200/month",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-iie-staff": {
    "id": "scan-iie-staff",
@@ -2076,7 +2135,8 @@
    "quote": "Scholars: none stated",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/institute-of-international-education-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-interexchange-homebased": {
    "id": "scan-interexchange-homebased",
@@ -2086,7 +2146,8 @@
    "quote": "office-type setting, no home-based businesses",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/interexchange-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-intrax-assess": {
    "id": "scan-intrax-assess",
@@ -2095,8 +2156,9 @@
    "url": "https://www.globalinternships.com/programs/research-scholar",
    "quote": "Intrax will assess the host organization's suitability for hosting a research scholar including availability of human resources, physical resources, host organization history",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/13-programs-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-contact": {
    "id": "scan-intrax-contact",
@@ -2105,8 +2167,9 @@
    "url": "https://www.globalinternships.com/partners/request-info",
    "quote": "https://www.globalinternships.com/partners/request-info",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/16-partners-request-info.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-degree": {
    "id": "scan-intrax-degree",
@@ -2115,8 +2178,9 @@
    "url": "https://www.globalinternships.com/programs/research-scholar",
    "quote": "minimally the equivalent of a four-year bachelor's/undergraduate degree plus at least three years of professional experience in the proposed research field",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/13-programs-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-funding": {
    "id": "scan-intrax-funding",
@@ -2125,8 +2189,9 @@
    "url": "https://www.globalinternships.com/post/j1-research-scholar",
    "quote": "Applicants must demonstrate that they can financially support themselves for the duration of their J-1 research scholar program.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/23-post-research-scholar-program.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-it": {
    "id": "scan-intrax-it",
@@ -2135,8 +2200,9 @@
    "url": "https://www.globalinternships.com/partners/attorneys",
    "quote": "At least 5 full-time employees located at the Site of Activity (SOA); but, will consider exceptions based on host company evaluation",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/10-partners-attorneys.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-residence": {
    "id": "scan-intrax-residence",
@@ -2146,7 +2212,8 @@
    "quote": "suitable office (not a supervisor's residence)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-intrax-rs2023": {
    "id": "scan-intrax-rs2023",
@@ -2155,8 +2222,9 @@
    "url": "https://www.globalinternships.com/programs/research-scholar",
    "quote": "Intrax has been a U.S. Department of State-designated J-1 Research Scholar sponsor since 2023",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/13-programs-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-intrax-staff": {
    "id": "scan-intrax-staff",
@@ -2166,7 +2234,8 @@
    "quote": "Research Scholar host page lists no employee minimum.",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-intrax-types": {
    "id": "scan-intrax-types",
@@ -2175,8 +2244,9 @@
    "url": "https://www.globalinternships.com/how-it-works/pricing",
    "quote": "We sponsor programs at private companies, universities, nonprofits, government organizations, and medical and research institutions.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/intrax-internship-program.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/intrax-internship-program/04-how-it-works-pricing.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-irex-contact": {
    "id": "scan-irex-contact",
@@ -2186,7 +2256,8 @@
    "quote": "online J-1 Sponsorship Request form at https://www.irex.org/us-j-1-visa-sponsorship",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-irex-funding": {
    "id": "scan-irex-funding",
@@ -2195,8 +2266,9 @@
    "url": "https://www.irex.org/sites/default/files/pdf/irex-j1-exchange-visitor-application.pdf",
    "quote": "Personal Funding U.S.$ per (month/year)",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-research-and-exchanges-board-irex/07-irex-j1-exchange-visitor-application.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-irex-hosts": {
    "id": "scan-irex-hosts",
@@ -2206,7 +2278,8 @@
    "quote": "Even if you are not a sponsor, you can apply to IREX to be a partner host organization. Your organization must demonstrate it has the necessary infrastructure to host and support visiting scholars",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-irex-news": {
    "id": "scan-irex-news",
@@ -2216,7 +2289,8 @@
    "quote": "March 2025: IREX laid off staff in DC after USAID cuts",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-irex-staff": {
    "id": "scan-irex-staff",
@@ -2226,7 +2300,8 @@
    "quote": "companies with fewer than 25 full-time employees or under $3M revenue \"may require a site visit\"",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-irex-supervise": {
    "id": "scan-irex-supervise",
@@ -2235,8 +2310,9 @@
    "url": "https://www.irex.org/program/application-process-visiting-scholar-visa-sponsorship",
    "quote": "IREX's partner organizations are responsible to physically host and supervise the research",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-research-and-exchanges-board-irex/02-application-process-visiting-scholar-vis.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-irex-types": {
    "id": "scan-irex-types",
@@ -2245,8 +2321,9 @@
    "url": "https://www.irex.org/project/us-research-scholar-visa-sponsorship",
    "quote": "IREX partners with established research institutes, companies, nonprofits, colleges, and other institutions that seek to host visiting scholars.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/international-research-and-exchanges-board-irex.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/international-research-and-exchanges-board-irex/01-us-research-scholar-visa-sponsorship.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-pa-contact": {
    "id": "scan-pa-contact",
@@ -2256,7 +2333,8 @@
    "quote": "Become a J-1 Host form on https://www.panatlanticexchanges.org/host-companies.html",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/pan-atlantic-consultants-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-pa-scholars": {
    "id": "scan-pa-scholars",
@@ -2265,8 +2343,9 @@
    "url": "https://www.panatlanticexchanges.org/research--short-term-scholar.html",
    "quote": "These programs are typically pursued by independent applicants working directly with a U.S. host institution.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/pan-atlantic-consultants-inc.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/pan-atlantic-consultants-inc/01-research--short-term-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-pa-staff": {
    "id": "scan-pa-staff",
@@ -2276,7 +2355,8 @@
    "quote": "none stated; site visit if not >25 full-time staff",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/pan-atlantic-consultants-inc.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-sg-contact": {
    "id": "scan-sg-contact",
@@ -2285,8 +2365,9 @@
    "url": "https://www.stage-global.com/partner/employers/applications/",
    "quote": "https://www.stage-global.com/partner/employers/applications/",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/stage-global/08-employers.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-sg-designation": {
    "id": "scan-sg-designation",
@@ -2296,7 +2377,8 @@
    "quote": "designation not independently confirmed",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-sg-fees": {
    "id": "scan-sg-fees",
@@ -2306,7 +2388,8 @@
    "quote": "Research Scholar USD 2,950 first year + USD 950 per additional year",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-sg-fees-sts": {
    "id": "scan-sg-fees-sts",
@@ -2316,7 +2399,8 @@
    "quote": "Short-term Scholar USD 2,500 + SEVIS 220",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-sg-homeoffice": {
    "id": "scan-sg-homeoffice",
@@ -2325,8 +2409,9 @@
    "url": "https://www.stage-global.com/partner/employers/",
    "quote": "Home office not allowed.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/stage-global/08-employers.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-sg-insurance": {
    "id": "scan-sg-insurance",
@@ -2336,7 +2421,8 @@
    "quote": "Stage-Global offers plans at USD 89 or 115/month",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-sg-staff": {
    "id": "scan-sg-staff",
@@ -2345,8 +2431,9 @@
    "url": "https://www.stage-global.com/partner/employers/",
    "quote": "Organization needs at least one full-time employee on location.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/stage-global/08-employers.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-sg-types": {
    "id": "scan-sg-types",
@@ -2355,8 +2442,9 @@
    "url": "https://www.stage-global.com/program/j-1-research-scholar-visa/",
    "quote": "Research Scholar programs can take place at private companies, universities, research institutions, nonprofit organizations, and other eligible host organizations.",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/stage-global.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/stage-global/02-research-scholar-fulltext.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-shrm-contact": {
    "id": "scan-shrm-contact",
@@ -2366,7 +2454,8 @@
    "quote": "consultation request on https://www.shrm.org/business-solutions/j-1-visa-sponsorship",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-shrm-degree": {
    "id": "scan-shrm-degree",
@@ -2375,8 +2464,9 @@
    "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship/j1-research-scholar",
    "quote": "previous publications and/or several years in the specific field along with at least a Bachelor's degree",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/society-for-human-resource-management/07-j1-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-shrm-new": {
    "id": "scan-shrm-new",
@@ -2386,7 +2476,8 @@
    "quote": "Research Scholar/Short-Term Scholar/Specialist added April 2025",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-shrm-orgs": {
    "id": "scan-shrm-orgs",
@@ -2396,7 +2487,8 @@
    "quote": "Recruitment Partners, Law Firms, Corporations, Non-profit Organizations, Universities",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-shrm-rd": {
    "id": "scan-shrm-rd",
@@ -2405,8 +2497,9 @@
    "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship/j1-research-scholar",
    "quote": "Must be engaged in research and development initiatives",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/society-for-human-resource-management/07-j1-research-scholar.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "scan-shrm-staff": {
    "id": "scan-shrm-staff",
@@ -2416,7 +2509,8 @@
    "quote": "none stated; hosts under 25 employees and/or under $3M revenue need a site visit ($200)",
    "checked": "2026-12-05",
    "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "origin": "routes",
+   "localFileIs": "summary"
   },
   "scan-shrm-supervision": {
    "id": "scan-shrm-supervision",
@@ -2425,8 +2519,9 @@
    "url": "https://www.shrm.org/business-solutions/j-1-visa-sponsorship/j1-specialist",
    "quote": "Must provide cultural exchange opportunities, supervision and program evaluations",
    "checked": "2026-12-05",
-   "localFile": "visa-options/sponsors/scans/society-for-human-resource-management.md",
-   "origin": "routes"
+   "localFile": "visa-options/sponsors/raw/society-for-human-resource-management/06-j1-specialist.md",
+   "origin": "routes",
+   "localFileIs": "page"
   },
   "sevis-fee": {
    "id": "sevis-fee",

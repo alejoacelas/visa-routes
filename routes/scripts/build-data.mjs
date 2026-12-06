@@ -141,6 +141,7 @@ const own = {
   'scan-cv-count': scan(F.cv, 'Cultural Vistas: Intern/Trainee host requirements (who counts as staff)', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee', 'GTDP cannot count contractors, part-time employees, remote employees, or employees that are frequently off-site'),
   'scan-cv-it': scan(F.cv, 'Cultural Vistas: J-1 Intern/Trainee host requirements', 'https://culturalvistas.org/our-programs/j1services/j1-visa-sponsorship-intern-trainee', 'Have been incorporated and in operation for at least one year and have at least five full-time staff at the training location'),
   // added for the per-statement footnotes
+  'aic-fee-export': { kind: 'sponsor', title: 'American Immigration Council: J-1 fees (export control screening)', url: 'https://www.americanimmigrationcouncil.org/cultural-exchange/fees/', quote: 'Export Control Screening Fee*** | Research Scholar, Professor, Short-Term Scholars | $150', file: 'sources/sponsors/aic-fees.md' },
   'scan-cenet-aisafety': scan(F.cenet, 'Cenet: how international researchers are shaping AI innovation (placements)', 'https://www.cenet.org/impact/how-international-researchers-are-shaping-the-future-of-ai-innovation', 'Esben K.C. is working in AI safety, including research into model behavior and benchmarks for how AI models may influence users.'),
   'scan-cenet-accredited': scan(F.cenet, 'Cenet: researcher and specialist programme page (host requirements)', 'https://www.cenet.org/programs/researcher-specialist-short-term-scholar-professor-exchange-usa', 'Be an accredited post-secondary institution'),
   'scan-ciee-largest': scan(F.ciee, 'CIEE: size (our scan summary)', 'https://www.ciee.org/in-the-usa/research-training/researchers-scholars-professors-specialists', 'CIEE is the largest J-1 sponsor (30,000+ participants a year'),
@@ -857,7 +858,7 @@ const routes = [
     base(0.8, 'Sponsors research scholars and specialists at research institutes, STEM companies and nonprofits{aic-host-scholar}, publishes fees{aic-fees} and has an application form{scan-aic-contact}. Hosts must document the research programme and its funding{scan-aic-docs}.', 'aic-host-scholar', 'scan-aic-docs'),
     { channel: 'form', contacts: [contact('form', 'https://www.americanimmigrationcouncil.org/application/'), contact('form', 'https://www.americanimmigrationcouncil.org/cultural-exchange/contact/')], sources: src('scan-aic-contact') },
     {
-      perVisaCost: { usd: 3505, parts: 'Six months: programme fee $1,550{aic-fees}, review fee $550{aic-fees}, export screening $150{?}, visa and SEVIS fees $405{V39,sevis-fee}, insurance $100 a month{aic-ins}, integrity fee $250{vif-statute}.', basis: 'sponsor', sources: src('aic-fees', 'aic-ins', 'sevis-fee', 'vif-statute') },
+      perVisaCost: { usd: 3505, parts: 'Six months: programme fee $1,550{aic-fees}, review fee $550{aic-fees}, export screening $150{aic-fee-export}, visa and SEVIS fees $405{V39,sevis-fee}, insurance $100 a month{aic-ins}, integrity fee $250{vif-statute}.', basis: 'sponsor', sources: src('aic-fees', 'aic-ins', 'sevis-fee', 'vif-statute') },
       participants: [
         degreeAll('aic.degree', 'scan-aic-degree', 'Research scholars need a bachelor\'s degree or higher{scan-aic-degree}.', [RS]),
         term('aic.specialist', { lose: [] }, 'sponsor', ['scan-aic-specialist'], 'Specialists can have any education level{scan-aic-specialist}.', { overrides: 'degree', appliesTo: [SP], allow: true, quote: quoteOf('scan-aic-specialist') }),
@@ -1195,11 +1196,36 @@ const savedCopy = (s) => {
   const hit = saved.find(({ text }) => pieces.every((q) => locate(text, q)));
   return hit ? hit.file : null;
 };
+// A quote taken from a sponsor scan is shown on the saved page it came from: the first file under
+// sponsors/raw/<slug>/ that contains it, preferring the one saved from the source's URL. A quote
+// found on no saved page is in our own scan profile, and the source says so (localFileIs).
+const RAW = 'visa-options/sponsors/raw/';
+const rawPages = new Map();
+const pagesOf = (slug) => {
+  if (!rawPages.has(slug)) {
+    const dir = path.join(PROJECT, RAW, slug);
+    rawPages.set(slug, !fs.existsSync(dir) ? [] : fs.readdirSync(dir).filter((n) => n.endsWith('.md')).sort().map((name) => {
+      const text = read(`${RAW}${slug}/${name}`);
+      const m = text.slice(0, 600).match(/^(?:- )?(?:URL|Source):\s*(https?:\S+)/m);
+      return { file: `${RAW}${slug}/${name}`, text, url: m ? sameUrl(m[1]) : '' };
+    }));
+  }
+  return rawPages.get(slug);
+};
+const pageWith = (slug, s) => {
+  const pieces = s.quote.split(/\s*(?:\.\.\.|\u2026)\s*/).filter(Boolean);
+  const hits = pagesOf(slug).filter(({ text }) => pieces.every((q) => locate(text, q)));
+  return hits.find((p) => p.url === sameUrl(s.url)) || hits[0] || null;
+};
 for (const id of [...usedSources].sort()) {
   if (own[id]) {
     const { file, ...rest } = own[id];
     if (!squash(read(file)).includes(squash(rest.quote))) fail(`Quote of ${id} not found in ${file}`);
     sources[id] = { id, ...rest, checked: CHECKED, localFile: file, origin: 'routes' };
+    if (file.startsWith(SCAN)) {
+      const page = pageWith(file.slice(SCAN.length, -3), rest);
+      Object.assign(sources[id], page ? { localFile: page.file, localFileIs: 'page' } : { localFileIs: 'summary' });
+    }
   } else {
     const s = { ...upstream[id], ...(CORRECTED[id] || {}) };
     sources[id] = {
