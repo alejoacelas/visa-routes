@@ -66,8 +66,8 @@ const state = {
   current: null,    // the question in the card; null when none is left
   view: 'questions',
   hi: -1,           // highlighted option, previewed on the board
+  hiKeys: false,    // the highlight was set with the arrow keys, so digits type an exact number into that row
   preview: null,    // answers to preview, or null
-  step: 'choose',   // 'exact' while the exact-number field has the keys
   def: false,       // definition open
   part: 0,          // active row of a multi question
   open: new Set(),  // opened route ids
@@ -316,9 +316,9 @@ function renderKeys() {
   if (state.view === 'questions') {
     const m = mode();
     items = [
-      m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
+      m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'),
+      m === 'options' && k(['↑', '↓'], P[state.current].type === 'threshold' ? 'preview, then type an exact number if you have one' : 'preview on the board'),
       m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'multi' && k('1–4', 'set level'),
-      m === 'exact' && k('0–9', 'type a number'),
       k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
@@ -506,8 +506,7 @@ function mode() {
   const p = P[state.current];
   if (state.view !== 'questions') return state.view;
   if (!p) return 'done';
-  if (p.type === 'multi') return p.type;
-  return state.step === 'exact' ? 'exact' : 'options';
+  return p.type === 'multi' ? 'multi' : 'options';
 }
 const optionsOf = (p) => p.bands || p.values;
 const SAME = 5e-4; // totals closer than a twentieth of a point count as equal
@@ -550,16 +549,39 @@ function setPreview(answers) {
   state.preview = answers;
   paintBoard();
 }
-function setHi(i) {
+// Highlights an option and previews it on the board. On a range question the highlighted row
+// shows a field for an exact number, which is optional.
+function setHi(i, byKeys = false) {
+  state.hiKeys = byKeys && i >= 0;
   if (state.hi === i) return;
   state.hi = i;
   const p = P[state.current];
   const opts = shownOpts(p);
-  document.querySelectorAll('.opts .opt').forEach((el, j) => el.classList.toggle('hi', j === i));
-  setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : optVal(p, opts[i]) });
+  document.querySelectorAll('.opts .opt').forEach((el, j) => {
+    el.classList.toggle('hi', j === i);
+    const x = el.querySelector('.xn');
+    if (x && j !== i) { x.value = x.dataset.stored || ''; x.classList.remove('bad'); if (document.activeElement === x) x.blur(); }
+  });
+  exactHint(p);
+  renderKeys();
+  // A row that already holds an exact number previews that number, not its whole range.
+  const held = i >= 0 && i < opts.length && p.type === 'threshold' ? parseExact(p, exactField().value) : undefined;
+  setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : typeof held === 'number' && !Number.isNaN(held) ? held : optVal(p, opts[i]) });
+}
+// The line under a range question's answers: what an exact number would do in the highlighted range.
+function exactHint(p, typed) {
+  const el = $('.card .xhint');
+  if (!el) return;
+  const x = shownOf(p).list[state.hi];
+  if (!x) return el.replaceChildren(touch ? 'A range is enough. An exact number is optional.' : 'A range is enough. To give an exact number, highlight a range and type it.');
+  if (typeof typed === 'number' && bandOf(p, typed).id !== x.o.id) return el.replaceChildren(`${UNIT[p.unit](typed)} falls in “${bandOf(p, typed).label}” and will be counted there.`);
+  const settles = exactMatters(p, x.o.id);
+  el.replaceChildren(...(settles.length
+    ? ['Optional: an exact number here would settle ', h('b', null, plural(settles.length, 'route')), `: ${settles.slice(0, 3).map((id) => DEF[id].short).join(', ')}${settles.length > 3 ? ` and ${settles.length - 3} more` : ''}.`]
+    : ['Optional: no route depends on the exact number in this range.']));
 }
 
-function commit(pid, value, { askExact = true } = {}) {
+function commit(pid, value) {
   const p = P[pid];
   const before = snapshot();
   state.answers[pid] = value;
@@ -569,20 +591,25 @@ function commit(pid, value, { askExact = true } = {}) {
   state.last = { label: p.type === 'multi' ? `${p.short} answered` : `${p.short}: ${answerText(p)}`, before };
   state.preview = null;
   state.hi = -1;
-  // After a range is chosen, stay on the question when an exact number would change a route.
-  if (askExact && p.type === 'threshold' && typeof value === 'string' && value !== 'unknown' && exactMatters(p, value).length > 0) state.step = 'exact';
-  else advance();
+  advance();
   render();
 }
 function advance() {
   state.current = openQs.length ? openQs[0].premise : null;
   resetCard();
 }
-function resetCard() { state.marks = null; state.step = 'choose'; state.hi = -1; state.def = false; state.part = 0; state.preview = null; }
-function ask(pid, partId) {
+function resetCard() { state.marks = null; state.hi = -1; state.hiKeys = false; state.def = false; state.part = 0; state.preview = null; }
+// `exact` opens a range question on its stated range, ready for an exact number to be typed.
+function ask(pid, partId, exact) {
   state.current = pid;
   resetCard();
   if (partId) state.part = Math.max(0, P[pid].parts.findIndex((x) => x.id === partId));
+  const a = state.answers[pid];
+  if (exact && P[pid].type === 'threshold' && a !== undefined && a !== 'unknown' && !Array.isArray(a)) {
+    state.hi = shownOpts(P[pid]).findIndex((o) => o.id === idOf(P[pid], a));
+    state.hiKeys = state.hi >= 0;
+    keepHi = state.view !== 'questions'; // the view change below would clear the highlight
+  }
   if (state.view !== 'questions') go('questions'); else render();
   window.scrollTo({ top: 0 });
 }
@@ -604,7 +631,13 @@ function parseExact(p, s) {
   const top = p.bands[p.bands.length - 1];
   return Number.isFinite(n) && n >= p.bands[0].lo && n < top.hi && (!p.exact.integer || Number.isInteger(n)) ? n : NaN;
 }
-const field = () => $('.card input.n');
+// The exact-number field in use: the focused one, or the highlighted row's.
+function exactField() {
+  const f = document.activeElement;
+  if (f && f.classList && f.classList.contains('xn')) return f;
+  const row = document.querySelectorAll('.opts .opt')[state.hi];
+  return row ? row.querySelector('.xn') : null;
+}
 
 function confirmCard() {
   const p = P[state.current];
@@ -612,22 +645,19 @@ function confirmCard() {
   if (m === 'done') return go('routes');
   if (m === 'options') {
     const opts = shownOpts(p);
-    if (state.marks && state.marks.length) return commit(p.id, marksValue(p), { askExact: false });
-    if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : optVal(p, opts[state.hi]));
-    if (state.answers[p.id] !== undefined) { advance(); render(); }
-    return;
-  }
-  if (m === 'exact') {
-    const el = field();
-    const n = parseExact(p, el.value);
-    if (Number.isNaN(n)) return el.classList.add('bad');
     const a = state.answers[p.id];
-    if (n === undefined) {
-      if (typeof a === 'number') return commit(p.id, bandOf(p, a).id, { askExact: false });
-      advance(); return render();
+    const el = p.type === 'threshold' ? exactField() : null;
+    if (el && el.value.trim() !== '') {
+      const n = parseExact(p, el.value);
+      if (Number.isNaN(n)) return el.classList.add('bad');
+      return commit(p.id, n);
     }
-    state.step = 'choose';
-    return commit(p.id, n);
+    // An emptied field on the row that held an exact number goes back to the range.
+    if (el && el.dataset.stored && typeof a === 'number') return commit(p.id, bandOf(p, a).id);
+    if (state.marks && state.marks.length) return commit(p.id, marksValue(p));
+    if (state.hi >= 0) return commit(p.id, state.hi === opts.length ? 'unknown' : optVal(p, opts[state.hi]));
+    if (a !== undefined) { advance(); render(); }
+    return;
   }
   // multi
   const value = multiValue(p);
@@ -637,7 +667,6 @@ function dontKnow() {
   const p = P[state.current];
   const m = mode();
   if (m === 'done') return;
-  if (m === 'exact') { field().value = ''; return confirmCard(); }
   if (m === 'multi') return setPart(p, state.part, null);
   commit(p.id, 'unknown');
 }
@@ -699,15 +728,34 @@ function optionsControl(p, a) {
   const marks = marksOf(p);
   const stored = Array.isArray(a) ? null : idOf(p, a);
   const differ = shown.spread > SAME;
-  const list = h('div', { class: 'opts', onpointerleave: () => setHi(-1) }, shown.list.map(({ o, by, rel }, i) => {
+  const range = p.type === 'threshold';
+  // A range row carries a field for an exact number. It shows on the highlighted row and on a row that
+  // already holds a number; picking the range without it answers at once.
+  const exact = (o, i) => {
+    const held = typeof a === 'number' && stored === o.id ? String(a) : '';
+    return h('input', { class: `xn${held ? ' has' : ''}`, inputmode: 'decimal', autocomplete: 'off', placeholder: 'exact number', 'aria-label': `${p.exact.prompt}, optional`, value: held, 'data-stored': held,
+      onclick: (e) => e.stopPropagation(),
+      onfocus: () => { if (state.hi !== i) setHi(i, true); else { state.hiKeys = true; renderKeys(); } },
+      oninput: (e) => {
+        const el = e.target;
+        el.classList.remove('bad');
+        el.classList.toggle('has', el.value.trim() !== '');
+        const n = parseExact(p, el.value);
+        const ok = typeof n === 'number' && !Number.isNaN(n);
+        exactHint(p, ok ? n : undefined);
+        setPreview({ ...state.answers, [p.id]: ok ? n : o.id });
+      } });
+  };
+  const list = h('div', { class: `opts${range ? ' range' : ''}`, onpointerleave: () => { if (!document.activeElement || !document.activeElement.classList.contains('xn')) setHi(-1); } }, shown.list.map(({ o, by, rel }, i) => {
     const eff = { by, ...compare(R, by) };
     const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
     const top = rel > -SAME;
-    return h('button', {
+    return h('div', {
       class: `opt${stored === o.id || (Array.isArray(a) && !marks.length && a.map((x) => idOf(p, x)).includes(o.id)) ? ' on' : ''}${marks.includes(o.id) ? ' mk' : ''}${state.hi === i ? ' hi' : ''}`,
-      onclick: () => (marks.length ? toggleMark(p, o.id) : commit(p.id, optVal(p, o))), onpointermove: (e) => pointerMoved(e) && setHi(i),
+      onclick: () => (marks.length ? toggleMark(p, o.id) : commit(p.id, optVal(p, o))),
+      onpointermove: (e) => pointerMoved(e) && !(document.activeElement && document.activeElement.classList.contains('xn')) && setHi(i),
     }, h('span', { class: 'tk', role: 'checkbox', 'aria-checked': String(marks.includes(o.id)), title: 'Mark as possible (shift + number)', onclick: (e) => { e.stopPropagation(); toggleMark(p, o.id); } }),
-    kbd(i + 1), h('span', null, o.label), strip(eff.by, R, shown.shade),
+    kbd(i + 1), h('span', { class: 'lb' }, h('button', { class: 'pick' }, o.label), range ? exact(o, i) : null), strip(eff.by, R, shown.shade),
     h('span', { class: `rel${differ && top ? ' best' : ''}`, title: differ ? (top ? 'The answer that leaves the routes worth most, summed over all routes' : `${pts(rel)} points against the best answer, summed over all routes`) : 'Every answer leaves the routes worth the same' },
       differ ? (top ? 'best' : pts(rel)) : ''),
     h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
@@ -718,28 +766,15 @@ function optionsControl(p, a) {
     kbd('space'), h('span', null, 'Skip for now')));
 
   const out = [h('div', { class: 'cols' }, h('span', { title: 'One cell per route if that answer is given, best route first. The shading is stretched across these answers so their differences show; the board on the right shows the true values.' }, 'routes if so · shading stretched'), h('span', { class: 'rel-h' }, 'vs best')), list];
+  if (range) { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
       h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
       h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')),
       h('button', { class: 'clr', onclick: () => { state.marks = []; state.preview = null; render(); } }, 'Clear')));
   } else if (!Array.isArray(a)) out.push(h('p', { class: 'mhint' }, 'Not sure? Tick every answer that could be true.'));
-  if (p.type === 'threshold' && typeof stored === 'string' && stored !== 'unknown') {
-    const settles = exactMatters(p, stored);
-    if (settles.length || typeof a === 'number') {
-      const input = h('input', { class: `n`, inputmode: 'decimal', autocomplete: 'off', id: 'exact', value: typeof a === 'number' ? String(a) : '',
-        onfocus: () => { if (state.step !== 'exact') { state.step = 'exact'; setHiQuiet(); renderKeys(); } },
-        oninput: (e) => { e.target.classList.remove('bad'); const n = parseExact(p, e.target.value); setPreview(typeof n === 'number' && !Number.isNaN(n) ? { ...state.answers, [p.id]: n } : null); } });
-      out.push(h('div', { class: 'exact' },
-        h('div', { class: 'field' }, h('label', { for: 'exact' }, p.exact.prompt), input, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎'))),
-        h('p', { class: 'settle' }, settles.length
-          ? ['An exact number would settle ', h('b', null, plural(settles.length, 'route')), `: ${settles.slice(0, 4).map((id) => DEF[id].short).join(', ')}${settles.length > 4 ? ` and ${settles.length - 4} more` : ''}. Leave it empty to keep the range.`]
-          : 'No route depends on the exact number within this range.')));
-    }
-  }
   return out;
 }
-function setHiQuiet() { state.hi = -1; document.querySelectorAll('.opts .opt.hi').forEach((el) => el.classList.remove('hi')); }
 
 function multiValue(p) {
   const value = {};
@@ -863,7 +898,7 @@ function planDetail(r) {
     risks.length || r.needsExact.length ? h('div', null, h('div', { class: 'k' }, 'Could still remove it'),
       h('div', { class: 'chips' },
         risks.map((x) => h('button', { class: 'chip cut', title: 'Answer this question', onclick: () => ask(x.premise) }, P[x.premise].short, h('span', { class: 'x' }, pct0(x.blockRisk)))),
-        r.needsExact.map((id) => h('button', { class: 'chip cut', onclick: () => ask(id) }, `${P[id].short}: an exact number would settle it`)))) : null,
+        r.needsExact.map((id) => h('button', { class: 'chip cut', onclick: () => ask(id, null, true) }, `${P[id].short}: an exact number would settle it`)))) : null,
     routeDetail(r));
 }
 
@@ -972,9 +1007,7 @@ function renderView() {
     askEl.replaceChild(renderLists(), askEl.children[1]);
     paintBoard(true);
     if (!touch) {
-      const m = mode();
-      if (m === 'exact') { const el = field(); if (el) { el.focus(); el.select(); } }
-      if (m === 'multi') focusPart(state.part);
+      if (mode() === 'multi') focusPart(state.part);
     }
   } else {
     view.replaceChildren(state.view === 'routes' ? renderPlan() : renderBlockers());
@@ -995,7 +1028,9 @@ function go(view) {
 addEventListener('hashchange', () => {
   const v = location.hash.slice(1);
   state.view = VIEWS.includes(v) ? v : 'questions';
-  state.preview = null; state.hi = -1; keyNav = false;
+  state.preview = null; keyNav = false;
+  if (!keepHi) state.hi = -1;
+  keepHi = false;
   render();
   window.scrollTo({ top: 0 });
 });
@@ -1011,8 +1046,13 @@ const pointerMoved = (e) => `${e.clientX},${e.clientY}` !== lastXY;
 addEventListener('click', (e) => { if (e.detail > 0 && document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); });
 
 let keyNav = false;
+let keepHi = false;
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!drawer.hidden) { closeSource(); e.preventDefault(); } return; }
+  if (e.key === 'Escape') {
+    if (!drawer.hidden) { closeSource(); e.preventDefault(); }
+    else if (e.target.classList && e.target.classList.contains('xn')) { e.target.value = e.target.dataset.stored || ''; e.target.blur(); setHi(-1); }
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { if (state.view === 'questions') { e.preventDefault(); go('routes'); } return; }
   if (e.metaKey || e.ctrlKey || e.altKey || !drawer.hidden) return;
   const t = e.target;
@@ -1021,6 +1061,12 @@ addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (onControl && (k === 'Enter' || k === ' ')) return; // the focused control handles it
   const done = () => e.preventDefault();
+  // In a number field only Enter and the arrows act; an empty field gives the keys back on Backspace.
+  if (typing) {
+    if (k === 'Backspace' && t.value === '') { done(); t.blur(); return; }
+    if (k === ' ') return done();
+    if (!['Enter', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+  }
 
   if (k === 'q') { done(); return go('questions'); }
   if (k === 'r') { done(); return go('routes'); }
@@ -1055,16 +1101,12 @@ addEventListener('keydown', (e) => {
     const opts = shownOpts(p);
     if (e.shiftKey && /^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= opts.length) { done(); return toggleMark(p, opts[Number(e.code.slice(5)) - 1].id); }
     if (k === 'x' && state.hi >= 0 && state.hi < opts.length) { done(); return toggleMark(p, opts[state.hi].id); }
+    // On a range row highlighted with the arrows, digits type the exact number into that row.
+    if (!typing && /^[0-9.]$/.test(k) && p.type === 'threshold' && state.hiKeys && state.hi >= 0 && state.hi < opts.length) { const el = exactField(); if (el) { el.focus(); el.select(); } return; }
     if (/^[1-9]$/.test(k) && marksOf(p).length && Number(k) <= opts.length) { done(); return toggleMark(p, opts[Number(k) - 1].id); }
     if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, optVal(p, opts[Number(k) - 1])); }
-    if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1)); }
-    if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1)); }
-    return;
-  }
-  if (m === 'exact') {
-    const el = field();
-    if (k === 'ArrowUp' || (k === 'Backspace' && el.value === '')) { done(); state.step = 'choose'; state.preview = null; el.blur(); renderKeys(); return setHi(shownOpts(p).findIndex((o) => o.id === (typeof state.answers[p.id] === 'number' ? bandOf(p, state.answers[p.id]).id : state.answers[p.id]))); }
-    if (!typing && /^[0-9.]$/.test(k)) el.focus();
+    if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1), true); }
+    if (k === 'ArrowUp') { done(); return setHi(state.hi < 0 ? opts.length : Math.max(0, state.hi - 1), true); }
     return;
   }
   if (m === 'multi') {

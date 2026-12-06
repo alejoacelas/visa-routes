@@ -27,7 +27,7 @@ One question at a time on the left, the whole route space on the right, and two 
 | Stretched shading in the answer strips | Within one question the strips share a scale that runs from the lowest to the highest expected value among the routes that differ between its answers, so a worse answer is visibly paler. The header strip and the board keep true values, and each cell's tooltip gives the true number. |
 | Highlighting an option (arrow keys or pointer) | Previews that answer on the board. Enter commits it. This is the main teaching interaction: move, watch the board, confirm. |
 | "Don't know" row | Always last, always Space. |
-| Exact-number step | After a range is chosen, appears only when an exact figure would change a route, and names those routes. Enter with the field empty keeps the range. |
+| Exact number, in the row | A range question is answered by picking a range, which commits and moves on like any other answer. The highlighted row shows a small field for an exact number, and a row that already holds a number keeps it visible. Typing a number and pressing Enter answers with the number instead. The line under the answers says the number is optional and names the routes it would settle in that range. It is never a separate step. On a touch screen every row shows its field. |
 | Percentage field and slider | For shares of participants. Empty means unknown, and the grey placeholder is the base rate. The nationality question is eight such rows; the country list of the active row shows beneath them. |
 | Up next | Open questions, ordered by the engine's score. The bar is the score against the top score with nothing answered, so bars shrink as answers arrive and show when further questions stop mattering. Six are listed; the rest unfold. |
 | Answered | Each answer in one line, with the number of routes it removes. An answer left unknown keeps its bar, so the user sees which unknown is worth finding out. Click to change. |
@@ -74,8 +74,9 @@ The right hand moves, the left hand decides.
 
 | Key | Questions | Routes | Blockers |
 |---|---|---|---|
-| `1`-`9` | Give that answer; type a number in a number field | | |
-| `Up` `Down` | Preview an option; move between nationality rows; five points up or down on a share | Select a route | Select a row |
+| `1`-`9` | Give that answer, in the order shown | | |
+| `Up` `Down` | Preview an option; move between nationality rows | Select a route | Select a row |
+| `0`-`9` after `Up` `Down` on a range | Type an exact number into the highlighted row; `Esc` or `Backspace` on the empty field gives the keys back | | |
 | `Enter` | Confirm and go to the next question | | Change that answer |
 | `Space` | Don't know | | |
 | `Left` `Right` | Previous or next question | | |
