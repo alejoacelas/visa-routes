@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadModel, evaluate, rankQuestions, rankBlockers, analyse, mixShares } from './engine.js';
+import { loadModel, evaluate, rankQuestions, rankBlockers, rankAnswers, analyse, mixShares } from './engine.js';
 import { example } from './example.js';
 import { locate } from './app/locate.js';
 
@@ -357,6 +357,39 @@ check('a host with no employees: scholar routes are lowered, not removed, except
   assert.notEqual(route(zero, 'stageGlobal').category, 'jResearchScholar'); // one employee required for research scholars
   // One to four employees is no handicap for scholar routes without a stated preference.
   near(route(evaluate(model, { hostStaff: '1to4' }), 'ciee').probability, route(five, 'ciee').probability);
+});
+
+// The blockers view: each stated answer against the other answers to its question.
+check('each stated answer is compared with the best other answer, as one net number', () => {
+  const answers = { ...example, workForHost: 'none' };
+  const now = evaluate(model, answers).total;
+  const ranked = rankAnswers(model, answers);
+  assert.deepEqual(ranked.map((a) => a.premise).sort(), Object.keys(answers).sort()); // one entry per question, nationality included as one
+  for (const a of ranked) {
+    // The lead is exactly what switching to the best other answer would change, with the sign turned.
+    near(evaluate(model, { ...answers, [a.premise]: a.other.answer }).total - now, -a.lead);
+    near(a.options[0].rel, 0);
+    for (let i = 1; i < a.options.length; i++) assert.ok(a.options[i].total <= a.options[i - 1].total + 1e-12, 'best first');
+    assert.ok(a.options.filter((o) => o.stated).length <= 1);
+    // The per-route changes of an option add up to its net change.
+    for (const o of a.options) near(o.routes.reduce((t, r) => t + r.change, 0), o.total - now);
+  }
+  for (let i = 1; i < ranked.length; i++) assert.ok(ranked[i].lead >= ranked[i - 1].lead, 'most costly first');
+  const by = Object.fromEntries(ranked.map((a) => [a.premise, a]));
+  // No staff works against the example: five or more would be better.
+  assert.ok(by.hostStaff.lead < -0.3);
+  assert.equal(by.hostStaff.other.id, '5plus');
+  assert.ok(by.hostStaff.options.find((o) => o.id === 'zero').stated);
+  // No work for the host works for it: every other answer is worse, and the lead is the gap to the next best.
+  assert.ok(by.workForHost.lead > 0.3);
+  assert.equal(by.workForHost.options[0].id, 'none');
+  near(by.workForHost.lead, -by.workForHost.options[1].rel);
+  // An exact number and a mix of groups are not one of the options, so none is marked as stated.
+  assert.ok(!by.stayMonths.options.some((o) => o.stated));
+  assert.ok(!by.nationality.options.some((o) => o.stated));
+  assert.equal(by.nationality.options.length, 8);
+  // Skipped questions are left out.
+  assert.equal(rankAnswers(model, { hostPay: 'unknown' }).length, 0);
 });
 
 // Footnotes: every number in the prose must sit inside its text and open a real source, and a

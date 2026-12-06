@@ -64,6 +64,14 @@ Sources used to follow each text as a row of chips, so a reader could not tell w
 - **One more statement sourced**: the American Immigration Council's $150 export screening fee, which is on its fee page. 19 statements are left with no source.
 - One test checks that every quote said to be on a saved page is found there.
 
+## Blockers view rethought, 6 Dec 2026
+
+The view led with "other answers could regain +71.4 points", which sums each route's best case over different answers, so no single answer delivers it, and it listed points gained and points lost separately. The user could not tell which answers helped and which hurt.
+
+- **Engine: `rankAnswers`.** For each answered question it totals expected value over all routes under every possible answer, with the other answers unchanged, and gives one net number, `lead`: the stated answer's total minus the best other answer's. `analyse` returns it as `answers`. `rankBlockers` is unchanged; the interface now takes only `blocks` from it.
+- **Interface.** Answers are in two groups, "Working against you" and "Working for you", each answer with one sentence ("Costs 59.8 points compared with 5 or more, the best answer"), the list of every possible answer with its points against the best (the same number the Questions view shows), and the per-route net changes folded away. The nationality question is one row, compared with "everyone from this group". Each row says whether it is about the host, the participants or the programme.
+- One test checks that the lead equals the change from switching to the best other answer, that options are best first, and that per-route changes add up to the net.
+
 ## Data (`scripts/build-data.mjs`)
 
 - **Short names.** Every premise, nationality group and route has a `short` name, and long answer labels have one too. The interface names premises and routes in chips, board rows and the blockers table, where the full question does not fit. The build fails if a premise or nationality group has none.

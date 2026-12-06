@@ -52,15 +52,20 @@ A list on the left and one route in full on the right. The list is the order of 
 
 On a narrow screen the selected route opens under its row.
 
-## Blockers view: what each answer costs
+## Blockers view: your answers, against the alternatives
+
+Every number here is a net comparison between the answer given and another answer to the same question, with the other answers unchanged. It is the same "vs best" number the Questions view shows beside each option.
 
 | Element | Purpose |
 |---|---|
-| One row per stated answer, ordered by what other answers could regain | Shows which constraints are expensive. Answers that cost nothing are listed in one line at the end. |
+| Two groups: "Working against you" and "Working for you" | The first thing to see is which answers hurt and which help. An answer works against the user when another answer to the same question would leave more expected value across the routes; it works for the user when no other answer would. Each group has its own colour and a coloured edge on its rows. Against is ordered by cost, largest first; for by lead, largest first. |
+| One sentence per answer | "Costs 59.8 points compared with 5 or more, the best answer." or "Worth 55.8 points more than Skilled work, the next-best answer." One net number, no separate gains and losses. |
+| Every possible answer | The answers to that question, best first, each with a bar for the expected value it leaves across all routes and its points against the best. The answer given is highlighted. An exact number, several options, or the nationality mix is not one of the options, so it gets its own line among them. For nationalities the options are "everyone from this group". |
+| Routes that change with (the other answer) | Folded. The net change per route: routes that come back or are removed first, then the five largest changes, the rest behind a button. |
 | Removes | The routes that answer blocks outright. A route also blocked by another answer says which. |
-| Other answers could regain | The engine's regain as a bar and in points. |
-| If (another answer) | For each other answer: the points gained and the points lost, the routes that come back or rise, and the routes it would remove or lower. Paying a salary reopens work visas and removes visitor routes; both sides show. The best alternative is open and the rest unfold. |
-| Change this answer | Opens that question. |
+| "About the host organisation", "About the participants", "About the programme" | Says what kind of fact the answer is, so that a fact about the participants does not read as a choice. |
+| Open this question | Opens that question. |
+| Answers where the best alternative does equally well | Listed in one line at the end. |
 
 ## Route detail (shared by the board and the plan)
 
@@ -82,7 +87,7 @@ The right hand moves, the left hand decides.
 | `Up` `Down` | Preview an option; move between nationality rows | Select a route | Select a row |
 | `X`, `A` on the nationality question | Tick the highlighted group; step its "how many" | | |
 | `0`-`9` after `Up` `Down` on a range | Type an exact number into the highlighted row; `Esc` or `Backspace` on the empty field gives the keys back | | |
-| `Enter` | Confirm and go to the next question | | Change that answer |
+| `Enter` | Confirm and go to the next question | | Open that question |
 | `Space` | Skip for now | | |
 | `Left` `Right` | Previous or next question | | |
 | `D` | Definition | | |

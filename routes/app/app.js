@@ -370,7 +370,7 @@ function renderKeys() {
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
   } else if (state.view === 'routes') items = [k(['↑', '↓'], 'select a route'), k('Q', 'questions'), k('B', 'blockers')];
-  else items = [k(['↑', '↓'], 'select'), k('⏎', 'change that answer'), k('Q', 'questions'), k('R', 'routes')];
+  else items = [k(['↑', '↓'], 'select'), k('⏎', 'open that question'), k('Q', 'questions'), k('R', 'routes')];
   $('#keys').replaceChildren(...items.filter(Boolean));
 }
 
@@ -1015,18 +1015,19 @@ function renderPlan() {
 
 // ---------- blockers view ----------
 
-// The engine's alternatives for one stated answer, with short labels: the routes each would
-// raise or bring back, and the routes it would lower or remove. Changes under a twentieth of
-// a point are left out.
-function alternatives(b) {
-  const v = variable(b.variable);
-  return b.alternatives.map((alt) => {
-    const routes = alt.routes.filter((r) => Math.abs(r.change) > 5e-4).map((r) => ({ id: r.id, d: r.change, flip: r.unblocked || r.blocked }));
-    const gains = routes.filter((r) => r.d > 0).sort((x, y) => y.flip - x.flip || y.d - x.d);
-    const losses = routes.filter((r) => r.d < 0).sort((x, y) => y.flip - x.flip || x.d - y.d);
-    return { label: v.part ? alt.label : answerText(v.p, alt.answer), gain: alt.gain, loss: alt.loss, gains, losses };
-  }).filter((x) => x.gain > 5e-4);
+// Each stated answer against the other possible answers to its question, everything else as
+// stated (the engine's rankAnswers). An answer works against the user when another answer would
+// leave more expected value open, and for the user when no other answer would.
+const optLabel = (p, o) => (p.type === 'mix' ? `everyone from ${answerText(p, o.answer)}` : answerText(p, o.answer));
+function answerRows() {
+  const rows = A.answers.filter((a) => a.other);
+  return {
+    against: rows.filter((a) => a.lead < -SAME),
+    forYou: rows.filter((a) => a.lead > SAME).reverse(),
+    same: rows.filter((a) => Math.abs(a.lead) <= SAME),
+  };
 }
+function blockerRows() { const r = answerRows(); return [...r.against, ...r.forYou]; }
 // Routes that flip (come back, or are removed) are always listed; of the rest, the five largest, with the others behind a button.
 function changeChips(xs, kind) {
   const chip = (x) => h('span', { class: `chip${x.flip ? (kind === 'gain' ? ' gain' : ' cut') : ''}`, title: DEF[x.id].label }, x.flip ? (kind === 'gain' ? 'back: ' : 'removes: ') : '', DEF[x.id].short, h('span', { class: 'x' }, pts(x.d)));
@@ -1039,42 +1040,64 @@ function changeChips(xs, kind) {
   }
   return out;
 }
-
-function blockerRows() { return A.blockers.filter((b) => b.regain > 5e-4 || b.blocks.length); }
+function answerRow(a, kind, selected) {
+  const p = P[a.premise];
+  const v = variable(a.premise);
+  const jump = () => jumpTo(a.premise);
+  // The answer as stated is listed among the options; when it is not one of them (several
+  // options, an exact number, a mix of groups) it gets a line of its own.
+  const best = a.options[0].total;
+  const list = a.options.map((o) => ({ label: answerText(p, o.answer), total: o.total, rel: o.rel, you: o.stated }));
+  if (!list.some((x) => x.you)) {
+    list.push({ label: p.type === 'mix' ? 'The mix you gave' : v.text, total: a.total, rel: a.total - best, you: true });
+    list.sort((x, y) => y.total - x.total);
+  }
+  const top = Math.max(best, a.total, 1e-9);
+  const cuts = ORDER.filter((def) => R.get(def.id).blocked && R.get(def.id).blockedBy.some((x) => x.premise.split('.')[0] === a.premise));
+  const routes = a.other.routes.filter((r) => Math.abs(r.change) > SAME).map((r) => ({ id: r.id, d: r.change, flip: r.unblocked || r.blocked }));
+  const gains = routes.filter((r) => r.d > 0).sort((x, y) => y.flip - x.flip || y.d - x.d);
+  const losses = routes.filter((r) => r.d < 0).sort((x, y) => y.flip - x.flip || x.d - y.d);
+  const n = `${Math.abs(a.lead * 100).toFixed(1)} points`;
+  return h('article', { class: `br-row panel ${kind}${selected ? ' sel' : ''}` },
+    h('div', { class: 'said' },
+      h('span', { class: 'p' }, p.short), h('span', { class: 'a' }, v.text),
+      h('span', { class: 'about' }, `About ${GROUP[p.group][0].toLowerCase()}${GROUP[p.group].slice(1)}`),
+      h('button', { class: 'chg', onclick: jump }, 'Open this question', selected ? kbd('⏎') : null),
+      cuts.length ? h('div', null, h('div', { class: 'k' }, `Removes ${plural(cuts.length, 'route')}`),
+        h('div', { class: 'chips' }, cuts.map((def) => {
+          const also = [...new Set(R.get(def.id).blockedBy.map((x) => x.premise.split('.')[0]))].filter((x) => x !== a.premise);
+          return h('span', { class: 'chip cut', title: also.length ? `Also removed by ${also.map((x) => P[x].short).join(', ')}` : 'Removed by this answer alone' },
+            def.short, also.length ? h('span', { class: 'x' }, `also ${also.map((x) => P[x].short).join(', ')}`) : null);
+        }))) : null),
+    h('div', null,
+      h('p', { class: 'verdict' }, kind === 'against'
+        ? ['Costs ', h('b', { class: 'n' }, n), ' compared with ', h('b', null, optLabel(p, a.other)), ', the best answer.']
+        : ['Worth ', h('b', { class: 'n' }, n), ' more than ', h('b', null, optLabel(p, a.other)), ', the next-best answer.']),
+      h('div', { class: 'cmp' },
+        h('div', { class: 'cmp-h' }, h('span', null, p.type === 'mix' ? 'If everyone came from one group: expected value left across all routes' : 'Every possible answer: expected value left across all routes'), h('span', null, tip('Points lost against the best answer: the sum over all routes of expected value, in percentage points, with your other answers unchanged.', 'vs best'))),
+        list.map((x) => h('div', { class: `cmp-row${x.you ? ' you' : ''}` },
+          h('span', { class: 'lb' }, x.label, x.you ? h('span', { class: 'yours' }, 'your answer') : null),
+          h('span', { class: 'cbar' }, h('i', { style: `width:${Math.max(0, (x.total / top) * 100).toFixed(1)}%` })),
+          h('span', { class: 'rel' }, x.rel > -SAME ? '+0' : pts(x.rel))))),
+      gains.length || losses.length ? h('details', { class: 'chg-routes' },
+        h('summary', null, `Routes that change with ${optLabel(p, a.other)}`),
+        h('div', { class: 'chips' }, changeChips(gains, 'gain'), changeChips(losses, 'loss'))) : null));
+}
 function renderBlockers() {
-  const rowsB = blockerRows();
-  const free = A.blockers.filter((b) => !(b.regain > 5e-4 || b.blocks.length));
-  const max = Math.max(...rowsB.map((b) => b.regain), 0.01);
-  state.selB = Math.max(0, Math.min(state.selB, rowsB.length - 1));
-  if (!state.order.length) return h('div', { class: 'cost' }, h('div', { class: 'lede' }, h('h2', null, 'Nothing stated yet')), h('p', { class: 'empty' }, 'Each answer you give appears here with the routes it removes and what a different answer would regain.'));
+  const { against, forYou, same } = answerRows();
+  const rows = [...against, ...forYou];
+  state.selB = Math.max(0, Math.min(state.selB, rows.length - 1));
+  if (!A.answers.length) return h('div', { class: 'cost' }, h('div', { class: 'lede' }, h('h2', null, 'Nothing stated yet')), h('p', { class: 'empty' }, 'Each answer you give appears here, with what it costs or gains you against the other possible answers.'));
+  const section = (title, sub, list, kind, offset) => (list.length ? [
+    h('h3', { class: `sec ${kind}` }, title, h('span', { class: 'sub' }, sub)),
+    list.map((a, i) => answerRow(a, kind, state.selB === offset + i)),
+  ] : null);
   return h('div', { class: 'cost' },
-    h('div', { class: 'lede' }, h('h2', null, 'What each answer costs'),
-      h('span', { class: 'sub' }, 'Ordered by what a different answer would regain. One point is one percentage point of one route’s expected value.')),
-    rowsB.length ? null : h('p', { class: 'empty' }, 'None of the answers so far removes a route or lowers one.'),
-    rowsB.map((b, i) => {
-      const v = variable(b.variable);
-      const jump = () => jumpTo(b.variable);
-      const alts = alternatives(b);
-      const regained = new Set(b.routes.filter((r) => r.unblocked).map((r) => r.id));
-      return h('article', { class: `br-row panel${state.selB === i ? ' sel' : ''}` },
-        h('div', { class: 'said' },
-          h('span', { class: 'p' }, v.short), h('span', { class: 'a' }, v.text),
-          h('button', { class: 'chg', onclick: jump }, 'Change this answer', state.selB === i ? kbd('⏎') : null),
-          b.blocks.length ? h('div', null, h('div', { class: 'k' }, `Removes ${plural(b.blocks.length, 'route')}`),
-            h('div', { class: 'chips' }, b.blocks.map((id) => {
-              const also = [...new Set(R.get(id).blockedBy.map((x) => x.premise))].filter((x) => x !== b.variable);
-              return h('span', { class: 'chip cut', title: regained.has(id) ? 'Comes back if this answer changes' : `Also removed by ${also.map((x) => variable(x).short).join(', ')}` },
-                DEF[id].short, !regained.has(id) && also.length ? h('span', { class: 'x' }, `also ${also.map((x) => variable(x).short).join(', ')}`) : null);
-            }))) : null),
-        h('div', null,
-          h('div', { class: 'k' }, 'Other answers could regain'),
-          h('div', { class: 'regain' }, h('div', { class: 'rb' }, h('i', { style: `width:${(b.regain / max) * 100}%` })), h('span', { class: 'pts' }, `${pts(b.regain)} points`)),
-          h('div', { class: 'alt' }, alts.map((x, j) => h('details', { open: j === 0 },
-            h('summary', { class: 'if' }, 'If ', h('b', null, x.label), `: ${pts(x.gain)}`, x.loss < -5e-4 ? [' gained, ', h('span', { class: 'lost' }, `${pts(x.loss)} lost`)] : null),
-            h('div', { class: 'chips' }, changeChips(x.gains, 'gain'), changeChips(x.losses, 'loss'))))),
-          !b.routes.length ? h('p', { class: 'mute', style: 'margin:6px 0 0;font-size:13.5px' }, 'Nothing by itself: every route it removes is also removed by another answer.') : null));
-    }),
-    free.length ? h('p', { class: 'nocost' }, `${plural(free.length, 'answer')} that cost nothing: `, free.map((b) => h('button', { class: 'chip', style: 'margin-right:4px', onclick: () => jumpTo(b.variable) }, said(b.variable)))) : null);
+    h('div', { class: 'lede' }, h('h2', null, 'Your answers, against the alternatives'),
+      h('span', { class: 'sub' }, 'Each answer is compared with the other possible answers to the same question, with your other answers unchanged. One point is one percentage point of one route’s expected value.')),
+    section('Working against you', 'Another answer would leave more open. Largest cost first.', against, 'against', 0),
+    section('Working for you', 'No other answer would do better. Largest lead first.', forYou, 'for', against.length),
+    same.length ? h('p', { class: 'nocost' }, `${plural(same.length, 'answer')} where the best alternative does equally well: `, same.map((a) => h('button', { class: 'chip', style: 'margin-right:4px', onclick: () => jumpTo(a.premise) }, said(a.premise)))) : null);
 }
 
 // ---------- render ----------
@@ -1188,7 +1211,7 @@ addEventListener('keydown', (e) => {
       } else state.selB = Math.max(0, Math.min(blockerRows().length - 1, state.selB + step));
       return renderView();
     }
-    if (!isRoutes && k === 'Enter') { const b = blockerRows()[state.selB]; if (b) { done(); jumpTo(b.variable); } }
+    if (!isRoutes && k === 'Enter') { const b = blockerRows()[state.selB]; if (b) { done(); jumpTo(b.premise); } }
     return;
   }
 

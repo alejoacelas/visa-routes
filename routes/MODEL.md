@@ -69,7 +69,14 @@ Terms: `only` (a nationality or ability share), `lose` (1 minus weight x share, 
 
 P(answer) is the base rate. A share is tried at 0, its mean and 1, with weights (1-m)/2, 1/2 and m/2, which keep the mean. The nationality question's score is the sum of its seven shares.
 
-**Blocker score**, for each answered premise:
+**Answer comparison**, for each answered question (`rankAnswers`, shown in the Blockers view):
+
+    total(answer) = sum over routes of EV with that answer, the other answers as stated
+    lead = total(as stated) - total(best other answer)
+
+A negative lead is what the stated answer costs against the best answer; a positive lead is how far it is ahead of the next-best. It is one net number: routes an alternative opens and routes it closes are added together. The options are the question's answers; for nationalities they are "everyone from this group". An exact number, several options or a nationality mix is compared as stated.
+
+**Blocker score**, for each answered premise (`rankBlockers`; the interface uses only `blocks` from it since 6 Dec 2026, because regain overstates what any one answer can do):
 
     regain = sum over routes of max(0, best EV under any other answer - EV now)
 

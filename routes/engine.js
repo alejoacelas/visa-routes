@@ -472,6 +472,47 @@ export function rankBlockers(model, answers) {
   return out.sort((a, b) => b.regain - a.regain || b.blocks.length - a.blocks.length);
 }
 
+// How each stated answer compares with the other possible answers to the same question, with
+// every other answer held as stated. One entry per answered question; the nationality question
+// is one entry, compared with "everyone from this group" for each group.
+//   total    sum of expected value over all routes, as answered
+//   options  every possible answer, best first: its total, `rel` (its total minus the best
+//            total, so the best is 0), whether it is the stated answer, and the routes it would
+//            change against the stated answer
+//   other    the best option that is not the stated answer
+//   lead     total minus other.total. Positive: the stated answer beats every alternative by
+//            this much. Negative: the best alternative would add this much.
+// Sorted from the most negative lead to the most positive.
+export function rankAnswers(model, answers) {
+  const stated = Object.entries(answers || {}).filter(([, a]) => a !== undefined && a !== null && a !== 'unknown');
+  const now = evaluate(model, answers);
+  const before = new Map(now.routes.map((r) => [r.id, r]));
+  const out = [];
+  for (const [id, current] of stated) {
+    const p = model.premises.find((x) => x.id === id);
+    const candidates = p.type === 'mix' ? p.groups.map((g) => ({ id: g.id, answer: { [g.id]: true }, label: g.label }))
+      : p.type === 'fraction' ? model.levels.map((l) => ({ id: l.id, answer: l.id, label: l.label }))
+      : (p.bands || p.values).map((x) => ({ id: x.id, answer: x.id, label: x.label }));
+    // The option the stated answer is, when it is exactly one of them.
+    const statedId = Array.isArray(current) ? null
+      : p.type === 'mix' ? (Object.keys(current).length === 1 && Object.values(current)[0] === true ? Object.keys(current)[0] : null)
+      : p.type === 'fraction' ? (typeof current === 'number' ? (model.levels.find((l) => Math.abs(l.share - current) < EPS) || {}).id || null : current)
+      : p.type === 'threshold' && typeof current === 'number' ? null
+      : current;
+    const options = candidates.map((c) => {
+      const then = evaluate(model, { ...answers, [id]: c.answer });
+      const routes = then.routes
+        .map((r) => ({ id: r.id, change: r.expectedValue - before.get(r.id).expectedValue, unblocked: before.get(r.id).blocked && !r.blocked, blocked: r.blocked && !before.get(r.id).blocked }))
+        .filter((r) => Math.abs(r.change) > EPS || r.unblocked || r.blocked);
+      return { id: c.id, answer: c.answer, label: c.label, total: then.total, stated: c.id === statedId, routes };
+    }).sort((a, b) => b.total - a.total);
+    for (const o of options) o.rel = o.total - options[0].total;
+    const other = options.find((o) => !o.stated) || null;
+    out.push({ premise: id, current, total: now.total, options, other, lead: other ? now.total - other.total : 0 });
+  }
+  return out.sort((a, b) => a.lead - b.lead);
+}
+
 export function analyse(model, answers) {
-  return { ...evaluate(model, answers), questions: rankQuestions(model, answers), blockers: rankBlockers(model, answers) };
+  return { ...evaluate(model, answers), questions: rankQuestions(model, answers), blockers: rankBlockers(model, answers), answers: rankAnswers(model, answers) };
 }
