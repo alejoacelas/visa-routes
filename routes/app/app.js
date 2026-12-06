@@ -317,7 +317,7 @@ function renderKeys() {
     const m = mode();
     items = [
       m === 'options' && k('1–9', 'answer'), m === 'options' && k('⇧1–9', 'tick several'),
-      m === 'options' && k(['↑', '↓'], P[state.current].type === 'threshold' ? 'preview, then type an exact number if you have one' : 'preview on the board'),
+      m === 'options' && k(['↑', '↓'], shownOf(P[state.current]).exact ? 'preview, then type an exact number where a range offers it' : 'preview on the board'),
       m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'multi' && k('1–4', 'set level'),
       k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
@@ -538,7 +538,9 @@ function shownOf(p) {
     for (const x of list) { const r = x.by.get(def.id); if (!r.blocked) { lo = Math.min(lo, r.expectedValue); hi = Math.max(hi, r.expectedValue); } }
   }
   const shade = hi - lo > SAME ? (ev) => (0.1 + 0.9 * Math.min(1, Math.max(0, (ev - lo) / (hi - lo))) ** 1.5).toFixed(2) : alpha;
-  shownMemo = { key, list, opts: list.map((x) => x.o), shade, spread: -list[list.length - 1].rel };
+  // On a range question: the routes an exact number would settle within each range. Only those ranges offer the field.
+  for (const x of list) x.settles = p.type === 'threshold' ? exactMatters(p, x.o.id) : [];
+  shownMemo = { key, list, opts: list.map((x) => x.o), shade, spread: -list[list.length - 1].rel, exact: list.some((x) => x.settles.length > 0) };
   return shownMemo;
 }
 const shownOpts = (p) => shownOf(p).opts;
@@ -565,7 +567,8 @@ function setHi(i, byKeys = false) {
   exactHint(p);
   renderKeys();
   // A row that already holds an exact number previews that number, not its whole range.
-  const held = i >= 0 && i < opts.length && p.type === 'threshold' ? parseExact(p, exactField().value) : undefined;
+  const xf = i >= 0 && i < opts.length ? exactField() : null;
+  const held = xf ? parseExact(p, xf.value) : undefined;
   setPreview(i < 0 ? null : { ...state.answers, [p.id]: i === opts.length ? 'unknown' : typeof held === 'number' && !Number.isNaN(held) ? held : optVal(p, opts[i]) });
 }
 // The line under a range question's answers: what an exact number would do in the highlighted range.
@@ -573,12 +576,12 @@ function exactHint(p, typed) {
   const el = $('.card .xhint');
   if (!el) return;
   const x = shownOf(p).list[state.hi];
-  if (!x) return el.replaceChildren(touch ? 'A range is enough. An exact number is optional.' : 'A range is enough. To give an exact number, highlight a range and type it.');
+  el.removeAttribute('title');
+  if (!x || !exactField()) return el.replaceChildren(touch ? 'An exact number is optional.' : 'Optional: where an exact number would change a route, the highlighted range offers a field for it.');
   if (typeof typed === 'number' && bandOf(p, typed).id !== x.o.id) return el.replaceChildren(`${UNIT[p.unit](typed)} falls in “${bandOf(p, typed).label}” and will be counted there.`);
-  const settles = exactMatters(p, x.o.id);
-  el.replaceChildren(...(settles.length
-    ? ['Optional: an exact number here would settle ', h('b', null, plural(settles.length, 'route')), `: ${settles.slice(0, 3).map((id) => DEF[id].short).join(', ')}${settles.length > 3 ? ` and ${settles.length - 3} more` : ''}.`]
-    : ['Optional: no route depends on the exact number in this range.']));
+  if (!x.settles.length) return el.replaceChildren('Optional. No route depends on the exact number in this range.');
+  el.title = x.settles.map((id) => DEF[id].short).join(', ');
+  el.replaceChildren('Optional. An exact number here would settle ', h('b', null, plural(x.settles.length, 'route')), `: ${x.settles.slice(0, 2).map((id) => DEF[id].short).join(', ')}${x.settles.length > 2 ? ` and ${x.settles.length - 2} more` : ''}.`);
 }
 
 function commit(pid, value) {
@@ -729,10 +732,11 @@ function optionsControl(p, a) {
   const stored = Array.isArray(a) ? null : idOf(p, a);
   const differ = shown.spread > SAME;
   const range = p.type === 'threshold';
-  // A range row carries a field for an exact number. It shows on the highlighted row and on a row that
-  // already holds a number; picking the range without it answers at once.
-  const exact = (o, i) => {
+  // A range row carries a field for an exact number only where the number would change a route (or where
+  // one is already held). It shows on the highlighted row; picking the range without it answers at once.
+  const exact = (o, i, settles) => {
     const held = typeof a === 'number' && stored === o.id ? String(a) : '';
+    if (!settles.length && !held) return null;
     return h('input', { class: `xn${held ? ' has' : ''}`, inputmode: 'decimal', autocomplete: 'off', placeholder: 'exact number', 'aria-label': `${p.exact.prompt}, optional`, value: held, 'data-stored': held,
       onclick: (e) => e.stopPropagation(),
       onfocus: () => { if (state.hi !== i) setHi(i, true); else { state.hiKeys = true; renderKeys(); } },
@@ -746,27 +750,23 @@ function optionsControl(p, a) {
         setPreview({ ...state.answers, [p.id]: ok ? n : o.id });
       } });
   };
-  const list = h('div', { class: `opts${range ? ' range' : ''}`, onpointerleave: () => { if (!document.activeElement || !document.activeElement.classList.contains('xn')) setHi(-1); } }, shown.list.map(({ o, by, rel }, i) => {
-    const eff = { by, ...compare(R, by) };
-    const names = (ids) => ids.map((id) => DEF[id].short).join(', ');
+  const list = h('div', { class: `opts${range ? ' range' : ''}`, onpointerleave: () => { if (!document.activeElement || !document.activeElement.classList.contains('xn')) setHi(-1); } }, shown.list.map(({ o, by, rel, settles }, i) => {
     const top = rel > -SAME;
     return h('div', {
       class: `opt${stored === o.id || (Array.isArray(a) && !marks.length && a.map((x) => idOf(p, x)).includes(o.id)) ? ' on' : ''}${marks.includes(o.id) ? ' mk' : ''}${state.hi === i ? ' hi' : ''}`,
       onclick: () => (marks.length ? toggleMark(p, o.id) : commit(p.id, optVal(p, o))),
       onpointermove: (e) => pointerMoved(e) && !(document.activeElement && document.activeElement.classList.contains('xn')) && setHi(i),
     }, h('span', { class: 'tk', role: 'checkbox', 'aria-checked': String(marks.includes(o.id)), title: 'Mark as possible (shift + number)', onclick: (e) => { e.stopPropagation(); toggleMark(p, o.id); } }),
-    kbd(i + 1), h('span', { class: 'lb' }, h('button', { class: 'pick' }, o.label), range ? exact(o, i) : null), strip(eff.by, R, shown.shade),
-    h('span', { class: `rel${differ && top ? ' best' : ''}`, title: differ ? (top ? 'The answer that leaves the routes worth most, summed over all routes' : `${pts(rel)} points against the best answer, summed over all routes`) : 'Every answer leaves the routes worth the same' },
-      differ ? (top ? 'best' : pts(rel)) : ''),
-    h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
-      eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
+    kbd(i + 1), h('span', { class: 'lb' }, h('button', { class: 'pick' }, o.label), range ? exact(o, i, settles) : null), strip(by, R, shown.shade),
+    h('span', { class: 'rel', title: differ ? (top ? 'The answer that leaves the routes worth most, summed over all routes' : `${pts(rel)} points against the best answer, summed over all routes`) : 'Every answer leaves the routes worth the same' },
+      differ ? (top ? '+0' : pts(rel)) : ''),
     );
   }),
   h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
     kbd('space'), h('span', null, 'Skip for now')));
 
-  const out = [h('div', { class: 'cols' }, h('span', { title: 'One cell per route if that answer is given, best route first. The shading is stretched across these answers so their differences show; the board on the right shows the true values.' }, 'routes if so · shading stretched'), h('span', { class: 'rel-h' }, 'vs best')), list];
-  if (range) { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
+  const out = [h('div', { class: 'cols' }, h('span', { title: 'One cell per route if that answer is given, best route first. The shading is stretched across these answers so their differences show; the board on the right shows the true values.' }, 'routes if so'), h('span', { class: 'rel-h' }, 'vs best')), list];
+  if (shown.exact || typeof a === 'number') { out.push(h('p', { class: 'xhint' })); queueMicrotask(() => exactHint(p)); }
   if (marks.length) {
     out.push(h('div', { class: 'marks' },
       h('span', null, marks.length === 1 ? 'Only ' : 'One of ', h('b', null, marks.map((id) => { const o = opts.find((x) => x.id === id); return o.short || o.label; }).join(marks.length > 2 ? ', ' : ' or ')), marks.length < opts.length ? ', not the others' : ''),
@@ -1102,7 +1102,7 @@ addEventListener('keydown', (e) => {
     if (e.shiftKey && /^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= opts.length) { done(); return toggleMark(p, opts[Number(e.code.slice(5)) - 1].id); }
     if (k === 'x' && state.hi >= 0 && state.hi < opts.length) { done(); return toggleMark(p, opts[state.hi].id); }
     // On a range row highlighted with the arrows, digits type the exact number into that row.
-    if (!typing && /^[0-9.]$/.test(k) && p.type === 'threshold' && state.hiKeys && state.hi >= 0 && state.hi < opts.length) { const el = exactField(); if (el) { el.focus(); el.select(); } return; }
+    if (!typing && /^[0-9.]$/.test(k) && p.type === 'threshold' && state.hiKeys && state.hi >= 0 && state.hi < opts.length) { const el = exactField(); if (el) { el.focus(); el.select(); return; } }
     if (/^[1-9]$/.test(k) && marksOf(p).length && Number(k) <= opts.length) { done(); return toggleMark(p, opts[Number(k) - 1].id); }
     if (/^[1-9]$/.test(k) && Number(k) <= opts.length) { done(); return commit(p.id, optVal(p, opts[Number(k) - 1])); }
     if (k === 'ArrowDown') { done(); return setHi(Math.min(opts.length, state.hi + 1), true); }
