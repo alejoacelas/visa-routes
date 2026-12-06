@@ -10,8 +10,10 @@ Reads the public IRS files in raw/ (downloaded by hand, see FINDINGS.md):
   eo1.csv-eo4.csv          Exempt Organizations Business Master File extract (current exempt organizations)
   revocation.zip           Automatic-revocation list (organizations no longer exempt, so absent from the BMF)
   epostcard.zip            Form 990-N (e-Postcard) filings, one row per organization and tax year
-  NNeo(fin)extract990*.zip SOI annual extract of Form 990 data; noemplyeesw3cnt is Part V line 2a,
-                           the figure Part I line 5 repeats (total individuals employed in the calendar year)
+  NNeo(fin)extract990*.zip SOI annual extract of Form 990 data; noemplyeesw3cnt is Part V line 2a, the
+                           W-3 employee count that Part I line 5 repeats. A 0 there is recorded as "0w" when
+                           the same return reports salaries, wages or payroll taxes (Part IX lines 5-7, 10),
+                           because then 0 means "no W-3 of its own", not "no paid staff".
   NNeo(fin)extractez*.zip  SOI annual extract of Form 990-EZ data (no employee count on that form)
 Writes sites-irs.csv.gz. Raw files are treated as data only.
 """
@@ -38,6 +40,10 @@ FILING_REQ = {"01": "990 or 990-EZ", "02": "990-N (gross receipts normally under
 # Names this generic are too weak for a statewide match.
 GENERIC = {"foundation", "research", "institute", "center", "society", "association", "council",
            "laboratory", "lab", "museum", "studio", "group", "trust", "fund", "project", "program"}
+# Words an IRS name may add after a site's full name under the same-ZIP prefix rule. Others such as
+# "foundation" or "booster club" usually mean a different, related organisation.
+PREFIX_EXTRAS = {"center", "centre", "international", "institute", "usa", "us", "america", "of", "national",
+                 "corporation", "society", "council", "association"}
 FUZZY_CUTOFF = 93
 FUZZY_MARGIN = 3
 
@@ -90,18 +96,25 @@ def build_index(orgs):
     by_state_name = defaultdict(lambda: defaultdict(set))
     token_df = defaultdict(Counter)
     for ein, o in orgs.items():
-        for name in {norm_name(o["name"]), norm_name(o["alt_name"]) if o["alt_name"] else ""}:
+        primary = norm_name(o["name"])
+        alt = norm_name(o["alt_name"]) if o["alt_name"] else ""
+        for name in {primary, alt}:
             if not name:
                 continue
             by_name_zip[(name, o["zip"])].add(ein)
-            by_state_name[o["state"]][name].add(ein)
+            # Secondary names are often place names of chapters ("Santa Clara"): statewide only when 3+ words.
+            if name == primary or len(name.split()) >= 3:
+                by_state_name[o["state"]][name].add(ein)
+    by_zip = defaultdict(lambda: defaultdict(set))  # primary names only, for the prefix rule
+    for ein, o in orgs.items():
+        by_zip[o["zip"]][norm_name(o["name"])].add(ein)
     tokens = defaultdict(lambda: defaultdict(set))
     for state, names in by_state_name.items():
         for name in names:
             for t in set(name.split()):
                 token_df[state][t] += 1
                 tokens[state][t].add(name)
-    return by_name_zip, by_state_name, tokens, token_df
+    return by_name_zip, by_state_name, tokens, token_df, by_zip
 
 
 def pick(eins, site, orgs):
@@ -130,7 +143,7 @@ def candidates(name, state, tokens, token_df, limit=4000):
 
 
 def match(site, orgs, index):
-    by_name_zip, by_state_name, tokens, token_df = index
+    by_name_zip, by_state_name, tokens, token_df, by_zip = index
     name, state, zipc = site["normalized_name"], site["state"], site["zip"]
     if not name:
         return None, "", "", 0
@@ -141,6 +154,17 @@ def match(site, orgs, index):
     words = name.split()
     if len(words) < 2 or len(name) < 8 or set(words) <= GENERIC:
         return None, "", 0, 0
+    if zipc:
+        # Same ZIP and one full name is the start of the other ("Meridian International" / "... Center").
+        hits = set()
+        for other, eins in by_zip[zipc].items():
+            extra = set(other[len(name):].split()) if other.startswith(name + " ") else None
+            if (extra and extra <= PREFIX_EXTRAS) or (name.startswith(other + " ") and len(other.split()) >= 2
+                                                 and len(other) >= 10 and not set(other.split()) <= GENERIC):
+                hits |= eins
+        if hits:
+            ein = pick(hits, site, orgs)
+            return ein, "name_zip_prefix" if ein else "ambiguous_name_zip_prefix", 100, len(hits)
     if name in by_state_name[state]:
         eins = by_state_name[state][name]
         ein = pick(eins, site, orgs)
@@ -169,7 +193,7 @@ def soi_files(kind):
 
 
 def read_soi(path, wanted):
-    """Yield (ein, tax_year, employees-or-None) for EINs in `wanted`."""
+    """Yield (ein, tax_year, employees-or-None) for EINs in `wanted`. Employees is an int, or "0w"."""
     with ZipFile(path) as z, z.open(z.namelist()[0]) as raw:
         fh = io.TextIOWrapper(raw, encoding="latin-1", newline="")
         first = fh.readline()
@@ -178,6 +202,8 @@ def read_soi(path, wanted):
         ein_i = header.index("ein")
         tp_i = next(header.index(h) for h in ("tax_pd", "tax_prd", "taxpd", "taxprd", "a_tax_prd") if h in header)
         emp_i = header.index("noemplyeesw3cnt") if "noemplyeesw3cnt" in header else None
+        wage_i = [header.index(h) for h in ("compnsatncurrofcr", "compnsatnandothr", "othrsalwages", "payrolltx")
+                  if h in header]
         rows = csv.reader(fh) if comma else (line.split() for line in fh)
         for f in rows:
             if len(f) <= max(ein_i, tp_i) or f[ein_i].zfill(9) not in wanted:
@@ -186,6 +212,8 @@ def read_soi(path, wanted):
             if emp_i is not None and len(f) == len(header):
                 try:
                     emp = int(float(f[emp_i]))
+                    if emp == 0 and any(float(f[i] or 0) > 0 for i in wage_i):
+                        emp = "0w"
                 except ValueError:
                     emp = None
             yield f[ein_i].zfill(9), tax_year(f[tp_i]), emp
