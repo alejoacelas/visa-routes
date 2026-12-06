@@ -1,0 +1,14 @@
+{
+  "cub creek foundation": {
+    "name": "Cub Creek Foundation",
+    "answers": {"hostForm":"nonprofitDetermined","hostYears":"2plus","hostWorkplace":"dedicated","field":"arts"},
+    "source":"evidence/cub-creek.txt",
+    "why":"Hood College’s 2019 exhibit history identifies the 501(c)(3), founded in 2000, and its ceramic studios, kilns and lodgings. A shared campus with separate accommodation and dedicated studios counts as a dedicated workplace. The individual’s finances, supervision and assigned activities were unknown."
+  },
+  "genentech inc": {
+    "name":"Genentech",
+    "answers":{"hostForm":"forProfit","hostResearch":"yes","hostYears":"2plus","field":"stem"},
+    "source":"evidence/genentech.txt",
+    "why":"Genentech’s 2010 account describes decades of US commercial operations and its own drug research. The organization-wide record does not establish the specific workplace or local full-time headcount."
+  }
+}

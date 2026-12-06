@@ -1,0 +1,52 @@
+{
+  "fiscalYear": 2022,
+  "scope": "FY2022 starts in the FY2022 SEVIS Student workbook with recorded visa issue and U.S. entry by year end, active/inactive status, and a named primary site. Deduplicated person/program/start/site/category. Sites are normalized site labels. No application denominator.",
+  "sponsors": {
+    "aic": {},
+    "aifs": {},
+    "cenet": {},
+    "ciee": {
+      "jResearchScholar": {
+        "records": 34,
+        "sites": 27
+      },
+      "jSpecialist": {
+        "records": 28,
+        "sites": 10
+      }
+    },
+    "culturalVistas": {
+      "jResearchScholar": {
+        "records": 1,
+        "sites": 1
+      }
+    },
+    "gravity": {},
+    "iaa": {
+      "jResearchScholar": {
+        "records": 3,
+        "sites": 3
+      }
+    },
+    "iie": {
+      "jResearchScholar": {
+        "records": 18,
+        "sites": 16
+      },
+      "jSpecialist": {
+        "records": 5,
+        "sites": 5
+      }
+    },
+    "intrax": {},
+    "irex": {
+      "jResearchScholar": {
+        "records": 16,
+        "sites": 13
+      }
+    },
+    "panAtlantic": {},
+    "shrm": {},
+    "stageGlobal": {}
+  }
+}
