@@ -39,7 +39,6 @@ const ORDER = routesJson.groups.flatMap((g) => {
   const rs = model.routes.filter((r) => r.group === g.id);
   return [...rs.filter((r) => r.kind === 'sponsor'), ...rs.filter((r) => r.kind !== 'sponsor')];
 });
-const FIRST_OF_GROUP = new Set(routesJson.groups.map((g) => ORDER.find((r) => r.group === g.id).id));
 const TOP_SCORE = analyse(model, {}).questions[0].score;
 
 // ---------- state ----------
@@ -116,7 +115,7 @@ const bandOf = (p, x) => p.bands.find((b) => x >= b.lo && x < b.hi);
 // The answer to a premise in a few words. `a` defaults to the stored answer.
 function answerText(p, a = state.answers[p.id]) {
   if (a === undefined) return 'not answered';
-  if (a === 'unknown') return "Don't know";
+  if (a === 'unknown') return 'Skipped';
   if (p.type === 'fraction') return pct0(a);
   if (p.type === 'threshold') {
     if (typeof a === 'number') return UNIT[p.unit](a);
@@ -126,7 +125,7 @@ function answerText(p, a = state.answers[p.id]) {
   if (p.type === 'multi') {
     const given = p.parts.filter((x) => typeof a[x.id] === 'number');
     const shown = given.filter((x) => a[x.id] > 0).sort((x, y) => a[y.id] - a[x.id]).map((x) => `${x.short} ${pct0(a[x.id])}`);
-    return shown.length ? shown.join(', ') : given.length ? 'None from the listed groups' : "Don't know";
+    return shown.length ? shown.join(', ') : given.length ? 'None from the listed groups' : 'Skipped';
   }
   const v = p.values.find((x) => x.id === a);
   return v.short || v.label;
@@ -262,9 +261,16 @@ function closeSource() {
 
 const alpha = (ev) => (0.16 + 0.84 * Math.min(1, Math.sqrt(ev / 0.3))).toFixed(2);
 function strip(by, base) {
-  return h('span', { class: 'strip' }, ORDER.map((def) => {
+  // Sorted best to worst, removed routes last, so strips compare at a glance across answers.
+  const sorted = ORDER.slice().sort((x, y) => {
+    const a = by.get(x.id), b = by.get(y.id);
+    return (a.blocked - b.blocked) || (b.expectedValue - a.expectedValue);
+  });
+  let firstOut = true;
+  return h('span', { class: 'strip' }, sorted.map((def) => {
     const r = by.get(def.id);
-    const cls = [FIRST_OF_GROUP.has(def.id) && def !== ORDER[0] && 'g', r.blocked && 'out', r.blocked && base && !base.get(def.id).blocked && 'new'].filter(Boolean).join(' ');
+    const gap = r.blocked && firstOut && sorted[0] !== def; if (r.blocked) firstOut = false;
+    const cls = [gap && 'g', r.blocked && 'out', r.blocked && base && !base.get(def.id).blocked && 'new'].filter(Boolean).join(' ');
     return h('i', { class: cls, style: r.blocked ? null : `--a:${alpha(r.expectedValue)}`, title: `${def.short}: ${r.blocked ? 'removed' : pct1(r.expectedValue)}` });
   }));
 }
@@ -293,7 +299,7 @@ function renderKeys() {
       m === 'options' && k('1–9', 'answer'), m === 'options' && k(['↑', '↓'], 'preview on the board'),
       m === 'multi' && k(['↑', '↓'], 'move between groups'), m === 'fraction' && k(['↑', '↓'], 'five points up or down'),
       m !== 'options' && m !== 'done' && k('0–9', 'type a number'),
-      k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', "don't know"),
+      k('⏎', m === 'done' ? 'see the routes' : 'confirm, next question'), m !== 'done' && k('space', 'skip for now'),
       k(['←', '→'], 'other questions'), m !== 'done' && k('D', 'definition'), k('⌘⏎', 'routes'),
     ];
   } else if (state.view === 'routes') items = [k(['↑', '↓'], 'select a route'), k('Q', 'questions'), k('B', 'blockers')];
@@ -396,11 +402,11 @@ function buildBoard() {
       h('span', { class: 'legend' }, h('span', null, h('i', { class: 'cov' }), 'covers if it works'), h('span', null, h('i'), 'expected'))),
     h('div', { class: 'status' }),
   );
+  const KIND = { visitor: 'visitor', exchange: 'J-1', petition: 'work petition', nationality: 'by nationality' };
   for (const def of ORDER) {
-    if (FIRST_OF_GROUP.has(def.id)) board.append(h('div', { class: 'grp' }, routesJson.groups.find((g) => g.id === def.group).label));
     const el = h('div', { class: 'row' },
       h('button', { 'aria-expanded': 'false', title: def.label, onclick: () => toggleRoute(def.id) },
-        h('span', { class: 'car' }), h('span', { class: 'nm' }, def.short),
+        h('span', { class: 'car' }), h('span', { class: 'nm' }, def.short, h('span', { class: 'kd' }, KIND[def.group] || '')),
         h('span', { class: 'barw' }, h('i', { class: 'cov' }), h('i', { class: 'ev' }), h('i', { class: 'was', hidden: true })),
         h('span', { class: 'why' }), h('span', { class: 'ev-n' }), h('span', { class: 'dl' })),
     );
@@ -428,6 +434,22 @@ function paintBoard(details = false) {
   } else if (state.last) {
     status.replaceChildren(h('b', null, state.last.label), state.last.before ? ` — ${changeText(compare(state.last.before, R))}` : '');
   } else status.replaceChildren();
+
+  // Most promising first, by the committed answers; removed routes last. Previews move bars, not rows.
+  const ranked = ORDER.slice().sort((x, y) => {
+    const a = R.get(x.id), b = R.get(y.id);
+    return (a.blocked - b.blocked) || (b.expectedValue - a.expectedValue);
+  });
+  const key = ranked.map((d) => d.id).join();
+  if (key !== board.dataset.order) {
+    const first = new Map(ranked.map((d) => [d.id, rows.get(d.id).getBoundingClientRect().top]));
+    for (const d of ranked) board.append(rows.get(d.id));
+    if (board.dataset.order) for (const d of ranked) {
+      const el = rows.get(d.id), dy = first.get(d.id) - el.getBoundingClientRect().top;
+      if (dy) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 350, easing: 'ease' });
+    }
+    board.dataset.order = key;
+  }
 
   for (const def of ORDER) {
     const el = rows.get(def.id);
@@ -616,12 +638,9 @@ function renderCard() {
 
 function definition(p) {
   const [what, why] = p.detail.split(' Why it matters: ');
-  const br = p.baseRate;
   return h('div', { class: 'def' },
     h('p', null, what), why && h('p', null, h('b', null, 'Why it matters. '), why[0].toUpperCase() + why.slice(1)),
-    chips(p.detailSources),
-    br && h('p', { style: 'margin-top:8px' }, h('b', null, "If you don't know. "), br.mean !== undefined ? `${pct0(br.mean)} is assumed. ` : 'The percentages beside the answers are assumed. ', br.reason, ' ', tag(br.basis)),
-    br && chips(br.sources));
+    chips(p.detailSources));
 }
 
 function optionsControl(p, a) {
@@ -635,12 +654,12 @@ function optionsControl(p, a) {
     }, kbd(i + 1), h('span', null, o.label), strip(eff.by, R),
     h('span', { class: `fx${eff.removed.length ? '' : ' in'}`, title: eff.removed.length ? `Removes ${names(eff.removed)}` : eff.back.length ? `Brings back ${names(eff.back)}` : '' },
       eff.removed.length ? `✕${eff.removed.length}` : eff.back.length ? `+${eff.back.length}` : ''),
-    h('span', { class: 'br' }, pct0(p.baseRate.dist[o.id])));
+    );
   }),
   h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}${state.hi === opts.length ? ' hi' : ''}`, onclick: () => commit(p.id, 'unknown'), onpointermove: (e) => pointerMoved(e) && setHi(opts.length) },
-    kbd('space'), h('span', null, "Don't know", h('span', { class: 'note' }, 'the percentages on the right are used'))));
+    kbd('space'), h('span', null, 'Skip for now')));
 
-  const out = [h('div', { class: 'cols' }, h('span', null, 'the routes if so'), h('span', null, 'if unknown')), list];
+  const out = [h('div', { class: 'cols' }, h('span', null, 'routes if so, best to worst')), list];
   if (p.type === 'threshold' && stored && stored !== 'unknown') {
     const settles = exactMatters(p, stored);
     if (settles.length || typeof a === 'number') {
@@ -662,7 +681,7 @@ function fractionControl(p, a) {
   const mean = p.baseRate.mean;
   const start = typeof a === 'number' ? String(Math.round(a * 1000) / 10) : '';
   const range = h('input', { type: 'range', min: 0, max: 100, step: 1, value: start === '' ? Math.round(mean * 100) : start, 'aria-label': 'Percentage', tabindex: -1 });
-  const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: 'frac', placeholder: String(Math.round(mean * 100)), value: start });
+  const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: 'frac', placeholder: '', value: start });
   const sync = () => {
     input.classList.remove('bad');
     const x = parsePct(input.value);
@@ -673,8 +692,8 @@ function fractionControl(p, a) {
   range.addEventListener('input', () => { input.value = range.value; sync(); });
   return h('div', { class: 'frac' },
     h('div', { class: 'field' }, input, h('span', { class: 'unit' }, '% of participants'), h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎'))),
-    h('div', { class: 'slide' }, range, h('span', { class: 'tick', style: `left:calc(8px + (100% - 16px) * ${mean})` }, `${pct0(mean)} if unknown`)),
-    h('div', { class: 'opts' }, h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, "Don't know", h('span', { class: 'note' }, `${pct0(mean)} is assumed`)))));
+    h('div', { class: 'slide' }, range),
+    h('div', { class: 'opts' }, h('button', { class: `opt unk${a === 'unknown' ? ' on' : ''}`, onclick: () => commit(p.id, 'unknown') }, kbd('space'), h('span', null, 'Skip for now'))));
 }
 
 function multiPreview(p) {
@@ -698,18 +717,17 @@ function multiControl(p, a) {
     state.part = i;
     const part = p.parts[i];
     document.querySelectorAll('.part').forEach((el, j) => el.classList.toggle('act', j === i));
-    about.replaceChildren(...[h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources),
-      h('p', { style: 'margin-top:8px' }, h('b', null, "If you don't know. "), `${pct0(part.baseRate.mean)} is assumed. `, part.baseRate.reason, ' ', tag(part.baseRate.basis)), chips(part.baseRate.sources)].filter(Boolean));
+    about.replaceChildren(...[h('p', null, h('b', null, `${part.label}. `), part.detail), chips(part.detailSources)].filter(Boolean));
   };
   const list = h('div', { class: 'parts' }, p.parts.map((part, i) => {
     const v = stored[part.id];
-    const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: `part-${part.id}`, placeholder: String(Math.round(part.baseRate.mean * 100)), value: typeof v === 'number' ? String(Math.round(v * 1000) / 10) : '',
+    const input = h('input', { class: 'n', inputmode: 'decimal', autocomplete: 'off', id: `part-${part.id}`, placeholder: '', value: typeof v === 'number' ? String(Math.round(v * 1000) / 10) : '',
       onfocus: () => showPart(i), oninput: (e) => { e.target.classList.remove('bad'); multiPreview(p); } });
     return h('div', { class: `part${i === state.part ? ' act' : ''}` }, h('label', { for: `part-${part.id}` }, part.label), input, h('span', { class: 'unit' }, '%'));
   }));
   queueMicrotask(() => showPart(state.part));
   return h('div', { class: 'frac' }, list,
-    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'An empty row means unknown: the grey number is assumed.')),
+    h('div', { class: 'after' }, h('button', { class: 'go', onclick: confirmCard }, 'Confirm', kbd('⏎')), h('span', { class: 'mute', style: 'font-size:13px' }, 'Leave a row empty to skip it.')),
     about);
 }
 
