@@ -10,6 +10,14 @@ A route is a unit of exploration. It carries three parameters, and those paramet
 2. **Probability** that the route works out and leads to visas.
 3. **Value** of the route if it works out.
 
+**Value** is a simple heuristic: the share of intended participants the route can bring in, times the share of the intended stay it covers. Treat each route's value as independent of the other routes. (Later, a model could read the answers and judge value against the organisation's actual needs.)
+
+**Cost** has two parts:
+- **Money.** Up-front costs, such as host fees or site visits, are spread across all the visas, so ignore them. Per-visa costs can rule a route out.
+- **Effort of finding out.** The plan is to approach every route still open, so effort sets the order in which results are presented. It does not change which questions are asked.
+
+A published application form or another established way to approach a sponsor lowers the effort and raises the probability.
+
 How finely to split a route follows from those parameters. A specific sponsor that is likely to accept gets its own route. Where we know little, the route stays coarse, for example a whole visa category.
 
 Build the general version first. Specific contacts the organisation already has (for example Mox) come later as an added layer.
@@ -17,7 +25,7 @@ Build the general version first. Specific contacts the organisation already has 
 ## Probability: hard cuts and soft cuts
 
 - **Hard cut:** when a stated premise contradicts a sourced rule, the route is blocked or allowed outright. Use a hard cut whenever one can be made confidently.
-- **Soft cut:** otherwise, estimate a probability range. Each estimate names the few premises it draws on and gives its reasoning.
+- **Soft cut:** otherwise, estimate a single probability, a point value rather than a range. Each estimate names the few premises it draws on and gives its reasoning. The estimates are not calibrated against outcomes.
 
 Describe organisations and participants by premises: the statements they have made about themselves.
 
@@ -35,8 +43,12 @@ Describe organisations and participants by premises: the statements they have ma
   - **binary**;
   - **a threshold first, then an optional exact number** (for example a budget cap);
   - **a fraction of participants** (for example the share holding a degree);
-  - **unknown**.
+  - **unknown**. An unknown answer takes a documented base rate.
 - A premise can block a route outright or change its value by degrees.
+
+## Ranking questions
+
+Rank the open questions by how much their answer would change which routes survive, and what those routes are worth.
 
 ## Documentation
 
