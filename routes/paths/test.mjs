@@ -186,4 +186,95 @@ test('paths.json is what build.mjs produces now', () => {
   assert.equal(fs.readFileSync(out, 'utf8'), fs.readFileSync(path.join(HERE, 'paths.json'), 'utf8'), 'run node build.mjs');
   fs.rmSync(out); fs.rmdirSync(tmp);
 });
+// ---------- additions asked for by the interface ----------
+const buildWith = rows => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'paths-test-')), csv = path.join(tmp, 'replies.csv'), out = path.join(tmp, 'paths.json');
+  fs.writeFileSync(csv, fs.readFileSync(path.join(HERE, 'replies.csv'), 'utf8').split(/\r?\n/)[0] + '\n' + rows.join('\n') + '\n');
+  execFileSync('node', [path.join(HERE, 'build.mjs')], { env: { ...process.env, PATHS_REPLIES: csv, PATHS_OUT: out }, stdio: 'pipe' });
+  const m = JSON.parse(fs.readFileSync(out, 'utf8'));
+  fs.rmSync(tmp, { recursive: true });
+  return m;
+};
+test('every condition has a short name and an ease level; every answer has a phrase', () => {
+  const levels = model.easeLevels.map(l => l.id);
+  for (const c of model.conditions) {
+    assert.ok(c.short && levels.includes(c.ease) && c.easeReason, c.id);
+    for (const o of [...c.options, ...(c.subgroups || [])]) assert.ok(o.phrase && !/participant/i.test(o.phrase + (o.ask ?? '')), `${c.id}.${o.id}`);
+  }
+  assert.equal(model.conditions.find(c => c.id === 'hostWorkplace').options.find(o => o.id === 'residential').phrase, 'a house where visitors also live');
+});
+test('evidence says whether it is the decider\'s own or a general rule', () => {
+  assert.equal(model.evidence['ciee.home-offices'].origin, 'decider');
+  assert.equal(model.evidence['law.rs.stay'].origin, 'general');
+  for (const e of Object.values(model.evidence)) assert.equal(e.origin, model.deciders[e.by] && model.deciders[e.by].kind !== 'sponsor' ? 'general' : 'decider', e.id);
+  assert.equal(cell('irex.research-scholar', 'stayMonths').evidence[0].origin, 'general');
+});
+test('every point to raise carries a specific question', () => {
+  const everything = Object.fromEntries(model.conditions.map(c => [c.id, c.kind === 'groups' ? c.options.map(o => o.id) : c.kind === 'cohort' ? 'some' : c.options[0].id]));
+  for (const answers of [CASE, everything, ...model.conditions.filter(c => c.kind === 'choice').flatMap(c => c.options.map(o => ({ [c.id]: o.id })))])
+    for (const p of evaluate(model, answers).paths) for (const r of p.pointsToRaise) assert.ok(r.ask.length && r.ask.every(q => /\?$/.test(q)), `${p.id} ${r.condition} ${r.answer}`);
+  const silent = P('irex.research-scholar').pointsToRaise.find(r => r.condition === 'hostWorkplace');
+  assert.ok(silent.askIsDefault); assert.match(silent.ask[0], /house where the visitors both live and work/);
+});
+test('each gap attaches to what it qualifies, and GAPS.md says the same', () => {
+  const md = fs.readFileSync(path.join(HERE, 'GAPS.md'), 'utf8');
+  for (const g of model.gaps) {
+    assert.ok(Object.values(g.attachesTo).some(v => v.length), g.id);
+    assert.ok(md.includes(g.title), g.id);
+    for (const id of g.attachesTo.evidence) assert.ok(model.evidence[id].gaps.includes(g.id), id);
+  }
+  assert.ok(model.evidence['cenet.accredited-institution'].gaps.includes('cenet-accredited-line'));
+  assert.ok(cell('irex.research-scholar', 'hostWorkplace').gaps.includes('residential-site'));
+  assert.ok(model.measures['consular.j1'].gaps.includes('j1-refusals-not-split'));
+});
+test('a question sent to a sponsor shows as asked, then as answered', () => {
+  assert.deepEqual(cell('ciee.research-scholar', 'hostWorkplace').enquiry, { state: 'not-asked' });
+  assert.equal(cell('esta', 'hostPay').enquiry, null);
+  const q = 'Does the home-office sentence cover scholars?';
+  const asked = buildWith([`ciee-house,,ciee,,hostWorkplace,residential,,,,${q},email,,asked,2026-12-08`]);
+  const c = asked.paths.find(p => p.id === 'ciee.specialist').cells.hostWorkplace.residential;
+  assert.equal(c.status, 'obstacle-in-writing');
+  assert.deepEqual(c.enquiry, { state: 'asked', dateAsked: '2026-12-08', question: q, enquiries: ['ciee-house'] });
+  const r = evaluate(asked, CASE);
+  assert.equal(r.paths.find(p => p.id === 'ciee.specialist').pointsToRaise.find(x => x.condition === 'hostWorkplace').enquiry.state, 'asked');
+  assert.deepEqual([r.groups.find(g => g.id === 'ciee').enquiry.state, r.groups.find(g => g.id === 'ciee').enquiry.firstAsked, r.groups.find(g => g.id === 'irex').enquiry.state], ['asked', '2026-12-08', 'not-asked']);
+  const answered = buildWith([`ciee-house,2027-01-15,ciee,,hostWorkplace,residential,allows,"A house is fine.",Fine.,${q},email,https://example.org/trial,answered,2026-12-08`]);
+  const a = answered.paths.find(p => p.id === 'ciee.specialist').cells.hostWorkplace.residential;
+  assert.equal(a.status, 'confirmed-by-reply');
+  assert.deepEqual([a.enquiry.state, a.enquiry.dateAsked, a.enquiry.dateAnswered, a.enquiry.replies[0]], ['answered', '2026-12-08', '2027-01-15', 'reply.ciee-house']);
+});
+test('groups carry their cells merged across categories', () => {
+  const sg = result.groups.find(g => g.id === 'stage-global').cells.find(c => c.condition === 'hostStaff');
+  assert.equal(sg.sameInEveryCategory, false);
+  assert.deepEqual(sg.variants.find(v => v.status === 'closed-in-writing').paths, ['stage-global.research-scholar']);
+  assert.equal(sg.variants.find(v => v.status === 'silent').paths.length, 2);
+  const shrm = result.groups.find(g => g.id === 'shrm').cells.find(c => c.condition === 'hostWorkplace');
+  assert.ok(shrm.sameInEveryCategory && shrm.variants[0].paths.length === 3 && shrm.variants[0].openPaths.length === 0);
+  const irex = result.groups.find(g => g.id === 'irex').cells.find(c => c.condition === 'hostWorkplace').variants[0];
+  assert.ok(irex.silentWhileOthersObject && irex.raised && irex.ask.length);
+});
+test('for each answer, whether anyone has written on it', () => {
+  const b = result.byAnswer.hostWorkplace.residential;
+  assert.ok(b.anyoneWritten && b.closing.includes('shrm.research-scholar') && b.silentWhileOthersObject.includes('irex.research-scholar') && b.notWeighedBy.includes('esta'));
+  assert.equal(result.byAnswer.hostResearch.yes.anyoneWritten, false);
+  assert.deepEqual(evaluate(model).byAnswer, result.byAnswer);
+});
+test('fees say whether the amount is published or estimated from other sponsors', () => {
+  const amount = id => model.paths.find(p => p.id === id).practical.fees.amountIs;
+  assert.deepEqual(['cenet.research-scholar', 'cultural-vistas.research-scholar', 'shrm.specialist', 'o1a', 'esta'].map(amount), ['estimated-from-other-sponsors', 'published', 'published-in-part', 'practitioner-estimate', 'published']);
+  for (const p of model.paths) assert.ok(model.feeAmounts.some(f => f.id === p.practical.fees.amountIs), p.id);
+});
+test('unanswered questions come in the order to ask them: known, decision, depends on visitors', () => {
+  const r = evaluate(model), list = r.unansweredInOrder, rank = { known: 0, decision: 1, 'depends-on-visitors': 2 };
+  assert.equal(list.length, 20); assert.equal(r.nextQuestion, list[0].condition);
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i];
+    assert.ok(rank[a.ease] < rank[b.ease] || (a.ease === b.ease && (a.pathsAnAnswerCouldClose > b.pathsAnAnswerCouldClose || (a.pathsAnAnswerCouldClose === b.pathsAnAnswerCouldClose && a.pathsTouched >= b.pathsTouched))), `${a.condition} before ${b.condition}`);
+  }
+  assert.equal(list[0].condition, 'hostWorkplace');
+  assert.ok(list.findIndex(x => x.condition === 'feeBudget') > list.findIndex(x => x.condition === 'hostStaff'));
+  assert.ok(list.findIndex(x => x.condition === 'nationality') > list.findIndex(x => x.condition === 'feeBudget'));
+  assert.ok(!result.unansweredInOrder.some(x => x.condition in CASE));
+  assert.equal(r.unanswered.length, 19); // the earlier list is unchanged
+});
 console.log(`${passed} checks passed${process.exitCode ? ', some failed' : ''}`);

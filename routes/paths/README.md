@@ -1,12 +1,13 @@
 # Paths: what the evidence says about each way to bring a visitor
 
-For a US host with given conditions, this folder answers two questions about each path to a visa: does anything in writing close it, and what should the host keep in mind when it approaches the decider. It holds data and a small evaluation module. It has no interface.
+For a US host with given conditions, this folder answers two questions about each path to a visa: does anything in writing close it, and what should the host keep in mind when it approaches the decider. It holds data and a small evaluation module. The interface in `site/` reads both and adds nothing of its own to what they decide.
 
 Nothing here is a probability we judged. A step shows a measured rate with its counts, or says "unknown" and why. A sponsor's stance on a condition is shown as the sourced statements behind it.
 
 ```
 node build.mjs    # checks every quote against its saved copy, writes paths.json
-node test.mjs     # 20 checks, including the motivating case
+node test.mjs     # 29 checks, including the motivating case
+node site/check.mjs   # renders every page of the interface without a browser
 ```
 
 ```js
@@ -36,6 +37,10 @@ const result = evaluate(model, { hostStaff: 'zero', hostWorkplace: 'residential'
 - `cohort`: how many participants have a trait, answered `all`, `some` or `none`. Evidence is kept per subgroup (`with`, `without`).
 - `groups`: nationality. Tick every group of countries expected.
 
+Each condition has a `short` name for headings, and each answer a `phrase` that reads inside a sentence ("a house where visitors also live") and an `ask`: the question to put to a decider about that answer. The added wording says "visitors". The `question`, `detail` and option `label` texts come from the earlier tool and still say "participants".
+
+Each condition also has an `ease`: how readily an organiser knows the answer. `known` (legal form, staff, site), `decision` (pay, supervisor, length of stay, fee budget) or `depends-on-visitors` (nationality, degree, funding), with a one-line `easeReason`.
+
 **Evidence** is one sourced statement that bears on one condition for one or more answers. Every item has a source with a URL and a quote that `build.mjs` found in the saved copy.
 
 | Type | What it is |
@@ -48,6 +53,8 @@ const result = evaluate(model, { hostStaff: 'zero', hostWorkplace: 'residential'
 | `reply` | A sponsor's answer to a question we asked. None yet. |
 
 Each item has a direction: `closes` (states a rule this answer fails), `against`, `neutral`, `for` (a past case), `allows`.
+
+Each item has an `origin`: `decider` for a sponsor's own statement, form, placement or reply; `general` for the regulations, State Department guidance and agency records, which bind every decider on that kind of path. "Research Scholars may stay five years" is allowed by the rules for everyone and says nothing in one sponsor's favour.
 
 **Scope.** Each sponsor item records the J-1 categories its text covers. A rule written for interns and trainees never touches a scholar path's status; it is listed on that sponsor's scholar paths as `outOfScope`, so a reader sees it and sees that it does not apply. Where the text does not say which categories it covers (`scopeUnclear`), the item can count against an answer but cannot close a path.
 
@@ -80,10 +87,12 @@ It is pure and works with any subset of answers, including none.
 - `paths`: every path, ordered (rule below). Each has
   - `tier`: `open`, `closed-for-part` (closed for some participants or some nationality groups) or `closed-in-writing`, with `closedBy` naming the condition and the evidence;
   - `steps`: each with its decider, its `measure` (or `known: false` and `because`), and for each condition weighed there the cell status and evidence for the answer given;
-  - `pointsToRaise`: answers to bring up with the decider, because the evidence is against, the decider asks or writes about it, or the decider is silent while others object in writing. Each carries the questions to ask where we drafted one;
+  - `pointsToRaise`: answers to bring up with the decider, because the evidence is against, the decider asks or writes about it, or the decider is silent while others object in writing. Each carries `ask`: the questions drafted on its evidence, or the answer's default question (`askIsDefault`) when the decider is silent or the evidence has none. Each also carries `enquiry`, the state of any question already sent;
   - `openQuestions` and `closingAnswers`: what our reading leaves open and which answers would close the path, whatever was answered;
-  - `precedents`, `fees` (with `withinBudget` when a fee budget was given), `practical` (contact channel, fees, maximum stay, the two-year home rule), `notes`.
-- `groups`: one row per sponsor or visa. A group is closed only when every path in it is closed.
+  - `precedents`, `fees` (with `withinBudget` when a fee budget was given, and `amountIs`: `published`, `published-in-part`, `estimated-from-other-sponsors` or `practitioner-estimate`), `practical` (contact channel, fees, maximum stay, the two-year home rule), `notes`.
+- `groups`: one row per sponsor or visa. A group is closed only when every path in it is closed. Each has `cells`: its answered cells merged across its categories, with one `variant` per distinct status naming the paths it covers, so "closed for Research Scholar only" stays visible. Each also has `enquiry` (how many questions were sent, awaiting and answered) and `gaps`.
+- `byAnswer[condition][answer]`: whether anyone has written on that answer (`anyoneWritten`), and which paths are `written`, `objecting`, `closing`, `favourable`, `silent` or `silentWhileOthersObject`. It covers every answer, not only those given.
+- `unansweredInOrder` and `nextQuestion`: the questions still to ask, in the order to ask them (rule below).
 - `unanswered`: conditions not yet answered, each with the paths every answer would close, most consequential first.
 
 **Ordering rule.** Paths are ordered by what is written down, not by a product of probabilities:
@@ -97,41 +106,53 @@ It is pure and works with any subset of answers, including none.
 
 Step measures never enter the order: a 2.8% refusal rate at one step and an unknown at another cannot be multiplied. With no answers, every path ties and the catalogue order is returned.
 
+**Order of questions.** `unansweredInOrder` puts what the organiser knows first: `known`, then `decision`, then `depends-on-visitors`. Within a level: more paths that some answer would close among those still open, then more paths that weigh the condition; each row returns both counts. `unanswered` keeps the earlier order, by closing power alone.
+
 ## Schema of `paths.json`
 
 | Key | Contents |
 |---|---|
 | `meta` | Counts and the ordering rule. |
 | `statuses`, `evidenceTypes`, `directions`, `precedentCoverage` | The vocabularies, each with its meaning. |
-| `conditions[]` | `id`, `about` (host, participants, programme), `kind`, `question`, `detail`, `options[]`; for cohorts `subgroups[]` and `present` (which subgroups each answer implies). `feeBudget` has `comparedWith` and no cells. |
+| `conditions[]` | `id`, `about` (host, participants, programme), `kind`, `short`, `ease`, `easeReason`, `question`, `detail`, `options[]` (each with `label`, `phrase`, `ask`), `gaps[]`; for cohorts `subgroups[]` and `present` (which subgroups each answer implies). `feeBudget` has `comparedWith` and no cells. |
 | `deciders{}` | `label`, `kind` (sponsor, agency, regulator, sponsor-class). |
 | `measures{}` | `label`, `counts` (refused or denied), `numerator`, `denominator`, `rate`, `population`, `period`, `source`, `caveat`, sometimes `breakdown` (B visas by nationality; H-1B by nonprofit income band). |
 | `groups[]` | `id`, `label`, `kind`, `contact`, `notes[]`, `paths[]`. |
 | `paths[]` | `id`, `group`, `family` (which chain of steps), `category`, `label`, `decider`, `steps[]` (`id`, `label`, `decider`, `conditions[]`, and `measure` or `unknownBecause`), `cells`, `evidence[]`, `precedents`, `practical`, `notes[]`. |
-| `paths[].cells[condition][answer]` | `status`, `evidence[]` (`id` and `direction` as it reads on this path), `outOfScope[]`, `mixed`. |
-| `evidence{}` | `id`, `type`, `direction`, `by`, `categories`, `scopeUnclear`, `condition`, `answers[]`, `text` (our plain statement, with any ambiguity), `quote`, `quoteIs` (`verbatim`, `our-summary`, `our-note`, `record`), `question` (what to ask), `source`, `alsoSources[]`, `date`, `dateKind`, `paths[]`, `outOfScopeOn[]`; precedents add `host`, `place`, `category`, `years`, `hostEvidence` or `aggregate`. |
+| `paths[].cells[condition][answer]` | `status`, `evidence[]` (`id`, `direction` as it reads on this path, `origin`), `outOfScope[]`, `mixed`, `gaps[]`, and `enquiry` once a question has been sent (`state`, `dateAsked`, `question`, `dateAnswered`, `replies[]`). |
+| `evidence{}` | `id`, `type`, `direction`, `origin`, `gaps[]`, `by`, `categories`, `scopeUnclear`, `condition`, `answers[]`, `text` (our plain statement, with any ambiguity), `quote`, `quoteIs` (`verbatim`, `our-summary`, `our-note`, `record`), `question` (what to ask), `source`, `alsoSources[]`, `date`, `dateKind`, `paths[]`, `outOfScopeOn[]`; precedents add `host`, `place`, `category`, `years`, `hostEvidence` or `aggregate`. |
+| `enquiries[]` | One per row of `replies.csv`: `id`, `sponsor`, `categories`, `condition`, `answers`, `state` (`asked` or `answered`), `dateAsked`, `question`, `dateAnswered`, `reply` (evidence id). |
+| `gaps[]` | Where the evidence is thin: `id`, `section`, `title`, `statement`, `settledBy`, `attachesTo` (`evidence`, `groups`, `paths`, `conditions`, `measures`, `steps`, `cells`). Each thing a gap qualifies lists it under `gaps`. |
+| `origins`, `enquiryStates`, `easeLevels`, `feeAmounts` | More vocabularies, each with its meaning. |
 | `sources{}` | `title`, `url`, `date`, `savedCopy` (path from the project folder). |
 | `oldModel` | `accounting[]`: every rule of the earlier model and the evidence it became. `dropped[]`: what was not carried, and why. |
 
 Ids are stable and readable: `ciee.research-scholar`, `shrm.no-residential`, `consular.j1`. A sponsor's rule appears as `against` on the any-sponsor intern path, because another sponsor may differ.
 
-## Adding a sponsor reply
+## Recording a question and its reply
 
-1. Add one row to `replies.csv` for each condition the reply settles.
-2. Run `node build.mjs` and `node test.mjs`.
+One row of `replies.csv` is one question put to one sponsor about one condition. A cell is `not-asked` until a row covers it.
+
+1. **When the question is sent**, add a row with `state` = `asked`, `date_asked`, `question_asked`, the sponsor, the condition and the answers it covers. Leave `date`, `direction`, `quote` and `source_url` empty. The cell shows "asked, awaiting answer" with the date; its status does not change.
+2. **When the reply arrives**, fill the same row: `state` = `answered`, `date`, `direction`, `quote`, `summary`, `source_url`. The reply becomes an evidence item and decides the cell.
+3. Run `node build.mjs`, `node test.mjs` and `node site/check.mjs`.
+
+A row with no condition records a general enquiry to the sponsor; it counts in the sponsor's `enquiry` totals and marks no cell.
 
 | Column | Value |
 |---|---|
 | `id` | Short and unique: `ciee-house-2027-01`. |
-| `date` | `YYYY-MM-DD`. The latest reply on a cell decides it. |
+| `date` | Date of the reply, `YYYY-MM-DD`. The latest reply on a cell decides it. Empty while `asked`. |
 | `sponsor` | Group id: `ciee`, `cenet`, `irex`, `cultural-vistas`, `iie`, `aic`, `shrm`, `intrax`, `stage-global`, `pan-atlantic`, `aifs`, `iaa`, `gravity`. |
 | `categories` | `research-scholar; short-term-scholar; specialist`, or empty for all three. |
 | `condition`, `answers` | A condition id and the answers the reply covers, separated by `;`: `hostWorkplace`, `residential`. |
-| `direction` | `closes`, `against`, `neutral` or `allows`. |
+| `direction` | `closes`, `against`, `neutral` or `allows`. Empty while `asked`. |
 | `quote` | The sponsor's words, verbatim. |
 | `summary` | One plain sentence, with any hedge the reply contains. |
 | `question_asked`, `channel` | What was asked, and how (email, form, call). |
-| `source_url` | Required. The page or form the question went through, or a link to the saved reply. |
+| `source_url` | Required once answered. The page or form the question went through, or a link to the saved reply. |
+| `state` | `asked` or `answered`. Empty counts as answered. |
+| `date_asked` | `YYYY-MM-DD`. Required while `asked`; keep it when the reply arrives. |
 
 This folder is mirrored to a public repository. Leave out the name of the person who replied and anything they would not expect to see published.
 
@@ -148,7 +169,7 @@ The earlier tool (`../engine.js`, `../data/`) multiplied judged numbers into an 
   - Cultural Vistas' on-site supervisor line is in its 2023 sheet and absent from the 2026 one. Now an obstacle.
   - Stage-Global's one-employee line is in its Research Scholar section only. Its Specialist and Short-term Scholar paths stay open.
 
-`oldModel.accounting` in `paths.json` lists every old rule and what became of it; `build.mjs` fails if one is missing. `GAPS.md` lists where the evidence is thin.
+`oldModel.accounting` in `paths.json` lists every old rule and what became of it; `build.mjs` fails if one is missing. `GAPS.md` lists where the evidence is thin; `build.mjs` writes it from the `GAPS` list in `curation.mjs`, and `paths.json` carries the same list attached to what each gap qualifies.
 
 ## Files
 

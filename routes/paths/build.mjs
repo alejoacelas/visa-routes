@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from './curation.mjs';
-import { deriveStatus, STATUSES, ORDERING_RULE } from './evaluate.mjs';
+import { deriveStatus, othersObjecting, STATUSES, ORDERING_RULE } from './evaluate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROUTES = path.join(HERE, '..');
@@ -70,7 +70,17 @@ const conditions = C.CONDITIONS.map(c => {
     ?? (c.optionsFrom === 'bands' ? p.bands.map(b => ({ id: b.id, label: b.label, lo: b.lo, hi: b.hi }))
       : c.optionsFrom === 'groups' ? p.groups.map(g => ({ id: g.id, label: g.label, examples: g.examples, detail: g.detail }))
         : p.values.map(v => ({ id: v.id, label: v.label })));
-  const out = { id: c.id, about: p.group, kind: c.kind, question: p.question, detail: (c.detail ?? p.detail).replace(/\broute(s?)\b/g, 'path$1'), options };
+  const w = C.WORDS[c.id];
+  if (!w?.short) fail(`condition ${c.id} has no short name in WORDS`);
+  const worded = list => list.map(o => {
+    if (!w?.phrase?.[o.id]) fail(`${c.id}.${o.id} has no phrase in WORDS`);
+    return { ...o, phrase: w?.phrase?.[o.id], ...(w?.ask?.[o.id] ? { ask: w.ask[o.id] } : {}) };
+  });
+  const COHORT_PHRASE = { all: 'all of the visitors', some: 'some of the visitors', none: 'none of the visitors' };
+  const ease = C.EASE[c.id];
+  if (!ease || !C.EASE_LEVELS.some(l => l.id === ease[0])) fail(`condition ${c.id} has no ease level`);
+  const out = { id: c.id, about: p.group, kind: c.kind, short: w?.short, ease: ease?.[0], easeReason: ease?.[1], question: p.question, detail: (c.detail ?? p.detail).replace(/\broute(s?)\b/g, 'path$1'), options: c.subgroups ? options.map(o => ({ ...o, phrase: COHORT_PHRASE[o.id] })) : worded(options) };
+  if (c.subgroups) c = { ...c, subgroups: worded(c.subgroups) };
   for (const k of ['subgroups', 'present', 'alsoAccepts', 'comparedWith']) if (c[k]) out[k] = c[k];
   return out;
 });
@@ -88,7 +98,8 @@ const feeOf = (route, cat) => {
   const usd = routeFee?.byCategory?.[cat] ?? f.usd;
   const kind = routeFee ? (f.basis === 'sponsor' ? 'published by the sponsor' : 'published in part; the rest assumed')
     : (f.basis === 'judgment' ? 'not published by this sponsor; mid-point of other sponsors\' fees' : f.basis === 'practitioner' ? 'practitioner estimates' : 'published');
-  return { usd, for: 'one participant, six-month stay where length matters', what: f.parts, basis: kind, note: f.reason, sources: (f.sources || []).map(sourceRef).filter(Boolean) };
+  const amountIs = routeFee ? (f.basis === 'sponsor' ? 'published' : 'published-in-part') : f.basis === 'judgment' ? 'estimated-from-other-sponsors' : f.basis === 'practitioner' ? 'practitioner-estimate' : 'published';
+  return { usd, amountIs, for: 'one participant, six-month stay where length matters', what: f.parts, basis: kind, note: f.reason, sources: (f.sources || []).map(sourceRef).filter(Boolean) };
 };
 const HOME_RULE = { text: 'A J-1 visitor owes two years in their home country before an H, L or immigrant visa when the stay is funded by the US or home government, or when their country lists their field on the Exchange Visitor Skills List. It follows the stay; no decider weighs it. Waivers by no-objection statement are routine.', sources: ['usc1182e', 'data-212e-waivers'] };
 
@@ -186,24 +197,44 @@ function parseCsv(text) {
   const [head, ...body] = rows;
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
-const REPLY_HEADER = 'id,date,sponsor,categories,condition,answers,direction,quote,summary,question_asked,channel,source_url';
+const REPLY_HEADER = 'id,date,sponsor,categories,condition,answers,direction,quote,summary,question_asked,channel,source_url,state,date_asked';
 // PATHS_REPLIES and PATHS_OUT let test.mjs build from a trial replies file without touching the real ones.
 const replyText = fs.readFileSync(process.env.PATHS_REPLIES || path.join(HERE, 'replies.csv'), 'utf8');
 if (replyText.split(/\r?\n/)[0].trim() !== REPLY_HEADER) fail(`replies.csv: the first line must be ${REPLY_HEADER}`);
 const slugToCat = Object.fromEntries(Object.entries(C.CATEGORY_SLUG).map(([k, v]) => [v, k]));
 const replies = parseCsv(replyText);
+// One row is one question put to one sponsor. state "asked" = sent, no answer yet; "answered" = the
+// row also holds the reply, which becomes an evidence item. An empty state means answered.
+const enquiries = [];
+const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
 for (const r of replies) {
   const where = `replies.csv ${r.id || '(no id)'}`;
+  const state = r.state || 'answered';
+  if (!['asked', 'answered'].includes(state)) fail(`${where}: state must be asked or answered`);
   if (!/^[a-z0-9.-]+$/.test(r.id)) fail(`${where}: id must be lower-case letters, digits, dots and hyphens`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) fail(`${where}: date must be YYYY-MM-DD`);
+  if (enquiries.some(q => q.id === r.id)) fail(`${where}: id is used twice`);
   if (!groups.some(g => g.id === r.sponsor && g.kind === 'j1-sponsor')) fail(`${where}: sponsor must be one of ${groups.filter(g => g.kind === 'j1-sponsor').map(g => g.id).join(', ')}`);
-  if (!/^https?:\/\//.test(r.source_url)) fail(`${where}: source_url is required`);
-  if (!r.quote) fail(`${where}: quote is required`);
   const cats = r.categories ? r.categories.split(';').map(s => slugToCat[s.trim()]) : J_CATS;
   if (cats.some(c => !c)) fail(`${where}: categories must be from ${Object.keys(slugToCat).join('; ')}`);
+  const answers = r.answers ? r.answers.split(';').map(s => s.trim()) : [];
+  if (r.condition && !condById[r.condition]) fail(`${where}: unknown condition ${r.condition}`);
+  else if (r.condition) for (const a of answers) if (!answerKeys(condById[r.condition]).includes(a)) fail(`${where}: "${a}" is not an answer to ${r.condition}`);
+  if (r.condition && !answers.length) fail(`${where}: names a condition but no answers`);
+  if (r.date_asked && !isDate(r.date_asked)) fail(`${where}: date_asked must be YYYY-MM-DD`);
+  enquiries.push({ id: r.id, sponsor: r.sponsor, categories: cats, condition: r.condition || null, answers, state, dateAsked: r.date_asked || null, question: r.question_asked || null,
+    channel: r.channel || null, dateAnswered: state === 'answered' ? r.date : null, reply: state === 'answered' ? `reply.${r.id}` : null });
+  if (state === 'asked') {
+    if (!r.date_asked) fail(`${where}: an asked row needs date_asked`);
+    if (!r.question_asked) fail(`${where}: an asked row needs question_asked`);
+    if (r.quote || r.direction) fail(`${where}: an asked row has no quote or direction yet; set state to answered when the reply arrives`);
+    continue;
+  }
+  if (!isDate(r.date)) fail(`${where}: date must be YYYY-MM-DD`);
+  if (!/^https?:\/\//.test(r.source_url)) fail(`${where}: source_url is required`);
+  if (!r.quote) fail(`${where}: quote is required`);
   C.VET[`reply-${r.id}`] = { title: `Reply from ${deciders[r.sponsor]?.label ?? r.sponsor}, ${r.date}${r.channel ? ` (${r.channel})` : ''}`, url: r.source_url, date: r.date, dateKind: 'reply', file: 'routes/paths/replies.csv' };
-  authored.push({ id: `reply.${r.id}`, type: 'reply', dir: r.direction, by: r.sponsor, on: [r.sponsor], cats, cond: r.condition || null, answers: r.answers ? r.answers.split(';').map(s => s.trim()) : [],
-    src: `vet:reply-${r.id}`, quote: r.quote, text: r.summary || r.quote, questionAsked: r.question_asked || undefined, date: r.date });
+  authored.push({ id: `reply.${r.id}`, type: 'reply', dir: r.direction, by: r.sponsor, on: [r.sponsor], cats, cond: r.condition || null, answers,
+    src: `vet:reply-${r.id}`, quote: r.quote, text: r.summary || r.quote, questionAsked: r.question_asked || undefined, dateAsked: r.date_asked || undefined, date: r.date });
 }
 
 const DIRS = ['closes', 'against', 'neutral', 'for', 'allows'];
@@ -238,13 +269,13 @@ for (const it of authored) {
     direction = direction === 'closes' ? 'against' : 'neutral';
   }
   const e = {
-    id: it.id, type: it.type, direction, ...(directionNote ? { directionNote } : {}), by: it.by, byLabel: deciders[it.by]?.label ?? it.by[0].toUpperCase() + it.by.slice(1),
+    id: it.id, type: it.type, direction, ...(directionNote ? { directionNote } : {}), origin: C.BINDS_ALL.includes(it.by) ? 'general' : 'decider', by: it.by, byLabel: deciders[it.by]?.label ?? it.by[0].toUpperCase() + it.by.slice(1),
     categories: it.cats ?? null, ...(it.scopeUnclear ? { scopeUnclear: true } : {}), condition: it.cond ?? null, answers: it.answers ?? [],
     text: it.text, quote: norm(src.quote).replace(/^"(.*)"$/, '$1'), quoteIs, ...(it.question ? { question: it.question } : {}),
     source: src.id, alsoSources: (it.also || []).map(sourceRef).filter(Boolean), date: it.date ?? src.date, dateKind: it.dateKind ?? src.dateKind,
     paths: [], outOfScopeOn: [],
   };
-  for (const k of ['host', 'place', 'category', 'years', 'hostEvidence', 'aggregate', 'decisions', 'questionAsked']) if (it[k] != null) e[k] = it[k];
+  for (const k of ['host', 'place', 'category', 'years', 'hostEvidence', 'aggregate', 'decisions', 'questionAsked', 'dateAsked']) if (it[k] != null) e[k] = it[k];
   if (it.appealsTheme) { // counts recomputed from the coded decisions, so the quote cannot drift from the data
     const rows = appeals.filter(r => (!it.appealsCategory || r.category === it.appealsCategory) && r.themes.split(/[;|,]\s*/).includes(it.appealsTheme));
     const by = o => rows.filter(r => r.outcome === o).length;
@@ -253,6 +284,7 @@ for (const it of authored) {
     if (!nums.includes(rows.length) || !nums.includes(by('dismissed'))) fail(`${it.id}: the quote's counts (${nums}) do not match relevant.csv (${rows.length} decisions, ${by('dismissed')} dismissed)`);
   }
   if (it.measureKey) e.measure = it.measureKey;
+  if (it.savedTextHas) e.checkedAgainst = 'fragments of the saved text';
   e._on = it.on;
   evidence[it.id] = e;
 }
@@ -283,7 +315,10 @@ for (const p of paths) {
         .map(e => ({ id: e.id, type: e.type, date: e.date, direction: e.direction === 'closes' && !binds(e, p) ? 'against' : e.direction }));
       const out = (p._out || []).filter(e => e.condition === condId && e.answers.includes(key)).map(e => e.id);
       const bad = mine.some(i => i.direction === 'closes' || i.direction === 'against'), good = mine.some(i => i.direction === 'allows' || i.direction === 'for');
-      p.cells[condId][key] = { status: deriveStatus(mine), evidence: mine.map(({ id, direction }) => ({ id, direction })), outOfScope: out, ...(bad && good ? { mixed: true } : {}) };
+      const asked = enquiries.filter(q => q.sponsor === p.group && q.categories.includes(p.category) && q.condition === condId && q.answers.includes(key));
+      const done = asked.filter(q => q.state === 'answered'), last = (done.length ? done : asked).sort((a, b) => String(b.dateAnswered ?? b.dateAsked).localeCompare(String(a.dateAnswered ?? a.dateAsked)))[0];
+      const enquiry = last ? { state: done.length ? 'answered' : 'asked', dateAsked: last.dateAsked, question: last.question, ...(done.length ? { dateAnswered: last.dateAnswered, replies: done.map(q => q.reply) } : {}), enquiries: asked.map(q => q.id) } : null;
+      p.cells[condId][key] = { status: deriveStatus(mine), evidence: mine.map(({ id, direction }) => ({ id, direction, origin: evidence[id].origin })), outOfScope: out, ...(bad && good ? { mixed: true } : {}), ...(enquiry ? { enquiry } : {}) };
     }
   }
   // Past placements: what the placement file can and cannot show for this path.
@@ -364,6 +399,41 @@ const dropped = [
   ...accounting.filter(a => !a.carriedAs.length).map(a => ({ what: `Old ${a.kind} ${a.old}`, why: a.note })),
 ];
 
+// ---------- a default question for every answer a decider could be asked about ----------
+const RAISED = ['closed-in-writing', 'obstacle-in-writing', 'obstacle-in-outcomes', 'asked-on-form', 'addressed-in-writing'];
+for (const p of paths) for (const [c, byKey] of Object.entries(p.cells)) for (const [k, cl] of Object.entries(byKey)) {
+  const others = cl.status === 'silent' && othersObjecting({ paths }, p.id, c, k).length;
+  if (!others && !RAISED.includes(cl.status)) continue;
+  const opt = (condById[c].subgroups || condById[c].options).find(o => o.id === k);
+  if (!opt.ask) fail(`${c}.${k} can be raised with a decider (${p.id}) but has no default question in WORDS`);
+}
+
+// ---------- gaps ----------
+const gapList = [];
+const tag = (obj, id) => { if (!(obj.gaps ||= []).includes(id)) obj.gaps.push(id); };
+for (const g of C.GAPS) {
+  const on = g.on, at = { evidence: [...(on.evidence || [])], groups: on.groups || [], paths: on.paths || [], conditions: on.conditions || [], measures: on.measures || [], steps: on.steps || [], cells: [] };
+  if (on.evidenceWhere === 'summary-written-rule') at.evidence.push(...Object.values(evidence).filter(e => e.type === 'written-rule' && e.quoteIs === 'our-summary').map(e => e.id));
+  if (on.evidenceWhere === 'fragment-checked') at.evidence.push(...Object.values(evidence).filter(e => e.checkedAgainst).map(e => e.id));
+  for (const id of at.evidence) evidence[id] ? tag(evidence[id], g.id) : fail(`gap ${g.id}: no evidence item ${id}`);
+  for (const id of at.groups) groups.find(x => x.id === id) ? tag(groups.find(x => x.id === id), g.id) : fail(`gap ${g.id}: no group ${id}`);
+  for (const id of at.paths) pathById[id] ? tag(pathById[id], g.id) : fail(`gap ${g.id}: no path ${id}`);
+  for (const id of at.conditions) condById[id] ? tag(condById[id], g.id) : fail(`gap ${g.id}: no condition ${id}`);
+  for (const id of at.measures) measures[id] ? tag(measures[id], g.id) : fail(`gap ${g.id}: no measure ${id}`);
+  for (const id of at.steps) { const hit = paths.flatMap(p => p.steps).filter(s => s.id === id && !s.measure); hit.length ? hit.forEach(s => tag(s, g.id)) : fail(`gap ${g.id}: no unmeasured step ${id}`); }
+  for (const c of on.cells || []) for (const p of paths.filter(p => (c.paths || []).includes(p.id) || (c.groups || []).includes(p.group))) for (const k of c.answers) {
+    if (!p.cells[c.condition]?.[k]) { fail(`gap ${g.id}: ${p.id} has no cell ${c.condition}.${k}`); continue; }
+    tag(p.cells[c.condition][k], g.id); at.cells.push({ path: p.id, condition: c.condition, answer: k });
+  }
+  if (!Object.values(at).some(v => v.length)) fail(`gap ${g.id} attaches to nothing`);
+  gapList.push({ id: g.id, section: g.section, title: g.title, statement: [g.title, g.statement].filter(Boolean).join(' '), settledBy: g.settledBy, attachesTo: at });
+}
+const gapsMd = `# Gaps: where the evidence is thin, and what would settle each
+
+Written by \`build.mjs\` from the \`GAPS\` list in \`curation.mjs\`; edit it there. The same list is in \`paths.json\` under \`gaps\`, each attached to what it qualifies.
+` + C.GAP_SECTIONS.map(([id, title]) => `\n## ${title}\n\n` + C.GAPS.filter(g => g.section === id).map(g => `- **${g.title}**${g.statement ? ` ${g.statement}` : ''}${g.settledBy ? ` Settled by: ${g.settledBy}.` : ''}`).join('\n') + '\n').join('');
+for (const g of C.GAPS) if (!C.GAP_SECTIONS.some(([id]) => id === g.section)) fail(`gap ${g.id}: unknown section ${g.section}`);
+
 if (errors.length) { console.error(`${errors.length} problem${errors.length > 1 ? 's' : ''}:\n- ` + errors.join('\n- ')); process.exit(1); }
 
 const byType = {};
@@ -372,7 +442,7 @@ const model = {
   meta: {
     what: 'For a US host with given conditions: each path to a visa as a chain of steps, each step\'s decider and best measured rate, and the sourced evidence on how each decider treats each condition. See README.md.',
     builtBy: 'routes/paths/build.mjs', orderingRule: ORDERING_RULE,
-    counts: { paths: paths.length, groups: groups.length, conditions: conditions.length, evidence: Object.keys(evidence).length, evidenceByType: byType, replies: replies.length, measures: Object.keys(measures).length },
+    counts: { gaps: gapList.length, enquiries: enquiries.length, paths: paths.length, groups: groups.length, conditions: conditions.length, evidence: Object.keys(evidence).length, evidenceByType: byType, replies: replies.length, measures: Object.keys(measures).length },
   },
   statuses: STATUSES,
   evidenceTypes: [
@@ -393,8 +463,25 @@ const model = {
     { id: 'category-not-in-data', meaning: 'The placement file has no rows for this category.' },
     { id: 'not-applicable', meaning: 'No named sponsor decides this path.' },
   ],
-  conditions, deciders, measures, groups, paths, evidence, sources: usedSources,
+  origins: [
+    { id: 'decider', meaning: 'A sponsor\'s own statement, form, placement or reply.' },
+    { id: 'general', meaning: 'A rule, guidance or record of decisions from the State Department, the law or an agency. It binds every decider on that kind of path, so it does not tell sponsors apart.' },
+  ],
+  easeLevels: C.EASE_LEVELS,
+  enquiryStates: [
+    { id: 'not-asked', meaning: 'No question has been put to this sponsor about this answer.' },
+    { id: 'asked', meaning: 'A question was sent on dateAsked; no answer yet.' },
+    { id: 'answered', meaning: 'The sponsor answered; the reply is an evidence item and decides the cell.' },
+  ],
+  feeAmounts: [
+    { id: 'published', meaning: 'Every part of the amount is published by the sponsor or the government.' },
+    { id: 'published-in-part', meaning: 'The sponsor publishes its fee; insurance is assumed.' },
+    { id: 'estimated-from-other-sponsors', meaning: 'This sponsor publishes no fee. The amount is the mid-point of other sponsors\' fees.' },
+    { id: 'practitioner-estimate', meaning: 'Government fees are published; legal fees are practitioners\' estimates.' },
+  ],
+  conditions, deciders, measures, groups, paths, evidence, enquiries, gaps: gapList, sources: usedSources,
   oldModel: { accounting, dropped },
 };
 fs.writeFileSync(process.env.PATHS_OUT || path.join(HERE, 'paths.json'), JSON.stringify(model, null, 1) + '\n');
+if (!process.env.PATHS_OUT) fs.writeFileSync(path.join(HERE, 'GAPS.md'), gapsMd);
 console.log(`paths.json: ${paths.length} paths in ${groups.length} groups, ${conditions.length} conditions, ${Object.keys(evidence).length} evidence items`, byType);

@@ -908,3 +908,151 @@ export const PATH_NOTES = {
     { label: 'scope', text: 'One path for about 78 umbrella sponsors with near-identical rules. A single sponsor\'s rule is shown as an obstacle, because another sponsor may differ.' },
   ],
 };
+
+// ---------------------------------------------------------------------------------------------
+// Wording. `short` names a condition in a heading; `phrase` is how an answer reads inside a
+// sentence ("written against: a house where visitors also live"); `ask` is the question to put to
+// a decider about that answer when no evidence item carries a more specific one. The people are
+// "visitors" throughout.
+// ---------------------------------------------------------------------------------------------
+export const WORDS = {
+  hostForm: { short: 'Legal form',
+    phrase: { nonprofitDetermined: 'a recognised nonprofit, university or government body', nonprofitPending: 'a nonprofit with no IRS letter yet', forProfit: 'a for-profit company', none: 'no US legal entity' },
+    ask: { nonprofitDetermined: 'Do you accept a nonprofit organisation as a host?', nonprofitPending: 'Do you accept a nonprofit host whose 501(c)(3) application is still pending with the IRS?', forProfit: 'Do you accept a for-profit company as a host?', none: 'Can an organisation with no US legal entity or Employer Identification Number host?' } },
+  hostResearch: { short: 'Research by the host',
+    phrase: { yes: 'the host does research', no: 'the host does no research' },
+    ask: { yes: 'Does it matter to you whether the host itself carries out research?', no: 'Can an organisation that does no research of its own host a visitor who works on their own project?' } },
+  capExemption: { short: 'H-1B cap exemption',
+    phrase: { university: 'a university employer', affiliate: 'a university-related nonprofit', researchOrg: 'a nonprofit research organisation', qualifyingWork: 'a job that advances a university\'s mission', none: 'no cap exemption' },
+    ask: { university: 'Does this employer qualify as an institution of higher education for the cap exemption?', affiliate: 'Does this nonprofit\'s agreement with a university meet the test for a related or affiliated nonprofit?', researchOrg: 'Is research a fundamental activity of this nonprofit, as the cap exemption requires?', qualifyingWork: 'Does at least half of this job directly advance a qualifying institution\'s mission?', none: 'Is there any route to an H-1B for this job outside the annual lottery?' } },
+  hostStaff: { short: 'Employees on site',
+    phrase: { zero: 'no full-time employees on site', '1to4': '1 to 4 employees on site', '5plus': '5 or more employees on site' },
+    ask: { zero: 'Do you accept a host with no paid full-time employees at the site, where founders or volunteers work with the visitor?', '1to4': 'Do you accept a host with fewer than five full-time employees at the site?', '5plus': 'Is five full-time employees at the site enough for you?' } },
+  hostYears: { short: 'Time operating',
+    phrase: { under6m: 'operating under 6 months', '6to12m': 'operating 6 to 12 months', '1to2y': 'operating 1 to 2 years', '2plus': 'operating 2 years or more' },
+    ask: { under6m: 'Do you accept a host that has operated in the US for under six months?', '6to12m': 'Do you accept a host that has operated in the US for under a year?', '1to2y': 'Do you accept a host that has operated in the US for under two years?', '2plus': 'Is two years of operation in the US enough for you?' } },
+  hostWorkplace: { short: 'Where visitors work',
+    phrase: { dedicated: 'a workplace the host controls', shared: 'a co-working space or another organisation\'s premises', residential: 'a house where visitors also live', remote: 'mostly remote' },
+    ask: { dedicated: 'What do you need to see of the host\'s workplace?', shared: 'Do you accept a site in a co-working space or inside another organisation?', residential: 'Do you accept a site that is a house where the visitors both live and work?', remote: 'Is there any programme you sponsor where the visitor is away from the host\'s site more than 40% of the time?' } },
+  hostSupervisor: { short: 'Supervisor on site',
+    phrase: { yes: 'a named supervisor on site', no: 'no named supervisor on site' },
+    ask: { yes: 'May the visitor\'s supervisor be an unpaid founder or volunteer?', no: 'Must a named person at the site supervise each visitor, and may that person be unpaid?' } },
+  hostPay: { short: 'Pay from the host',
+    phrase: { zero: 'no pay from the host', under60k: 'pay under $60,000 a year', '60to100k': 'pay of $60,000 to $99,999 a year', '100kplus': 'pay of $100,000 a year or more' },
+    ask: { zero: 'Is it acceptable that the host pays the visitor nothing?', under60k: 'Is pay under $60,000 a year acceptable for this role?', '60to100k': 'Is pay of $60,000 to $99,999 a year acceptable for this role?', '100kplus': 'Is pay of $100,000 a year or more acceptable for this role?' } },
+  workForHost: { short: 'Work for the host',
+    phrase: { none: 'no work for the host', field: 'skilled work for the host', general: 'general help for the host' },
+    ask: { none: 'Is it acceptable that visitors do no work for the host and only pursue their own project?', field: 'May visitors do skilled work in their field for the host?', general: 'May visitors help the host with events, operations or chores alongside their own project?' } },
+  activity: { short: 'Main activity',
+    phrase: { research: 'research on a defined project', expertise: 'sharing expertise', training: 'a training plan run by the host', otherWork: 'other professional work' },
+    ask: { research: 'Does a visitor\'s own research project fit this category?', expertise: 'Does lecturing, advising or demonstrating skills fit this category?', training: 'Does a training plan run by the host fit this category?', otherWork: 'Does ordinary professional work for the host fit this category?' } },
+  field: { short: 'Field',
+    phrase: { stem: 'science and technology', social: 'social sciences, policy or humanities', arts: 'arts and culture', business: 'business or finance' },
+    ask: { stem: 'Do you sponsor programmes in science and technology, including AI?', social: 'Do you sponsor programmes in the social sciences, policy or humanities?', arts: 'Do you sponsor programmes in the arts, culture or design?', business: 'Do you sponsor programmes in business, management or finance?' } },
+  stayMonths: { short: 'Length of stay',
+    phrase: { upTo3: 'stays up to 3 months', '4to6': 'stays of 4 to 6 months', '7to12': 'stays of 7 to 12 months', over12: 'stays over 12 months' },
+    ask: { upTo3: 'Is a stay of up to three months possible?', '4to6': 'Is a stay of four to six months possible?', '7to12': 'Is a stay of seven to twelve months possible?', over12: 'Is a stay of more than twelve months possible?' } },
+  feeBudget: { short: 'Fee budget',
+    phrase: { under600: 'a fee budget under $600', '600to1999': 'a fee budget of $600 to $1,999', '2000to4999': 'a fee budget of $2,000 to $4,999', '5000to9999': 'a fee budget of $5,000 to $9,999', '10000plus': 'a fee budget of $10,000 or more' }, ask: {} },
+  nationality: { short: 'Nationality',
+    phrase: { vwpOther: 'visitors from Visa Waiver countries', e3: 'Australians', h1b1: 'Chileans or Singaporeans', tn: 'Canadians or Mexicans', other: 'visitors from countries on no list', bondOnly: 'visitors from B-visa bond countries', banPartial: 'visitors from partial travel-ban countries', banFull: 'visitors from full travel-ban countries' },
+    ask: { vwpOther: 'Is this path open to citizens of Visa Waiver countries?', e3: 'Is this path open to Australian citizens?', h1b1: 'Is this path open to citizens of Chile or Singapore?', tn: 'Is this path open to citizens of Canada or Mexico?', other: 'Is this path open to citizens of countries on none of the special lists?', bondOnly: 'Must a citizen of a B-visa bond country post a bond on this path?', banPartial: 'Is any exception open to a citizen of a partial travel-ban country?', banFull: 'Is any exception open to a citizen of a full travel-ban country?' } },
+  visitorReady: { short: 'Visitor visa in hand',
+    phrase: { with: 'visitors who need no new visa', without: 'visitors who need a new visa' },
+    ask: { with: 'Does the visa the visitor holds cover this purpose?', without: 'Which visa must a visitor without a usable B visa apply for?' } },
+  degree: { short: 'Degree',
+    phrase: { with: 'visitors with a degree', without: 'visitors without a degree' },
+    ask: { with: 'Beyond a bachelor\'s degree, what experience do you require of the visitor?', without: 'Do you accept a visitor with no bachelor\'s degree who has years of experience in the field?' } },
+  priorJ: { short: 'Recent J visa',
+    phrase: { with: 'visitors recently on a J visa', without: 'visitors with no recent J stay' },
+    ask: { with: 'Which category can you offer a visitor who was in the US on a J visa within the last twelve months?', without: 'Does a visitor with no recent J stay face any waiting period?' } },
+  stayIntent: { short: 'Plans after the stay',
+    phrase: { with: 'visitors who intend to stay afterwards', without: 'visitors who intend to leave' },
+    ask: { with: 'How should a visitor who hopes to stay in the US afterwards show that they will leave at the end of this stay?', without: 'What must a visitor show to prove they will leave at the end of the stay?' } },
+  extraordinary: { short: 'O-1A standard',
+    phrase: { with: 'visitors who could meet the O-1A standard', without: 'visitors who could not meet the O-1A standard' },
+    ask: { with: 'Does this visitor\'s record meet at least three of the eight O-1A criteria?', without: 'Is there any basis for O-1A for a visitor who meets fewer than three of the eight criteria?' } },
+  selfFunded: { short: 'Own money',
+    phrase: { with: 'visitors living on their own money', without: 'visitors with outside funding or host pay' },
+    ask: { with: 'Do you accept a visitor funded only by personal or family savings, and how much must they show per month?', without: 'What proof of funding do you need from a visitor with a grant, fellowship or home salary?' } },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Gaps: where the evidence is thin and what would settle it. Each attaches to what it qualifies.
+// build.mjs writes GAPS.md from this list.
+//   on: { evidence, groups, paths, conditions, measures: ids;
+//         cells: { groups | paths, condition, answers }; model: true for the whole model }
+// ---------------------------------------------------------------------------------------------
+const CATALOGUE = ['cenet', 'cultural-vistas', 'ciee', 'iie', 'irex', 'aic', 'shrm', 'intrax', 'stage-global', 'pan-atlantic', 'aifs', 'iaa', 'gravity'];
+const TOO_NEW = ['aic', 'aifs', 'cenet', 'gravity', 'intrax', 'shrm', 'stage-global'];
+export const GAP_SECTIONS = [['stance', 'Sponsors\' stance'], ['precedents', 'Precedents'], ['measures', 'Measures'], ['sources', 'Sources']];
+export const GAPS = [
+  { id: 'no-replies', section: 'stance', title: 'No sponsor has answered anything yet.', statement: '`replies.csv` holds no answers.', settledBy: 'sending each sponsor its open questions', on: { groups: CATALOGUE } },
+  { id: 'residential-site', section: 'stance', title: 'A house where visitors live and work.', statement: 'No sponsor text addresses it for scholars; several exclude "home offices" or "residential facilities".', settledBy: 'a reply from each sponsor', on: { conditions: ['hostWorkplace'], cells: [{ groups: CATALOGUE, condition: 'hostWorkplace', answers: ['residential'] }] } },
+  { id: 'ciee-home-office-scope', section: 'stance', title: 'CIEE\'s home-office sentence.', statement: 'It follows both the intern list and the scholar list without saying which it covers.', settledBy: 'a reply from CIEE', on: { evidence: ['ciee.home-offices'] } },
+  { id: 'cenet-accredited-line', section: 'stance', title: 'Cenet\'s "Be an accredited post-secondary institution".', statement: 'Added in 2026 to a page that also covers Professors and still markets to businesses.', settledBy: 'a reply from Cenet', on: { evidence: ['cenet.accredited-institution'] } },
+  { id: 'shrm-closure-one-list', section: 'stance', title: 'SHRM\'s closure rests on one list', statement: 'on its inquiry form ("camps or residential facilities ... or home offices"). It may be meant for camps and care homes.', settledBy: 'a reply from SHRM', on: { evidence: ['shrm.no-residential'] } },
+  { id: 'cv-first-form', section: 'stance', title: 'Cultural Vistas\' first form', statement: 'shows every new host the five-staff, one-year and residential questions, though its eligibility sheet applies them to interns only.', settledBy: 'a reply, or a host completing the form', on: { evidence: ['cv.form-five-staff', 'cv.form-one-year', 'cv.form-ineligible-list', 'cv.form-ineligible-question'] } },
+  { id: 'cv-supervisor-dropped', section: 'stance', title: 'Cultural Vistas\' on-site supervisor line', statement: 'is in the 2023 sheet and absent from the 2026 one.', settledBy: 'a reply', on: { evidence: ['cv.supervisor-2023'] } },
+  { id: 'aic-six-employees-scope', section: 'stance', title: 'The Immigration Council\'s "at least 6 employees onsite"', statement: 'says "all organizations" but sits in a section on site visits.', settledBy: 'a reply', on: { evidence: ['aic.all-orgs-six'] } },
+  { id: 'stage-global-thin', section: 'stance', title: 'Stage-Global', statement: 'publishes host rules for Research Scholars only, and its designation could not be confirmed.', settledBy: 'State\'s sponsor list, and a reply on Specialist and Short-term Scholar hosts', on: { groups: ['stage-global'] } },
+  { id: 'iie-part-personal-funds', section: 'stance', title: 'IIE and self-funding.', statement: 'Its fact sheets rule it out; one host university\'s 2024 form accepts personal funds for part of the amount.', settledBy: 'a reply on whether part personal funding is accepted', on: { evidence: ['iie.no-self-funded', 'iie.no-self-funded-specialist'] } },
+  { id: 'pending-501c3', section: 'stance', title: 'Pending 501(c)(3).', statement: 'No decider distinguishes a pending application from a recognised nonprofit.', settledBy: 'a reply from any sponsor', on: { cells: [{ groups: CATALOGUE, condition: 'hostForm', answers: ['nonprofitPending'] }] } },
+  { id: 'volunteers-as-staff', section: 'stance', title: 'Volunteers and unpaid founders.', statement: 'No sponsor says whether they count as staff or may supervise.', settledBy: 'a reply', on: { conditions: ['hostStaff', 'hostSupervisor'] } },
+  { id: 'irex-specialist-rules', section: 'stance', title: 'IREX\'s Specialist path.', statement: 'Its host rules are written for scholars; nothing is published for Specialists.', settledBy: 'a reply', on: { paths: ['irex.specialist'] } },
+  { id: 'no-published-criteria', section: 'stance', title: 'AIFS, Pan Atlantic and sponsors not listed here', statement: 'publish no host criteria for scholars. Their cells are silent, which is not acceptance.', settledBy: 'a reply, or AIFS\'s rules when it opens in January 2027', on: { groups: ['aifs', 'pan-atlantic', 'other-sponsor'] } },
+  { id: 'host-age-unstated', section: 'stance', title: 'How long the host has operated.', statement: 'Among scholar sponsors only IA&A and Gravity state a minimum.', settledBy: 'replies', on: { conditions: ['hostYears'] } },
+
+  { id: 'too-new-for-file', section: 'precedents', title: 'Eighteen paths at nine sponsors are too new for the placement file,', statement: 'which ends in 2023.', settledBy: 'a newer release of the file', on: { groups: TOO_NEW, paths: ['irex.specialist', 'pan-atlantic.short-term-scholar'] } },
+  { id: 'sts-not-in-file', section: 'precedents', title: 'Short-term Scholar placements are not in the file.', statement: '', settledBy: 'a release that includes the category', on: { paths: ['ciee.short-term-scholar', 'cultural-vistas.short-term-scholar', 'iie.short-term-scholar', 'irex.short-term-scholar', 'iaa.short-term-scholar'] } },
+  { id: 'hosts-unmatched', section: 'precedents', title: 'Most hosts could not be matched to tax records', statement: '(CIEE: 55 of 285 scholar hosts matched). "No small host found" is weak evidence.', settledBy: 'matching by address, or by hand for the sponsors that matter', on: { groups: ['ciee', 'cultural-vistas', 'iie', 'irex', 'iaa', 'pan-atlantic'] } },
+  { id: 'iaa-ev-residence', section: 'precedents', title: 'IA&A\'s six "EV Residence" sites', statement: 'are known from the site name only.', settledBy: 'checking the addresses in the file', on: { evidence: ['iaa.ev-residence-sites'] } },
+  { id: 'few-precedents-match', section: 'precedents', title: 'Only two precedents match a condition', statement: '(CIEE\'s zero-employee host, IIE\'s host with two to three employees). The other eight show a small or young host without saying which answer it matches; one of them (IIE\'s Orlando Hoshuko) reported no employees the year after its placement.', settledBy: 'reading each host\'s filings against each condition', on: { evidence: ['ciee.precedent.emengini-institute-for-comparative-global-studies', 'ciee.precedent.bensalem-soccer-academy', 'iaa.precedent.noosphere-arts', 'iaa.precedent.nxthvn', 'iie.precedent.orlando-hoshuko', 'iie.precedent.bluenumber-foundation', 'iie.precedent.international-brazilian-opera-company', 'iie.precedent.king-sejong-institute-center-usa'] } },
+  { id: 'no-residential-precedent', section: 'precedents', title: 'No precedent shows a residential worksite', statement: 'for a scholar.', settledBy: null, on: { cells: [{ groups: ['ciee', 'cultural-vistas', 'iie', 'irex', 'iaa', 'pan-atlantic'], condition: 'hostWorkplace', answers: ['residential'] }] } },
+
+  { id: 'host-acceptance-unknown', section: 'measures', title: 'How often a sponsor accepts a host is unknown for every sponsor.', statement: '', settledBy: 'a sponsor sharing counts; nothing public has them', on: { steps: ['sponsor-accepts-host'] } },
+  { id: 'j1-refusals-not-split', section: 'measures', title: 'J-1 consular refusals are not split by category or sponsor.', statement: 'The 11% covers summer work travel and au pairs too.', settledBy: 'a State release by category; none exists', on: { measures: ['consular.j1'] } },
+  { id: 'esta-denials-old', section: 'measures', title: 'ESTA denials', statement: 'were last given for FY2020, as percentages only.', settledBy: 'new CBP figures', on: { measures: ['esta.denial'] } },
+  { id: 'border-unpublished', section: 'measures', title: 'Refusals at the border', statement: 'are not published by visa class.', settledBy: null, on: { steps: ['border-admits'] } },
+  { id: 'h1b-no-cap-exempt-flag', section: 'measures', title: 'H-1B denials cannot be limited to cap-exempt petitions,', statement: 'and employer income stands in for staff. The smallest band is 70 employers; one accounts for 6 of its 23 denials.', settledBy: 'USCIS data with a cap-exempt flag; none is public', on: { measures: ['uscis.h1b'], evidence: ['h1b.small-nonprofit-denials'] } },
+  { id: 'o1-no-size-data', section: 'measures', title: 'O-1 denials are not published by petitioner size,', statement: 'and no source shows an unpaid, self-funded O-1A approved.', settledBy: 'a lawyer\'s view; a FOIA release', on: { measures: ['uscis.o'], evidence: ['o1.wage-evidence'] } },
+  { id: 'tn-canadians-border', section: 'measures', title: 'TN for Canadians', statement: 'is decided at the border, where nothing is published. The 43% refusal rate is for TN visas, mostly Mexican applicants.', settledBy: null, on: { measures: ['consular.tn'] } },
+  { id: 'lca-rate-not-computed', section: 'measures', title: 'E-3 and H-1B1 labour condition applications', statement: 'by small nonprofits were counted but their certification rate was not computed.', settledBy: 'one pass over the Department of Labor files', on: { paths: ['e3', 'h1b1'] } },
+  { id: 'appeals-are-denials-only', section: 'measures', title: 'Appeal decisions are appealed denials only.', statement: 'They show reasons, not rates.', settledBy: null, on: { evidence: ['o1.agent-appeals', 'o1.residential-worksite', 'h1b.exemption-appeals', 'h1b.tiny-staff-appeals', 'h1b.home-address-appeals'] } },
+
+  { id: 'summary-only-rules', section: 'sources', title: 'Nine written rules rest on our summary of a page,', statement: 'not the page\'s words (`quoteIs: our-summary`), so they cannot close or accept anything. Three are on scholar paths: IREX\'s infrastructure line, the Council\'s specialist education line and IA&A\'s degree line.', settledBy: 'saving each page and quoting it', on: { evidenceWhere: 'summary-written-rule' } },
+  { id: 'quotes-without-saved-page', section: 'sources', title: 'Two quotes exist only in our vetting notes,', statement: 'with no saved page behind them: CIEE\'s "Proof of funds" and AIFS\'s "unpaid internships may be acceptable".', settledBy: 'saving both pages', on: { evidence: ['ciee.proof-of-funds', 'aifs.it.unpaid'] } },
+  { id: 'fragment-checked-quotes', section: 'sources', title: 'Five quotes are checked against fragments', statement: 'of the saved text, because form blanks or a two-column layout break the sentence (IIE\'s 2009 form, IREX\'s registration form, Pan Atlantic\'s sample letter).', settledBy: null, on: { evidenceWhere: 'fragment-checked' } },
+  { id: 'fees-estimated', section: 'sources', title: 'Fees for six sponsors are a mid-point of other sponsors\' fees', statement: '(Cenet, CIEE, IREX, Intrax, Pan Atlantic, AIFS); SHRM\'s and Gravity\'s insurance is assumed. Each is labelled in `practical.fees.amountIs`.', settledBy: 'a quote from each sponsor', on: { groups: ['cenet', 'ciee', 'irex', 'intrax', 'pan-atlantic', 'aifs', 'shrm', 'gravity'] } },
+  { id: 'our-readings', section: 'sources', title: 'Our readings of the regulation', statement: 'on general help for the host, and on guided training, are labelled as readings and carried as obstacles.', settledBy: 'a sponsor\'s or a lawyer\'s view', on: { evidence: ['state.pay-inside-programme', 'law.it.guided-training', 'law.it.sharing-expertise'] } },
+];
+
+// How readily an organiser knows the answer. Questions are asked in this order: known, decision,
+// depends-on-visitors.
+export const EASE_LEVELS = [
+  { id: 'known', meaning: 'The organiser knows it without thinking.' },
+  { id: 'decision', meaning: 'The organiser can settle it, but has to decide or check.' },
+  { id: 'depends-on-visitors', meaning: 'It depends on who actually comes and may not be known yet.' },
+];
+export const EASE = {
+  hostForm: ['known', 'The organisation knows its own legal form.'],
+  hostResearch: ['known', 'The organisation knows whether it does research.'],
+  hostStaff: ['known', 'A headcount of paid full-time employees at the site.'],
+  hostYears: ['known', 'The date the organisation began operating.'],
+  hostWorkplace: ['known', 'The address where visitors will be.'],
+  field: ['known', 'The field the programme is in.'],
+  capExemption: ['decision', 'Which exemption applies is a legal test that usually needs a lawyer to check.'],
+  hostSupervisor: ['decision', 'The organiser has to name someone who will be at the site.'],
+  hostPay: ['decision', 'The organiser sets it, and may not have decided.'],
+  workForHost: ['decision', 'The organiser designs what visitors do for the host.'],
+  activity: ['decision', 'The organiser designs the programme; one main activity has to be picked.'],
+  stayMonths: ['decision', 'The organiser sets the length, often with some room.'],
+  feeBudget: ['decision', 'A budget people are often unsure of until they see the fees.'],
+  nationality: ['depends-on-visitors', 'It depends on who applies.'],
+  visitorReady: ['depends-on-visitors', 'It depends on the visa or passport each visitor already holds.'],
+  degree: ['depends-on-visitors', 'It depends on who applies.'],
+  priorJ: ['depends-on-visitors', 'It depends on each visitor\'s recent travel.'],
+  stayIntent: ['depends-on-visitors', 'Each visitor\'s own plans, which the organiser may not know.'],
+  extraordinary: ['depends-on-visitors', 'It depends on each visitor\'s record and needs a lawyer\'s view.'],
+  selfFunded: ['depends-on-visitors', 'It depends on each visitor\'s funding, unless the programme provides it.'],
+};
