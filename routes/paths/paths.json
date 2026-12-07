@@ -17002,11 +17002,11 @@
       "outOfScope": []
      },
      "without": {
-      "status": "accepted-in-writing",
+      "status": "addressed-in-writing",
       "evidence": [
        {
         "id": "aic.specialist-any-education",
-        "direction": "allows"
+        "direction": "neutral"
        }
       ],
       "outOfScope": [
@@ -24051,11 +24051,11 @@
       "outOfScope": []
      },
      "residential": {
-      "status": "precedent-exists",
+      "status": "silent",
       "evidence": [
        {
         "id": "iaa.ev-residence-sites",
-        "direction": "for"
+        "direction": "neutral"
        },
        {
         "id": "iaa.cub-creek",
@@ -27965,7 +27965,8 @@
   "aic.specialist-any-education": {
    "id": "aic.specialist-any-education",
    "type": "written-rule",
-   "direction": "allows",
+   "direction": "neutral",
+   "directionNote": "Authored as \"allows\". Read as \"neutral\" because the saved text is our summary of the page, not the decider's words.",
    "by": "aic",
    "byLabel": "American Immigration Council",
    "categories": [
@@ -28161,7 +28162,7 @@
    ],
    "text": "SHRM's sponsorship brochure lists corporations and non-profit organisations among those it serves.",
    "quote": "Non-profit Organizations",
-   "quoteIs": "our-summary",
+   "quoteIs": "verbatim",
    "source": "scan-shrm-orgs",
    "alsoSources": [],
    "date": "2026-12-05",
@@ -28897,7 +28898,7 @@
    "id": "aifs.it.four-staff",
    "type": "written-rule",
    "direction": "against",
-   "directionNote": "Authored as a closing rule. Read as an obstacle because the saved text is our summary of the page, not the decider's words.",
+   "directionNote": "Authored as \"closes\". Read as \"against\" because the saved text is our summary of the page, not the decider's words.",
    "by": "aifs",
    "byLabel": "AIFS Professional Pathways",
    "categories": [
@@ -28928,7 +28929,7 @@
    "id": "aifs.it.one-year",
    "type": "written-rule",
    "direction": "against",
-   "directionNote": "Authored as a closing rule. Read as an obstacle because the saved text is our summary of the page, not the decider's words.",
+   "directionNote": "Authored as \"closes\". Read as \"against\" because the saved text is our summary of the page, not the decider's words.",
    "by": "aifs",
    "byLabel": "AIFS Professional Pathways",
    "categories": [
@@ -29238,7 +29239,7 @@
   "iaa.ev-residence-sites": {
    "id": "iaa.ev-residence-sites",
    "type": "precedent",
-   "direction": "for",
+   "direction": "neutral",
    "by": "iaa",
    "byLabel": "International Arts & Artists",
    "categories": [
@@ -29248,7 +29249,7 @@
    "answers": [
     "residential"
    ],
-   "text": "IA&A listed a residence as the site of activity for six Research Scholar placements. Known only from the site name the sponsor typed; nothing shows who the host was or what was done there.",
+   "text": "IA&A listed a residence as the site of activity for six Research Scholar placements. Known only from the site name the sponsor typed; nothing shows who the host was or what was done there, so it is listed without being counted as a precedent.",
    "quote": "IA&A also recorded six Research Scholar sites named \"EV Residence\" (2017-20, five cities).",
    "quoteIs": "our-summary",
    "source": "vet:sevis-hosts",

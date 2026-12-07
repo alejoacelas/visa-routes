@@ -53,7 +53,7 @@ function resolveSource(item) {
   const s = SOURCES[item.src];
   if (!s) { fail(`${item.id}: unknown source ${item.src}`); return null; }
   usedSources[s.id] = { id: s.id, title: s.title, url: s.url, date: s.checked, dateKind: 'checked', savedCopy: s.localFile, savedCopyIs: s.localFileIs };
-  return { id: s.id, file: item.file ?? s.localFile, quote: item.quote ?? s.quote, date: s.checked, dateKind: 'checked', summary: s.localFileIs === 'summary' };
+  return { id: s.id, file: item.file ?? s.localFile, quote: item.quote ?? s.quote, date: s.checked, dateKind: 'checked', summary: s.localFileIs === 'summary' && !item.file };
 }
 function sourceRef(id) {
   const s = SOURCES[id];
@@ -232,9 +232,10 @@ for (const it of authored) {
   }
   const quoteIs = it.ourWords ? 'our-note' : src.summary ? 'our-summary' : it.type === 'precedent' ? 'record' : 'verbatim';
   let direction = it.dir, directionNote;
-  if (direction === 'closes' && quoteIs !== 'verbatim' && it.type !== 'reply') {
-    direction = 'against';
-    directionNote = 'Authored as a closing rule. Read as an obstacle because the saved text is our summary of the page, not the decider\'s words.';
+  // Only the decider's own words can close a path or count as acceptance.
+  if (it.type === 'written-rule' && quoteIs !== 'verbatim' && (direction === 'closes' || direction === 'allows')) {
+    directionNote = `Authored as "${direction}". Read as "${direction === 'closes' ? 'against' : 'neutral'}" because the saved text is our summary of the page, not the decider's words.`;
+    direction = direction === 'closes' ? 'against' : 'neutral';
   }
   const e = {
     id: it.id, type: it.type, direction, ...(directionNote ? { directionNote } : {}), by: it.by, byLabel: deciders[it.by]?.label ?? it.by[0].toUpperCase() + it.by.slice(1),
