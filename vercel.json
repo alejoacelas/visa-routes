@@ -1,9 +1,35 @@
 {
   "redirects": [
-    { "source": "/", "destination": "/routes/paths/site/", "permanent": false },
-    { "source": "/site/:rest*", "destination": "/routes/paths/site/:rest*", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/routes/paths/site/",
+      "permanent": false
+    },
+    {
+      "source": "/site",
+      "destination": "/routes/paths/site/",
+      "permanent": false
+    },
+    {
+      "source": "/site/",
+      "destination": "/routes/paths/site/",
+      "permanent": false
+    },
+    {
+      "source": "/site/:rest+",
+      "destination": "/routes/paths/site/:rest+",
+      "permanent": false
+    }
   ],
   "headers": [
-    { "source": "/(.*)\\.(md|txt|csv)", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }
+    {
+      "source": "/(.*)\\.(md|txt|csv)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    }
   ]
 }
