@@ -7,17 +7,17 @@ import { EXAMPLE } from './words.js';
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 let model, answers, lastRoute;
+// Not answers, so not in the address: a tick-several question still being answered keeps its place
+// (`hold`), and questions skipped on the first screen stay skipped until the page is reloaded.
+const ui = { hold: null, skipped: [] };
 
-function draw({ keepPlace = false } = {}) {
+function draw({ keepPlace = false, focus = null } = {}) {
   const ctx = makeContext(model, evaluate, answers);
-  const view = render(ctx, location.hash);
-  const routeKey = location.hash;
-  const sameRoute = routeKey === lastRoute;
-  // Keep folds open and focus in place when only the answers changed.
+  const view = render(ctx, location.hash, ui);
+  const sameRoute = location.hash === lastRoute;
+  // Keep folds open and the page where it is when only the answers changed.
   const open = new Set([...main.querySelectorAll('details[data-k]')].filter(d => d.open).map(d => d.dataset.k));
   const closed = new Set([...main.querySelectorAll('details[data-k]')].filter(d => !d.open).map(d => d.dataset.k));
-  const f = document.activeElement;
-  const focusSel = f?.dataset?.set ? `[data-set="${CSS.escape(f.dataset.set)}"][data-val="${CSS.escape(f.dataset.val)}"]` : null;
   const y = window.scrollY;
   main.innerHTML = view.html;
   nav.innerHTML = view.nav;
@@ -25,19 +25,22 @@ function draw({ keepPlace = false } = {}) {
   if (sameRoute || keepPlace) {
     for (const d of main.querySelectorAll('details[data-k]')) { if (open.has(d.dataset.k)) d.open = true; else if (closed.has(d.dataset.k)) d.open = false; }
     window.scrollTo(0, y);
-    if (focusSel) main.querySelector(focusSel)?.focus({ preventScroll: true });
-  } else if (view.route === 'you' && view.arg) {
-    document.getElementById(`q-${view.arg}`)?.scrollIntoView({ block: 'start' });
+    if (focus) {
+      // The button just pressed, or, when its question has moved away, the question now in its place.
+      const same = main.querySelector(`[data-set="${CSS.escape(focus.id)}"][data-val="${CSS.escape(focus.val)}"]`);
+      const stayed = !focus.wasOpen || main.querySelector(`[data-open-q="${CSS.escape(focus.id)}"]`);
+      (stayed ? same : main.querySelector('#next-h, [data-open-q] h3'))?.focus({ preventScroll: true });
+    }
   } else {
     window.scrollTo(0, 0);
   }
-  lastRoute = routeKey;
+  lastRoute = location.hash;
 }
 
-function setAnswers(next) {
+function setAnswers(next, focus) {
   answers = next;
   history.replaceState(null, '', `${location.pathname}${answersToSearch(model, answers)}${location.hash}`);
-  draw({ keepPlace: true });
+  draw({ keepPlace: true, focus });
 }
 
 main.addEventListener('click', async ev => {
@@ -45,16 +48,23 @@ main.addEventListener('click', async ev => {
   if (set) {
     const id = set.dataset.set, val = set.dataset.val, next = { ...answers };
     const cond = model.conditions.find(c => c.id === id);
+    const wasOpen = !!set.closest('[data-open-q]');
     if (cond.kind === 'groups') {
       const cur = new Set(next[id] ?? []);
       cur.has(val) ? cur.delete(val) : cur.add(val);
       if (cur.size) next[id] = cond.options.map(o => o.id).filter(o => cur.has(o)); else delete next[id];
-    } else if (next[id] === val) delete next[id];
-    else next[id] = val;
-    return setAnswers(next);
+      if (wasOpen) ui.hold = id;
+    } else {
+      if (next[id] === val) delete next[id]; else next[id] = val;
+      ui.hold = null;
+    }
+    return setAnswers(next, { id, val, wasOpen });
   }
-  if (ev.target.closest('[data-example]')) return setAnswers({ ...EXAMPLE });
-  if (ev.target.closest('[data-clear]')) return setAnswers({});
+  if (ev.target.closest('[data-done]')) { const id = ui.hold; ui.hold = null; return draw({ keepPlace: true, focus: { id, val: '', wasOpen: true } }); }
+  const skip = ev.target.closest('[data-skip]');
+  if (skip) { ui.skipped.push(skip.dataset.skip); return draw({ keepPlace: true, focus: { id: skip.dataset.skip, val: '', wasOpen: true, skipped: true } }); }
+  if (ev.target.closest('[data-example]')) { ui.hold = null; return setAnswers({ ...EXAMPLE }); }
+  if (ev.target.closest('[data-clear]')) { ui.hold = null; ui.skipped = []; return setAnswers({}); }
   const copy = ev.target.closest('[data-copy]');
   if (copy) {
     const label = copy.textContent;
@@ -72,7 +82,7 @@ main.addEventListener('click', async ev => {
   }
 });
 
-window.addEventListener('hashchange', () => draw());
+window.addEventListener('hashchange', () => { ui.hold = null; draw(); });
 window.addEventListener('popstate', () => { answers = parseAnswers(model, location.search); draw(); });
 
 try {

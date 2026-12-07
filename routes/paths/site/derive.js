@@ -29,10 +29,11 @@ export function answersToSearch(model, answers) {
 
 // ---------- wording ----------
 
-export const condShort = (ctx, id) => W.COND[id] ?? ctx.conds[id]?.question ?? id;
+export const condShort = (ctx, id) => ctx.conds[id]?.short ?? ctx.conds[id]?.question ?? id;
 export function answerShort(ctx, condId, key) {
   const c = ctx.conds[condId];
-  return W.ANSWER[condId]?.[key] ?? (c?.subgroups || c?.options || []).find(o => o.id === key)?.label ?? key;
+  const o = (c?.subgroups || c?.options || []).find(x => x.id === key);
+  return o?.phrase ?? o?.label ?? key;
 }
 export const groupShort = (ctx, id) => W.GROUP_SHORT[id] ?? ctx.MG[id]?.label ?? id;
 export function pathShort(ctx, id) {
@@ -42,11 +43,16 @@ export function pathShort(ctx, id) {
 export const pathFull = (ctx, id) => { const p = ctx.MP[id]; return ctx.MG[p.group].paths.length > 1 ? `${groupShort(ctx, p.group)}: ${W.CATEGORY[p.category] ?? p.label}` : groupShort(ctx, p.group); };
 export const groupNames = (ctx, pathIds) => [...new Set(pathIds.map(id => ctx.MP[id].group))].map(g => groupShort(ctx, g));
 
+// The mark and plain label for a cell. A favourable cell that rests only on rules binding every
+// decider is "allowed by the rules" (kind ok): it says nothing in this sponsor's favour.
+const GOOD = ['confirmed-by-reply', 'accepted-in-writing', 'precedent-exists'];
 export function statusOf(cell) {
-  const id = cell.status === 'silent' && cell.othersObject?.length ? 'silent-others-object' : cell.status;
+  let id = cell.status;
+  if (id === 'silent' && (cell.silentWhileOthersObject ?? cell.othersObject?.length)) id = 'silent-others-object';
+  else if (GOOD.includes(id) && !cell.evidence?.some(e => e.origin === 'decider' && (e.direction === 'for' || e.direction === 'allows'))) id = 'allowed-by-rules';
   return { id, ...W.STATUS[id] };
 }
-const KIND_ORDER = ['closes', 'against', 'ask', 'said', 'for', 'silent'];
+const KIND_ORDER = ['closes', 'against', 'ask', 'said', 'for', 'ok', 'silent'];
 export const kindRank = k => KIND_ORDER.indexOf(k);
 
 export function fmtDate(iso) {
@@ -106,51 +112,34 @@ export function answeredKeys(ctx) {
 }
 
 // The cells of one evaluated path, flat.
-export function pathCells(p) {
-  return p.steps.flatMap(s => s.conditions.filter(c => c.answered).flatMap(c => c.cells.map(cell => ({ step: s.id, cond: c.condition, ...cell }))));
-}
 export function cellAt(p, cond, key) {
   for (const s of p.steps) for (const c of s.conditions) if (c.condition === cond && c.answered) { const cell = c.cells.find(x => x.answer === key); if (cell) return cell; }
   return null;
 }
 export const weighs = (mp, cond) => mp.steps.some(s => s.conditions.includes(cond));
 
-// One sponsor or visa: its paths, why any are closed, and its answers merged across the paths
-// still open (or across all of them when the whole group is closed).
+// One sponsor or visa: its paths, why any are closed, and its answered cells as evaluate() merged
+// them across categories. Each variant is shown for the paths still open, or for all of them when
+// the whole group is closed.
 export function groupView(ctx, gid) {
   const g = ctx.MG[gid], gr = ctx.G[gid];
   const paths = g.paths.map(id => ctx.P[id]);
   const live = paths.filter(p => p.tier !== 'closed-in-writing');
   const basis = live.length ? live : paths;
-  const merged = new Map();
-  for (const p of basis) for (const cell of pathCells(p)) {
-    // Categories that stand differently on the same answer stay apart, each named.
-    const st = statusOf(cell), k = `${cell.cond}|${cell.answer}|${st.id}`;
-    const m = merged.get(k) ?? { cond: cell.cond, key: cell.answer, step: cell.step, paths: [], kind: st.kind, status: st, evidence: new Map(), outOfScope: new Set(), othersObject: new Set(), mixed: false };
-    m.paths.push(p.id); m.mixed ||= cell.mixed;
-    for (const e of cell.evidence) if (!m.evidence.has(e.id)) m.evidence.set(e.id, e.direction);
-    for (const id of cell.outOfScope) m.outOfScope.add(id);
-    for (const id of cell.othersObject) m.othersObject.add(id);
-    merged.set(k, m);
-  }
-  const cells = [...merged.values()].map(m => ({ ...m, evidence: [...m.evidence].map(([id, direction]) => ({ id, direction })), outOfScope: [...m.outOfScope], othersObject: [...m.othersObject], allPaths: m.paths.length === basis.length }))
-    .sort((a, b) => kindRank(a.kind) - kindRank(b.kind));
-  // A point to raise is any merged cell that evaluate() lists under pointsToRaise on some path.
-  const raised = new Map();
-  for (const p of basis) for (const r of p.pointsToRaise) {
-    const k = `${p.id}|${r.condition}|${r.answer}`;
-    raised.set(k, r.ask);
-  }
-  const points = cells.map(c => ({ ...c, raisedOn: c.paths.filter(id => raised.has(`${id}|${c.cond}|${c.key}`)) })).filter(c => c.raisedOn.length)
-    .map(c => ({ ...c, ask: [...new Set(c.raisedOn.flatMap(id => raised.get(`${id}|${c.cond}|${c.key}`)))] }));
+  const cells = gr.cells.flatMap(c => c.variants.map(v => {
+    const on = live.length ? v.openPaths : v.paths;
+    const status = statusOf(v);
+    return { ...v, cond: c.condition, key: c.answer, step: c.step, paths: on, status, kind: status.kind, allPaths: on.length === basis.length };
+  }).filter(v => v.paths.length)).sort((a, b) => kindRank(a.kind) - kindRank(b.kind));
   const closed = paths.filter(p => p.tier === 'closed-in-writing').map(p => ({ path: p.id, by: p.closedBy }));
   const part = paths.filter(p => p.tier === 'closed-for-part').map(p => ({ path: p.id, by: p.closedForPart }));
-  const coverage = [...new Set(g.paths.map(id => ctx.MP[id].precedents.coverage))];
   const since = g.paths.map(id => ctx.MP[id].precedents.since).filter(Boolean)[0];
   return {
-    g, tier: gr.tier, paths, basis, cells, points, closed, part, coverage, since,
+    g, tier: gr.tier, paths, basis, cells, closed, part, since, enquiry: gr.enquiry, gaps: gr.gaps,
+    points: cells.filter(c => c.raised),
     tooNew: g.paths.every(id => ctx.MP[id].precedents.coverage === 'too-new-to-show'),
-    favour: cells.filter(c => c.kind === 'for'), against: cells.filter(c => c.kind === 'closes' || c.kind === 'against'),
+    favour: cells.filter(c => c.kind === 'for'), allowed: cells.filter(c => c.kind === 'ok'),
+    against: cells.filter(c => c.kind === 'closes' || c.kind === 'against'),
     silent: cells.filter(c => c.kind === 'silent'),
   };
 }
@@ -158,32 +147,37 @@ export function groupView(ctx, gid) {
 // How every sponsor and visa treats one answer to one condition, bucketed by kind of mark.
 export function conditionView(ctx, condId, key) {
   const buckets = Object.fromEntries(KIND_ORDER.map(k => [k, []]));
-  const notWeighed = [];
+  const by = ctx.res.byAnswer[condId][key];
   for (const g of ctx.model.groups) {
-    const rows = g.paths.filter(id => weighs(ctx.MP[id], condId)).map(id => {
-      const raw = ctx.MP[id].cells[condId]?.[key] ?? { status: 'silent', evidence: [], outOfScope: [] };
-      return { path: id, cell: raw };
-    });
-    if (!rows.length) { notWeighed.push(g.id); continue; }
+    const rows = g.paths.filter(id => weighs(ctx.MP[id], condId)).map(id => ({ path: id, cell: ctx.MP[id].cells[condId]?.[key] ?? { status: 'silent', evidence: [], outOfScope: [] } }));
+    if (!rows.length) continue;
     // Group the sponsor's paths by status, so "closed for Research Scholar only" stays visible.
     const byStatus = new Map();
-    for (const r of rows) { const k = r.cell.status; (byStatus.get(k) ?? byStatus.set(k, []).get(k)).push(r); }
-    for (const [status, rs] of byStatus) {
-      const others = status === 'silent' && othersObject(ctx, rs[0].path, condId, key);
-      const st = statusOf({ status, othersObject: others ? [1] : [] });
-      const ev = new Map(); const oos = new Set();
-      for (const r of rs) { r.cell.evidence.forEach(e => ev.set(e.id, e.direction)); r.cell.outOfScope.forEach(id => oos.add(id)); }
-      buckets[st.kind].push({ group: g.id, paths: rs.map(r => r.path), all: rs.length === rows.length, status: st, evidence: [...ev].map(([id, direction]) => ({ id, direction })), outOfScope: [...oos] });
+    for (const r of rows) {
+      const st = statusOf({ ...r.cell, silentWhileOthersObject: by.silentWhileOthersObject.includes(r.path) });
+      (byStatus.get(st.id) ?? byStatus.set(st.id, { st, rs: [] }).get(st.id)).rs.push(r);
+    }
+    for (const { st, rs } of byStatus.values()) {
+      const ev = new Map(); const oos = new Set(); const gaps = new Set();
+      for (const r of rs) { r.cell.evidence.forEach(e => ev.set(e.id, e)); r.cell.outOfScope.forEach(id => oos.add(id)); (r.cell.gaps ?? []).forEach(id => gaps.add(id)); }
+      buckets[st.kind].push({ group: g.id, paths: rs.map(r => r.path), all: rs.length === rows.length, status: st, evidence: [...ev.values()], outOfScope: [...oos], gaps: [...gaps] });
     }
   }
-  return { buckets, notWeighed };
+  return { buckets, notWeighed: by.notWeighedBy, anyoneWritten: by.anyoneWritten };
 }
 
-// Whether another path with the same chain of steps objects in writing to this answer (the same
-// test evaluate() applies before it adds a silent cell to pointsToRaise).
-function othersObject(ctx, pathId, condId, key) {
-  const fam = ctx.MP[pathId].family;
-  return ctx.model.paths.some(p => p.id !== pathId && p.family === fam && ['closed-in-writing', 'obstacle-in-writing'].includes(p.cells[condId]?.[key]?.status));
+// The questions still to answer, in evaluate()'s order, grouped by how readily the organiser knows
+// the answer. `hold` is a tick-several question being answered: it keeps its place until done.
+export function questionOrder(ctx, hold) {
+  let rows = ctx.res.unansweredInOrder;
+  if (hold && ctx.res.answers[hold]) {
+    const rest = { ...ctx.answers }; delete rest[hold];
+    const at = ctx.evaluate(ctx.model, rest).unansweredInOrder;
+    const held = at.find(u => u.condition === hold);
+    const before = new Set(at.slice(0, at.indexOf(held)).map(u => u.condition));
+    rows = [...rows.filter(u => before.has(u.condition)), { ...held, held: true }, ...rows.filter(u => !before.has(u.condition))];
+  }
+  return ctx.model.easeLevels.map(l => ({ level: l.id, rows: rows.filter(u => u.ease === l.id) })).filter(l => l.rows.length);
 }
 
 // Rows for the side-by-side grid: one per sponsor or visa, or one per path where its paths differ.
@@ -191,7 +185,7 @@ export function gridRows(ctx, cols) {
   const rows = [];
   for (const gr of ctx.res.groups) {
     const g = ctx.MG[gr.id];
-    const sig = id => ctx.P[id].tier + cols.map(c => cellAt(ctx.P[id], c.cond, c.key)?.status ?? '-').join(',');
+    const sig = id => ctx.P[id].tier + cols.map(c => { const cell = cellAt(ctx.P[id], c.cond, c.key); return cell ? statusOf(cell).id : '-'; }).join(',');
     const same = new Set(g.paths.map(sig)).size === 1;
     for (const id of same ? [g.paths[0]] : gr.paths) rows.push({ group: g.id, path: id, whole: same, label: same ? groupShort(ctx, g.id) : pathFull(ctx, id), count: same ? g.paths.length : 1 });
   }
@@ -201,3 +195,10 @@ export function gridRows(ctx, cols) {
 // Reasons in words: "a house where visitors also live".
 export const closedWhy = (ctx, by) => by.flatMap(b => b.answers.map(a => answerShort(ctx, b.condition, a)));
 export const KINDS = KIND_ORDER;
+
+// Gap records for a list of ids, leaving out any already shown higher on the page.
+export function gapsOf(ctx, ids = [], shown = new Set()) {
+  const out = [];
+  for (const id of ids) { if (shown.has(id)) continue; const g = ctx.model.gaps.find(x => x.id === id); if (g) { shown.add(id); out.push(g); } }
+  return out;
+}

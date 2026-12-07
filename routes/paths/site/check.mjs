@@ -18,7 +18,8 @@ const model = load(path.join(HERE, '../paths.json'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'paths-site-'));
 const csv = path.join(tmp, 'replies.csv'), out = path.join(tmp, 'paths.json');
 fs.writeFileSync(csv, fs.readFileSync(path.join(HERE, '../replies.csv'), 'utf8').split(/\r?\n/)[0] +
-  '\ntrial-ciee-house,2027-01-15,ciee,research-scholar,hostWorkplace,residential,allows,"A house is fine, if it has a workspace.",Trial row,Does the home-office sentence cover scholars?,email,https://example.org/trial\n');
+  '\ntrial-ciee-house,2027-01-15,ciee,research-scholar,hostWorkplace,residential,allows,"A house is fine, if it has a workspace.",Trial row,Does the home-office sentence cover scholars?,email,https://example.org/trial,answered,2027-01-05' +
+  '\ntrial-cenet-letter,,cenet,,hostForm,nonprofitPending,,,,Does the accredited-institution line apply to hosts of scholars?,email,,asked,2027-01-03\n');
 execFileSync('node', [path.join(HERE, '../build.mjs')], { env: { ...process.env, PATHS_REPLIES: csv, PATHS_OUT: out }, stdio: 'pipe' });
 const withReply = load(out);
 fs.rmSync(tmp, { recursive: true });
@@ -29,7 +30,7 @@ const CASES = {
   mixed: { ...EXAMPLE, degree: 'some', nationality: ['vwpOther', 'banFull', 'tn'], feeBudget: 'under600', priorJ: 'some', hostSupervisor: 'no' },
   everything: Object.fromEntries(model.conditions.map(c => [c.id, c.kind === 'groups' ? c.options.map(o => o.id) : c.options[0].id])),
 };
-const routes = m => ['#/', '#/you', '#/you/nationality', '#/grid', '#/sources', '#/guide', '#/nowhere',
+const routes = m => ['#/', '#/you', '#/you/nationality', '#/you/hostStaff', '#/grid', '#/sources', '#/guide', '#/nowhere',
   ...m.groups.map(g => `#/sponsor/${g.id}`), ...m.paths.map(p => `#/path/${p.id}`),
   ...m.conditions.flatMap(c => [`#/condition/${c.id}`, ...(c.subgroups ?? c.options).map(o => `#/condition/${c.id}/${o.id}`)]),
   ...Object.keys(m.evidence).map(id => `#/evidence/${encodeURIComponent(id)}`), ...Object.keys(m.measures).map(k => `#/measure/${k}`)];
@@ -48,8 +49,22 @@ for (const [m, label] of [[model, 'model'], [withReply, 'with a reply']]) for (c
     } catch (e) { bad++; console.error(`${label} / ${name} / ${r}: ${e.stack.split('\n').slice(0, 3).join(' | ')}`); }
   }
 }
-const r = render(makeContext(withReply, evaluate, EXAMPLE), '#/sponsor/ciee').html;
-if (!/Their reply/.test(r) || !/Confirmed in their reply/.test(r)) { bad++; console.error('the trial reply does not show on the CIEE page'); }
-if (!/Not asked yet/.test(render(makeContext(model, evaluate, EXAMPLE), '#/sponsor/ciee').html)) { bad++; console.error('no empty reply place on the CIEE page'); }
+// The three states of a sponsor's reply, and the first screen leading with evaluate()'s next question.
+const page = (m, answers, route, ui) => render(makeContext(m, evaluate, answers), route, ui).html;
+const expect = (ok, what) => { if (!ok) { bad++; console.error(what); } };
+expect(/Not asked yet/.test(page(model, EXAMPLE, '#/sponsor/ciee')), 'no "not asked yet" place on the CIEE page');
+expect(/Their reply/.test(page(withReply, EXAMPLE, '#/sponsor/ciee')) && /Answered on 15 Jan 2027/.test(page(withReply, EXAMPLE, '#/path/ciee.research-scholar')), 'the trial reply does not show as answered');
+expect(/Asked on 3 Jan 2027, awaiting an answer/.test(page(withReply, EXAMPLE, '#/sponsor/cenet')), 'the trial question does not show as awaiting an answer');
+for (const answers of [{}, EXAMPLE]) {
+  const ctx = makeContext(model, evaluate, answers);
+  const q = model.conditions.find(c => c.id === ctx.res.nextQuestion).question.replace(/'/g, '&#39;');
+  const home = render(ctx, '#/').html, you = render(ctx, '#/you').html;
+  expect(home.indexOf(q) > 0 && home.indexOf(q) < home.indexOf('class="result"'), 'the first screen does not lead with the next question');
+  expect(you.indexOf(q) > 0 && you.indexOf(q) === you.indexOf('<h3 tabindex="-1">') + '<h3 tabindex="-1">'.length, 'the questionnaire does not start with the next question');
+}
+const held = render(makeContext(model, evaluate, { nationality: ['vwpOther'] }), '#/you', { hold: 'nationality' }).html;
+expect(/data-open-q="nationality"/.test(held) && /data-done/.test(held), 'a tick-several question does not keep its place while it is being answered');
+expect(/You skipped 20 questions/.test(render(makeContext(model, evaluate, {}), '#/', { skipped: model.conditions.map(c => c.id) }).html), 'skipping every question does not end the card');
+expect(!/Is this acceptable to you/.test(page(model, EXAMPLE, '#/sponsor/ciee')), 'a generic question is still written by the interface');
 console.log(`${pages} pages rendered, ${bad} problems`);
 process.exitCode = bad ? 1 : 0;
